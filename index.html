@@ -29,6 +29,8 @@ button.s{background:var(--cd);color:var(--ac)}button.d{border-color:var(--er);co
 .it{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln);cursor:pointer}.it:last-child{border-bottom:0}
 .it .m{flex:1;min-width:0}.it .m b{display:block}.it .m small{color:var(--mu);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .go{color:var(--mu);font-size:22px}
+.it .trash{background:transparent;border:1px solid var(--ln);border-radius:10px;font-size:20px;padding:6px 10px;color:var(--mu);min-width:44px;min-height:44px}
+.stor{color:var(--mu);font-size:13px;text-align:center;margin:10px 0}
 .bd{font-size:11px;border-radius:20px;padding:2px 8px;white-space:nowrap}.bd.n{background:var(--wa);color:#fff}.bd.k{background:transparent;color:var(--ok);border:1px solid var(--ok)}
 label.t{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}label.t:first-child{margin-top:0}
 input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
@@ -143,13 +145,24 @@ async function route(){await flush();dropUrls();cur=null;dgSel=-1;window.scrollT
   try{if(k==='e')await viewForm(id);else if(k==='p')await viewList(id);else await viewProjects()}catch(e){console.error(e);V.innerHTML=`<p class="empty">Fehler: ${esc(e.message||e)}</p>`}}
 
 /* ---------- Projekte ---------- */
+const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
+async function showStorage(){const el=$('stor');if(!el||!navigator.storage||!navigator.storage.estimate)return;try{const e=await navigator.storage.estimate();el.textContent='Belegt auf dem Handy: '+mb(e.usage||0)}catch(x){}}
+/* Projekt mit allen Protokollen und Fotos vom Handy löschen – gibt den Speicher frei */
+async function delProject(p,list,sz){const n=list.filter(unsent).length;
+  if(!confirm('Projekt «'+p.name+'» mit '+list.length+' Protokoll(en) und allen Fotos ('+mb(sz)+') vom Handy löschen?'+(n?'\n\nACHTUNG: '+n+' Protokoll(e) wurden noch NICHT gesendet und gehen verloren!':'')+'\n\nIm PC-Tool bereits eingelesene Protokolle bleiben dort erhalten. Löschen kann nicht rückgängig gemacht werden.'))return false;
+  if(n&&!confirm('Wirklich löschen? '+n+' Protokoll(e) sind noch nicht am PC.'))return false;
+  busyOn('Projekt wird gelöscht …');try{await DB.delProject(p.id);dropUrls()}catch(e){busyOff();toast('Löschen fehlgeschlagen: '+(e.message||e),5000);return false}
+  busyOff();toast('Projekt «'+p.name+'» gelöscht – '+mb(sz)+' Speicher frei.',4000);if(!location.hash||location.hash==='#')route();return true}
 async function viewProjects(){P=null;E=[];head('Schachtprotokolle','Franz Pfister AG',false);
-  const ps=(await DB.all('projects')).sort((a,b)=>nat(a.name,b.name)),es=await DB.all('entries');
-  V.innerHTML=`<img class="logo" alt="Franz Pfister AG" src="data:image/png;base64,${LOGO_B64}"><div class="card" id="pl"></div><button class="big" id="nP">＋ Neues Projekt</button>
+  const ps=(await DB.all('projects')).sort((a,b)=>nat(a.name,b.name)),es=await DB.all('entries'),size={};
+  for(const b of await DB.all('blobs'))size[b.pid]=(size[b.pid]||0)+(b.blob&&b.blob.size||0);
+  V.innerHTML=`<img class="logo" alt="Franz Pfister AG" src="data:image/png;base64,${LOGO_B64}"><div class="card" id="pl"></div><button class="big" id="nP">＋ Neues Projekt</button><p class="stor" id="stor"></p>
     <p class="hint">Tipp: Gib dem Projekt denselben Namen wie im PC-Tool – dann werden die Protokolle dort automatisch dem richtigen Projekt zugeordnet.</p>`;
   const pl=$('pl');if(!ps.length)pl.innerHTML='<div class="empty">Noch kein Projekt.<br>Lege zuerst ein Projekt an.</div>';
   ps.forEach(p=>{const mine=es.filter(e=>e.pid===p.id),n=mine.filter(unsent).length,it=document.createElement('div');it.className='it';
-    it.innerHTML=`<div class="m"><b>${esc(p.name)}</b><small>${mine.length} Protokoll(e)</small></div>${n?`<span class="bd n">${n} nicht gesendet</span>`:''}<span class="go">›</span>`;it.onclick=()=>go('p='+p.id);pl.appendChild(it)});
+    it.innerHTML=`<div class="m"><b>${esc(p.name)}</b><small>${mine.length} Protokoll(e) · ${mb(size[p.id]||0)}</small></div>${n?`<span class="bd n">${n} nicht gesendet</span>`:''}<button class="trash" aria-label="Projekt löschen">🗑</button><span class="go">›</span>`;it.onclick=()=>go('p='+p.id);
+    it.querySelector('.trash').onclick=ev=>{ev.stopPropagation();delProject(p,mine,size[p.id]||0)};pl.appendChild(it)});
+  showStorage();
   $('nP').onclick=async()=>{const n=prompt('Name des Projekts (wie im PC-Tool, z. B. «GEP Suhr Frohdörfli»):','');if(!n||!n.trim())return;
     const p={id:uid(),name:n.trim(),created:Date.now(),upd:Date.now(),lastStr:'',lastGem:'Suhr'};await DB.put('projects',p);go('p='+p.id)}}
 
@@ -159,7 +172,7 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
   head(P.name,`${E.length} Schachtprotokoll(e)`,true);
   V.innerHTML=`<button class="big" id="nE">＋ Neues Schachtprotokoll</button><div style="height:10px"></div><div class="card" id="el"></div>
     <details class="more"><summary>Weitere Aktionen</summary><button class="s" id="sAll">Alle ${E.length} Protokolle erneut senden</button><button class="s" id="ren">Projekt umbenennen</button><button class="d" id="del">Projekt vom Handy löschen</button></details>
-    <p class="hint">«Senden» erstellt eine Datei (ZIP) mit den neuen/geänderten Protokollen und Fotos.<br><b>Am einfachsten:</b> im Teilen-Menü <b>OneDrive</b> wählen und im Ordner <b>Schachtprotokolle › Handy-Eingang</b> speichern – das PC-Tool liest sie dann automatisch ein. (Per Mail/Teams geht auch: dann am PC die Datei ins Tool ziehen.)</p>`;
+    <p class="hint">«Senden» erstellt eine Datei (ZIP) mit den neuen/geänderten Protokollen und Fotos.<br>Im Teilen-Menü z. B. <b>«Speichern»</b> wählen (dann per USB-Stick oder Kabel an den PC), oder Quick Share, WhatsApp, Mail. Am PC die Datei ins Schachtprotokoll-Tool ziehen.<br>Gesendete Projekte, die am PC eingelesen sind, kannst du in der Projektübersicht mit 🗑 löschen – das gibt Speicher frei.</p>`;
   const el=$('el');if(!E.length)el.innerHTML='<div class="empty">Noch keine Protokolle in diesem Projekt.</div>';
   E.forEach(e=>{const it=document.createElement('div');it.className='it';
     it.innerHTML=`<div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b><small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'} · 📷 ${e.ph.length}</small></div>${unsent(e)?'<span class="bd n">neu</span>':'<span class="bd k">gesendet</span>'}<span class="go">›</span>`;
@@ -168,7 +181,7 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
   $('send').onclick=()=>send(E.filter(unsent));$('sAll').onclick=()=>send(E);
   $('nE').onclick=async()=>{const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)};
   $('ren').onclick=async()=>{const n=prompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()};
-  $('del').onclick=async()=>{const n=E.filter(unsent).length;if(!confirm(`Projekt «${P.name}» mit ${E.length} Protokoll(en) und allen Fotos vom Handy löschen?${n?`\n\nACHTUNG: ${n} Protokoll(e) wurden noch nicht gesendet und gehen verloren!`:''}\n\nIm PC-Tool bereits eingelesene Protokolle bleiben dort erhalten.`))return;await DB.delProject(P.id);go('')}}
+  $('del').onclick=async()=>{let sz=0;for(const b of await DB.byPid('blobs',P.id))sz+=b.blob&&b.blob.size||0;if(await delProject(P,E,sz))go('')}}
 function today(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()}
 function blankEntry(){const last=E.slice().sort((a,b)=>b.created-a.created)[0];
   return{id:uid(),pid:P.id,src:'manual',created:Date.now(),upd:Date.now(),sent:0,order:E.reduce((m,d)=>Math.max(m,d.order||0),0)+1,
@@ -370,7 +383,7 @@ async function send(list){await flush();if(!list.length){toast('Nichts zu senden
     if(r==='ok')how='geteilt'}
   if(!how){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},10000);how='heruntergeladen'}
   const t=Date.now();list.forEach(e=>{e.sent=t});await DB.putMany('entries',list);
-  toast(`${list.length} Protokoll(e) ${how}. Liegt die Datei im OneDrive-Ordner «Handy-Eingang», liest das PC-Tool sie automatisch ein.`,5000);route()}
+  toast(`${list.length} Protokoll(e) ${how}. Am PC die Datei ins Schachtprotokoll-Tool ziehen.`,5000);route()}
 
 /* ---------- Start ---------- */
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
