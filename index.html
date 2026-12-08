@@ -159,7 +159,7 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
   head(P.name,`${E.length} Schachtprotokoll(e)`,true);
   V.innerHTML=`<button class="big" id="nE">＋ Neues Schachtprotokoll</button><div style="height:10px"></div><div class="card" id="el"></div>
     <details class="more"><summary>Weitere Aktionen</summary><button class="s" id="sAll">Alle ${E.length} Protokolle erneut senden</button><button class="s" id="ren">Projekt umbenennen</button><button class="d" id="del">Projekt vom Handy löschen</button></details>
-    <p class="hint">«Senden» erstellt eine Datei (ZIP) mit den neuen/geänderten Protokollen und Fotos. Speichere sie in OneDrive oder schicke sie per Mail/Teams und ziehe sie am PC ins Schachtprotokoll-Tool.</p>`;
+    <p class="hint">«Senden» erstellt eine Datei (ZIP) mit den neuen/geänderten Protokollen und Fotos.<br><b>Am einfachsten:</b> im Teilen-Menü <b>OneDrive</b> wählen und im Ordner <b>Schachtprotokolle › Handy-Eingang</b> speichern – das PC-Tool liest sie dann automatisch ein. (Per Mail/Teams geht auch: dann am PC die Datei ins Tool ziehen.)</p>`;
   const el=$('el');if(!E.length)el.innerHTML='<div class="empty">Noch keine Protokolle in diesem Projekt.</div>';
   E.forEach(e=>{const it=document.createElement('div');it.className='it';
     it.innerHTML=`<div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b><small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'} · 📷 ${e.ph.length}</small></div>${unsent(e)?'<span class="bd n">neu</span>':'<span class="bd k">gesendet</span>'}<span class="go">›</span>`;
@@ -356,7 +356,7 @@ async function send(list){await flush();if(!list.length){toast('Nichts zu senden
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:file.name});how='geteilt'}catch(x){if(x.name==='AbortError'){toast('Senden abgebrochen – nichts als gesendet markiert.');return}}}
   if(!how){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},10000);how='heruntergeladen'}
   const t=Date.now();list.forEach(e=>{e.sent=t});await DB.putMany('entries',list);
-  toast(`${list.length} Protokoll(e) ${how}. Am PC die Datei ins Schachtprotokoll-Tool ziehen.`,5000);route()}
+  toast(`${list.length} Protokoll(e) ${how}. Liegt die Datei im OneDrive-Ordner «Handy-Eingang», liest das PC-Tool sie automatisch ein.`,5000);route()}
 
 /* ---------- Start ---------- */
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
