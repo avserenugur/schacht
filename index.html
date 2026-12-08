@@ -346,14 +346,19 @@ function pack(e){const unsure=[];if(!e.nr)unsure.push('Schachtnummer fehlt (auf 
     gem:e.gem,str:e.str,nr:e.nr,art:e.art,lage:e.lage,gr:e.gr,abw:e.abw,sel:e.sel||{},ex:Object.fromEntries(Object.entries(e.ex||{}).filter(([k,v])=>v&&v.trim())),
     ein:(e.ein||[]).filter(r=>r.some(x=>x)),aus:e.aus,ue:e.ue,bem:e.bem,dat:e.dat,vis:e.vis,unsure,st:unsure.length?'u':'k',err:'',note:'Auf dem Handy erfasst',created:e.created,upd:e.upd}}
 async function send(list){await flush();if(!list.length){toast('Nichts zu senden.');return}
-  busyOn('Datei wird erstellt …');let file;
-  try{const files=[['projekt.json',new TextEncoder().encode(JSON.stringify({format:'pfister-schachtprotokolle',version:1,kind:'handy',exported:new Date().toISOString(),project:{id:P.id,name:P.name},entries:list.map(pack)}))]];
-    for(const e of list)for(const p of e.ph){const r=await DB.get('blobs',p.id);if(r)files.push(['bilder/'+p.id+'.jpg',new Uint8Array(await r.blob.arrayBuffer())])}
+  busyOn('Datei wird erstellt …');let file,txt=null;
+  try{const meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',exported:new Date().toISOString(),project:{id:P.id,name:P.name},entries:list.map(pack)};
+    const files=[['projekt.json',new TextEncoder().encode(JSON.stringify(meta))]],imgs=[];
+    for(const e of list)for(const p of e.ph){const r=await DB.get('blobs',p.id);if(r){files.push(['bilder/'+p.id+'.jpg',new Uint8Array(await r.blob.arrayBuffer())]);imgs.push([p.id,r.blob])}}
     const n=new Date(),st=n.getFullYear()+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0')+'_'+String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0');
-    const name=`Handy_${P.name.replace(/[^\w\-äöüÄÖÜ]+/g,'_')}_${st}.zip`;file=new File([zipStore(files)],name,{type:'application/zip'})}
+    const base=`Handy_${P.name.replace(/[^\w\-äöüÄÖÜ]+/g,'_')}_${st}`;file=new File([zipStore(files)],base+'.zip',{type:'application/zip'});
+    /* Chrome auf Android darf keine ZIP-Dateien teilen -> dieselben Daten als Textdatei (JSON, Fotos als Base64) */
+    if(!(navigator.canShare&&navigator.canShare({files:[file]}))){const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
+      const parts=[JSON.stringify(meta).slice(0,-1),',"bilder":{'];for(let i=0;i<imgs.length;i++)parts.push((i?',':'')+JSON.stringify(imgs[i][0])+':"',await b64(imgs[i][1]),'"');parts.push('}}');
+      txt=new File(parts,base+'.txt',{type:'text/plain'})}}
   catch(x){busyOff();toast('Fehler: '+x.message,6000);return}
-  busyOff();let how='';
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:file.name});how='geteilt'}catch(x){if(x.name==='AbortError'){toast('Senden abgebrochen – nichts als gesendet markiert.');return}}}
+  busyOff();let how='';const sh=txt&&navigator.canShare&&navigator.canShare({files:[txt]})?txt:file;
+  if(navigator.canShare&&navigator.canShare({files:[sh]})){try{await navigator.share({files:[sh],title:sh.name});how='geteilt'}catch(x){if(x.name==='AbortError'){toast('Senden abgebrochen – nichts als gesendet markiert.');return}}}
   if(!how){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},10000);how='heruntergeladen'}
   const t=Date.now();list.forEach(e=>{e.sent=t});await DB.putMany('entries',list);
   toast(`${list.length} Protokoll(e) ${how}. Liegt die Datei im OneDrive-Ordner «Handy-Eingang», liest das PC-Tool sie automatisch ein.`,5000);route()}
