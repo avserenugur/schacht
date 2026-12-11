@@ -9,9 +9,11 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Schachtprotokolle – Franz Pfister AG</title>
+<script>try{var t=JSON.parse(localStorage.getItem("pf_theme")||"{}");if(t.mode&&t.mode!=="auto")document.documentElement.dataset.theme=t.mode}catch(e){}</script>
 <style>
 :root{--bg:#f2f2f2;--cd:#fff;--tx:#1a1a1a;--mu:#666;--ln:#d6d6d6;--ac:#8c2a5a;--ok:#2a7a3a;--wa:#b86e00;--er:#c0392b;--ch:#f6eaf0}
-@media(prefers-color-scheme:dark){:root{--bg:#161616;--cd:#242424;--tx:#eee;--mu:#9a9a9a;--ln:#3f3f3f;--ac:#d0699c;--ok:#5fc276;--wa:#e8a63a;--er:#ff7b6b;--ch:#3a2430}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161616;--cd:#242424;--tx:#eee;--mu:#9a9a9a;--ln:#3f3f3f;--ac:#d0699c;--ok:#5fc276;--wa:#e8a63a;--er:#ff7b6b;--ch:#3a2430}}
+:root[data-theme=dark]{--bg:#161616;--cd:#242424;--tx:#eee;--mu:#9a9a9a;--ln:#3f3f3f;--ac:#d0699c;--ok:#5fc276;--wa:#e8a63a;--er:#ff7b6b;--ch:#3a2430}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,system-ui,Arial,sans-serif}
 header{position:sticky;top:0;z-index:20;background:var(--ac);color:#fff;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;min-height:54px}
@@ -55,6 +57,16 @@ textarea{min-height:90px}
 .pt .pb{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:#0009}
 .pt .pb button{background:transparent;border:0;color:#fff;min-height:34px;padding:0 8px;font-size:15px;border-radius:0}
 .hint{color:var(--mu);font-size:13px}
+main{zoom:var(--zoom,1)}
+.drw{position:fixed;inset:0;z-index:45;background:#0000;transition:background .22s}.drw.on{background:#0007}
+.drw .pn{position:absolute;top:0;right:0;bottom:0;width:min(330px,86vw);background:var(--cd);color:var(--tx);transform:translateX(100%);transition:transform .22s ease-out;display:flex;flex-direction:column;overflow:auto;box-shadow:-8px 0 30px #0004}
+.drw.on .pn{transform:none}
+.drw .tp{background:var(--ac);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px}.drw .tp img{max-width:170px;max-height:54px;background:#fff;border-radius:8px;padding:5px 8px;display:block;margin-bottom:10px}.drw .tp b{display:block;font-size:17px}.drw .tp small{opacity:.9}
+.drw .mi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:12px 16px;min-height:56px}
+.drw .mi i{font-style:normal;font-size:22px;width:30px;text-align:center}.drw .mi span{flex:1}.drw .mi small{display:block;color:var(--mu);font-size:12px}
+.drw .ft{margin-top:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));color:var(--mu);font-size:12px}
+.tg{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--ln)}.tg:last-child{border-bottom:0}.tg div{flex:1}.tg small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
+.tg input{width:46px;height:28px;flex:0 0 46px;appearance:none;-webkit-appearance:none;background:var(--ln);border-radius:20px;position:relative;border:0;padding:0;margin-top:2px;transition:background .15s}.tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px #0004}.tg input:checked{background:var(--ac)}.tg input:checked::after{left:21px}
 .pchk{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 2px 4px;line-height:1.3}.pchk input{width:22px;height:22px;flex:0 0 22px;accent-color:var(--ac)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--cd);border-top:1px solid var(--ln);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
 .bar>*{flex:1;max-width:370px}
@@ -86,7 +98,7 @@ details.more summary{color:var(--mu);padding:10px 2px;cursor:pointer}details.mor
 .empty{text-align:center;color:var(--mu);padding:30px 10px}
 .logo{display:block;max-width:220px;margin:6px auto 14px;background:#fff;border-radius:8px;padding:6px}
 </style></head><body>
-<header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span></header>
+<header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb" id="mnu" aria-label="Menü" style="font-size:26px">☰</button></header>
 <main id="V"></main>
 <div id="toast"></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -164,6 +176,46 @@ function sigPad(title){return new Promise(res=>{const w=document.createElement('
       x0=Math.max(0,x0-10);y0=Math.max(0,y0-10);x1=Math.min(cv.width,x1+10);y1=Math.min(cv.height,y1+10);
       const s=Math.min(1,600/(x1-x0),200/(y1-y0)),o=document.createElement('canvas');o.width=Math.max(1,Math.round((x1-x0)*s));o.height=Math.max(1,Math.round((y1-y0)*s));
       o.getContext('2d').drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);done(o.toDataURL('image/png'))}})})}
+
+/* ---------- Design (gemeinsam): Hell / Dunkel / Automatisch, Akzentfarbe, Schriftgrösse ---------- */
+const THEME_DEF={mode:'auto',accent:'#8c2a5a',size:'m'};
+const ACCENTS=[['#8c2a5a','Pfister-Bordeaux'],['#1f5fa8','Blau'],['#0f6b73','Petrol'],['#2a7a3a','Grün'],['#c0581b','Orange'],['#6a3fa0','Violett'],['#3a3f47','Anthrazit']];
+const SIZES=[['s','Klein',.92],['m','Normal',1],['l','Gross',1.1],['xl','Sehr gross',1.22]];
+function hexMix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+const Theme={
+  get(){return Object.assign({},THEME_DEF,lsJson('pf_theme',{}))},
+  set(t){lsSave('pf_theme',t);this.apply()},
+  dark(t){t=t||this.get();return t.mode==='dark'||(t.mode==='auto'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))},
+  apply(){const t=this.get(),r=document.documentElement,dk=this.dark(t),ac=/^#[0-9a-f]{6}$/i.test(t.accent)?t.accent.toLowerCase():THEME_DEF.accent;
+    r.dataset.theme=dk?'dark':'light';
+    if(ac===THEME_DEF.accent){r.style.removeProperty('--ac');r.style.removeProperty('--ch')}   /* Standard: Farben aus dem Stylesheet */
+    else{r.style.setProperty('--ac',dk?hexMix(ac,'#ffffff',.3):ac);r.style.setProperty('--ch',dk?hexMix(ac,'#161616',.72):hexMix(ac,'#ffffff',.88))}
+    r.style.setProperty('--zoom',String((SIZES.find(s=>s[0]===t.size)||SIZES[1])[2]));
+    const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#161616':ac}};
+Theme.apply();
+if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>Theme.apply())}catch(e){}
+
+/* Bedienfeld «Design» – in beiden Apps gleich */
+function themeUI(box){if(!document.getElementById('thmCss')){const s=document.createElement('style');s.id='thmCss';s.textContent=
+  '.thm h4{margin:14px 0 6px;font-size:13px;color:var(--mu);font-weight:normal}.thm h4:first-child{margin-top:0}'+
+  '.thm .seg{display:flex;gap:6px;flex-wrap:wrap}.thm .seg button{flex:1;min-width:84px;padding-left:6px;padding-right:6px;white-space:nowrap;background:var(--cd);color:var(--tx);border:1px solid var(--ln)}'+
+  '.thm .seg button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}'+
+  '.thm .sws{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.thm .sw{width:38px;height:38px;min-height:0;border-radius:50%;padding:0;border:3px solid var(--cd);box-shadow:0 0 0 1px var(--ln)}'+
+  '.thm .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--tx)}.thm input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--ln);border-radius:8px;background:var(--cd)}'+
+  '.thm .pv{margin-top:14px;border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--bg)}.thm .pv .ph{background:var(--ac);color:#fff;padding:8px 12px;font-weight:bold}'+
+  '.thm .pv .pb{padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--tx)}.thm .pv .pb span{border:1px solid var(--ac);color:var(--ac);border-radius:20px;padding:3px 10px;font-size:13px}';
+  document.head.appendChild(s)}
+  const draw=()=>{const t=Theme.get(),up=(k,v)=>{const x=Theme.get();x[k]=v;Theme.set(x);draw()};box.innerHTML='';const w=document.createElement('div');w.className='thm';box.appendChild(w);
+    const seg=(title,opts,cur,on)=>{const h=document.createElement('h4');h.textContent=title;const d=document.createElement('div');d.className='seg';
+      opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(v===cur));b.onclick=()=>on(v);d.appendChild(b)});w.append(h,d)};
+    seg('Darstellung',[['light','☀ Hell'],['dark','🌙 Dunkel'],['auto','◐ Automatisch']],t.mode,v=>up('mode',v));
+    {const h=document.createElement('h4');h.textContent='Akzentfarbe';const d=document.createElement('div');d.className='sws';
+      ACCENTS.forEach(([c,l])=>{const b=document.createElement('button');b.type='button';b.className='sw';b.title=l;b.setAttribute('aria-label',l);b.style.background=c;b.setAttribute('aria-pressed',String(c===t.accent.toLowerCase()));b.onclick=()=>up('accent',c);d.appendChild(b)});
+      const ci=document.createElement('input');ci.type='color';ci.value=t.accent;ci.title='Eigene Farbe';ci.onchange=()=>up('accent',ci.value);d.appendChild(ci);w.append(h,d)}
+    seg('Schriftgrösse',SIZES.map(s=>[s[0],s[1]]),t.size,v=>up('size',v));
+    const pv=document.createElement('div');pv.className='pv';pv.innerHTML='<div class="ph">Vorschau</div><div class="pb"><span>Kontrollschacht</span><span>Strasse</span><span>600mm</span></div>';w.appendChild(pv);
+    const rs=document.createElement('button');rs.type='button';rs.className='s';rs.style.marginTop='12px';rs.textContent='Standard wiederherstellen';rs.onclick=()=>{Theme.set(Object.assign({},THEME_DEF));draw()};w.appendChild(rs)};
+  draw()}
 
 /* PDF-Erzeugung – gemeinsam für PC-Tool und Handy-App (build.js fügt diese Datei in beide ein). Braucht PDFLib, Firm, COMP. */
 let pdfGetBlob=id=>getBlob(id);   /* Handy-App setzt das auf ihre eigene Datenbank */
@@ -309,7 +361,7 @@ $('back').onclick=()=>history.back();
 const go=h=>{location.hash=h};
 window.addEventListener('hashchange',route);
 async function route(){await flush();document.body.style.minHeight='';dropUrls();cur=null;dgSel=-1;window.scrollTo(0,0);const[k,id]=location.hash.slice(1).split('=');
-  try{if(k==='e')await viewForm(id);else if(k==='s')await viewSettings();else if(k==='p')await viewList(id);else await viewProjects()}catch(e){console.error(e);V.innerHTML=`<p class="empty">Fehler: ${esc(e.message||e)}</p>`}}
+  try{if(k==='e')await viewForm(id);else if(k==='s')await viewSettings(id);else if(k==='p')await viewList(id);else await viewProjects()}catch(e){console.error(e);V.innerHTML=`<p class="empty">Fehler: ${esc(e.message||e)}</p>`}}
 
 /* ---------- Projekte ---------- */
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
@@ -324,13 +376,13 @@ async function viewProjects(){P=null;E=[];head('Schachtprotokolle',Firm.get().na
   const ps=(await DB.all('projects')).sort((a,b)=>nat(a.name,b.name)),es=await DB.all('entries'),size={};
   for(const b of await DB.all('blobs'))size[b.pid]=(size[b.pid]||0)+(b.blob&&b.blob.size||0);
   V.innerHTML=`<img class="logo" alt="Logo" src="${Firm.logoUrl()}"><div class="card" id="pl"></div><button class="big" id="nP">＋ Neues Projekt</button><p class="stor" id="stor"></p>
-    <button class="s" id="sSet" style="width:100%;margin-top:8px">⚙ Firma, Logo & Mitarbeiter</button>${meW()?`<p class="stor">Angemeldet als <b>${esc(meW().name||meW().vis)}</b></p>`:''}
+    <button class="s" id="sSet" style="width:100%;margin-top:8px">☰ Menü – Firma, Mitarbeiter, Design …</button>${meW()?`<p class="stor">Angemeldet als <b>${esc(meW().name||meW().vis)}</b></p>`:''}
     <p class="hint">Tipp: Gib dem Projekt denselben Namen wie im PC-Tool – dann werden die Protokolle dort automatisch dem richtigen Projekt zugeordnet.</p>`;
   const pl=$('pl');if(!ps.length)pl.innerHTML='<div class="empty">Noch kein Projekt.<br>Lege zuerst ein Projekt an.</div>';
   ps.forEach(p=>{const mine=es.filter(e=>e.pid===p.id),n=mine.filter(unsent).length,it=document.createElement('div');it.className='it';
     it.innerHTML=`<div class="m"><b>${esc(p.name)}</b><small>${mine.length} Protokoll(e) · ${mb(size[p.id]||0)}</small></div>${n?`<span class="bd n">${n} nicht gesendet</span>`:''}<button class="trash" aria-label="Projekt löschen">🗑</button><span class="go">›</span>`;it.onclick=()=>go('p='+p.id);
     it.querySelector('.trash').onclick=ev=>{ev.stopPropagation();delProject(p,mine,size[p.id]||0)};pl.appendChild(it)});
-  showStorage();$('sSet').onclick=()=>go('s');
+  showStorage();$('sSet').onclick=openMenu;
   $('nP').onclick=async()=>{const n=prompt('Name des Projekts (wie im PC-Tool, z. B. «GEP Suhr Frohdörfli»):','');if(!n||!n.trim())return;
     const p={id:uid(),name:n.trim(),created:Date.now(),upd:Date.now(),lastStr:'',lastGem:'Suhr'};await DB.put('projects',p);go('p='+p.id)}}
 
@@ -368,13 +420,30 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   if(W.length){const lab=w=>w.vis&&w.name?w.vis+' · '+w.name:code(w);chips(b,W.map(lab),o=>{const w=W.find(x=>lab(x)===o);return kNorm(d.vis)===kNorm(code(w))},o=>{const w=W.find(x=>lab(x)===o),v=code(w);d.vis=kNorm(d.vis)===kNorm(v)?'':v;inp.value=d.vis;upd()})}
   inp=document.createElement('input');inp.type='text';inp.value=d.vis||'';inp.autocapitalize='characters';inp.placeholder=W.length?'oder Kürzel eintippen':'Kürzel';if(W.length)inp.style.marginTop='6px';
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
-async function viewSettings(){head('Einstellungen',Firm.get().name,true);V.innerHTML='';const f=Firm.get();
-  let c=card('Firma (erscheint auf dem PDF)'),b=inner(c);
+const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
+  ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Einstellungen laden/senden, Speicher, Update'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
+const BUILD='11.12.2026, 15:30';
+/* Seitenmenü (☰ oben rechts) */
+function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
+  w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
+    <button class="mi" data-k=""><i>🏠</i><span>Projekte</span></button>${MENU.map(([k,ic,t,h])=>`<button class="mi" data-k="s=${k}"><i>${ic}</i><span>${t}<small>${h}</small></span></button>`).join('')}
+    <div class="ft">Schachtprotokolle · Stand ${BUILD}</div></div>`;
+  const close=()=>{w.classList.remove('on');setTimeout(()=>w.remove(),230)};
+  w.onclick=e=>{if(e.target===w)close()};w.querySelectorAll('.mi').forEach(b=>b.onclick=()=>{close();const k=b.dataset.k;if(location.hash.slice(1)!==k)go(k)});
+  document.body.appendChild(w);requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')))}
+$('mnu').onclick=openMenu;
+function tog(b,title,hint,key,def,on){const l=document.createElement('label');l.className='tg';l.innerHTML=`<div><b>${esc(title)}</b><small>${esc(hint)}</small></div><input type="checkbox">`;const i=l.querySelector('input');i.checked=LS.get(key,def)==='1';
+  i.onchange=()=>{LS.set(key,i.checked?'1':'0');if(on)on(i.checked)};b.appendChild(l);return i}
+async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'Menü',Firm.get().name,true);V.innerHTML='';const f=Firm.get();let c,b;
+  if(!M){c=card('Einstellungen');MENU.forEach(([k,ic,t,h])=>{const it=document.createElement('div');it.className='it';it.innerHTML=`<span style="font-size:22px;width:30px;text-align:center">${ic}</span><div class="m"><b>${t}</b><small>${h}</small></div><span class="go">›</span>`;it.onclick=()=>go('s='+k);c.appendChild(it)})}
+  if(sec==='firma'){c=card('Firma (erscheint auf dem PDF)');b=inner(c);
   [['name','Firmenname'],['adr1','Strasse / Nr.'],['adr2','PLZ / Ort'],['tel','Telefon'],['mail','E-Mail'],['web','Webseite']].forEach(([k,l])=>field(b,l,f[k],v=>{const x=Firm.get();x[k]=v.trim();safe(()=>Firm.set(x))}));
   {const l=document.createElement('label');l.className='t';l.textContent='Logo';const im=document.createElement('img');im.className='logo';im.style.margin='0 0 8px';im.src=Firm.logoUrl();
     const r=document.createElement('div');r.className='row';r.innerHTML='<button class="s">Logo laden …</button><button class="s">Standard-Logo</button>';const[bl,bd]=r.children;
     bl.onclick=async()=>{const fl=await pickImage();if(!fl)return;try{const u=await fileToPng(fl,900,360),x=Firm.get();x.logo=u;if(safe(()=>Firm.set(x)))im.src=u}catch(e){toast(e.message,5000)}};
     bd.onclick=()=>{const x=Firm.get();x.logo='';if(safe(()=>Firm.set(x)))im.src=Firm.logoUrl()};b.append(l,im,r)}
+  }
+  if(sec==='team'){
   c=card('Mitarbeiter');b=inner(c);
   const draw=()=>{b.innerHTML='';const W=Firm.workers(),me=LS.get('h_me','');
     if(!W.length)b.innerHTML='<p class="hint">Noch keine Mitarbeiter. Lege dich und deine Kollegen an – mit Kürzel (Visum) und Unterschrift.</p>';
@@ -393,13 +462,34 @@ async function viewSettings(){head('Einstellungen',Firm.get().name,true);V.inner
     const add=document.createElement('button');add.className='s';add.style.width='100%';add.textContent='＋ Mitarbeiter';
     add.onclick=()=>{const x=Firm.workers();x.push({id:uid(),name:'',vis:'',sig:''});if(safe(()=>Firm.setWorkers(x))){draw();const l=b.querySelectorAll('input');if(l.length>1)l[l.length-2].focus()}};b.appendChild(add)};
   draw();
+  }
+  if(sec==='design'){c=card('Design');b=inner(c);themeUI(b);
+    const p=document.createElement('p');p.className='hint';p.style.margin='12px 0 0';p.textContent='Gilt nur für dieses Handy. Die PDFs bleiben im Firmen-Design.';b.appendChild(p)}
+  if(sec==='opt'){c=card('Erfassung');b=inner(c);
+    tog(b,'Automatisch weiterspringen','Nach einer Auswahl rollt die App zum nächsten offenen Punkt.','h_adv','1');
+    tog(b,'Vorgaben je Schachtart','z. B. Kontrollschacht → Tauchbogen und Schlammeimer «nicht notwendig».','h_preset','1');
+    c=card('PDF');b=inner(c);
+    {const l=document.createElement('label');l.className='t';l.textContent='Fotoseite im PDF';const sl=document.createElement('select');
+      [['ifany','nur wenn Fotos vorhanden'],['always','immer (leere Felder, wenn keine Fotos)'],['never','nie']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sl.appendChild(o)});
+      sl.value=LS.get('h_pdfph','ifany');sl.onchange=()=>LS.set('h_pdfph',sl.value);b.append(l,sl)}
+    tog(b,'Projekt-PDF mitexportieren','Beim Senden und Speichern zusätzlich das Projekt-PDF (Titelblatt, Inhaltsverzeichnis) in die Datei legen.','h_pdfzip','0')}
+  if(sec==='data'){
   c=card('Übertragen');b=inner(c);
-  b.innerHTML='<p class="hint" style="margin-top:0">Im PC-Tool unter «Einstellungen → Einstellungen exportieren» eine Datei erstellen und hier laden – dann haben alle Handys dieselbe Firma, dasselbe Logo und dieselben Mitarbeiter. Unterschriften, die auf dem Handy erfasst sind, kommen beim Senden/Speichern automatisch mit ans PC-Tool.</p><div class="row"><button class="s">Einstellungen laden …</button><button class="s">Exportieren</button></div>';
+  b.innerHTML='<p class="hint" style="margin-top:0">Im PC-Tool unter «☰ Menü → Firma &amp; Mitarbeiter → Einstellungen exportieren» eine Datei erstellen und hier laden – dann haben alle Handys dieselbe Firma, dasselbe Logo und dieselben Mitarbeiter. Unterschriften, die auf dem Handy erfasst sind, kommen beim Senden/Speichern automatisch mit ans PC-Tool.</p><div class="row"><button class="s">Einstellungen laden …</button><button class="s">Exportieren</button></div>';
   const[li,ex]=b.querySelectorAll('button');
   li.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=async()=>{const fl=i.files[0];if(!fl)return;try{Firm.unpack(JSON.parse(await fl.text()));toast('Einstellungen übernommen.');route()}catch(e){toast(e.message,5000)}};i.click()};
   ex.onclick=async()=>{const fl=new File([JSON.stringify(Firm.pack())],'Einstellungen_'+Firm.get().name.replace(/[^\w\-äöüÄÖÜ]+/g,'_')+'.json',{type:'application/json'});
     if(!ANDROID&&navigator.canShare&&navigator.canShare({files:[fl]})){const r=await tryShare(fl);if(r==='ok'||r==='AbortError')return}
     const u=URL.createObjectURL(fl),a=document.createElement('a');a.href=u;a.download=fl.name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},10000)};
+    c=card('Speicher auf dem Handy');b=inner(c);b.innerHTML='<p class="hint" style="margin:0" id="stInfo">…</p><button class="s" style="width:100%;margin-top:10px" id="upd">↻ Nach Update suchen</button>';
+    (async()=>{try{const ps=await DB.all('projects'),es=await DB.all('entries'),e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
+      $('stInfo').textContent=`${ps.length} Projekt(e), ${es.length} Protokoll(e), davon ${es.filter(unsent).length} noch nicht gesendet.`+(e?' Belegt: '+mb(e.usage||0)+'.':'')}catch(x){}})();
+    $('upd').onclick=async()=>{try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(x){}toast('App wird neu geladen …');setTimeout(()=>location.reload(),600)}}
+  if(sec==='info'){c=card('Kurzanleitung');b=inner(c);b.innerHTML=`<ol style="margin:0;padding-left:20px;line-height:1.5"><li>Einmalig: ☰ → Mitarbeiter → eigenen Namen, Kürzel und Unterschrift erfassen, «Das bin ich» antippen.</li>
+      <li>Projekt anlegen (gleicher Name wie im PC-Tool) und Schächte erfassen. Die App springt nach jeder Auswahl zum nächsten Punkt.</li>
+      <li>«📄 PDF» im Protokoll: direkt an den Kunden senden. Projekt → Weitere Aktionen → Projekt-PDF mit Titelblatt.</li>
+      <li>«📤 Senden» bzw. «💾 Speichern»: Datei fürs PC-Tool – dort einfach ins Fenster ziehen.</li></ol>`;
+    c=card('Info');b=inner(c);b.innerHTML=`<p class="hint" style="margin:0">Schachtprotokolle – ${esc(f.name)}<br>Stand ${BUILD}<br>Alle Daten bleiben auf diesem Handy, bis du sie sendest oder speicherst.</p>`}
   const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big">✓ Fertig</button>';bar.firstChild.onclick=()=>history.back();V.appendChild(bar)}
 
 /* ---------- Formular ---------- */
@@ -431,7 +521,7 @@ function centerOn(el,atTop){const hd=document.querySelector('header'),bar=docume
   const step=now=>{const t=Math.min(1,(now-t0)/dur);scrollTo(0,y0+(y-y0)*ease(t));scrollAnim=t<1?requestAnimationFrame(step):0};scrollAnim=requestAnimationFrame(step)}
 let STEPS=[],advT=0;
 const regStep=(el,filled)=>{STEPS.push({el,filled});return el};
-function advance(from){clearTimeout(advT);advT=setTimeout(()=>{const i=STEPS.findIndex(s=>s.el===from);if(i<0)return;
+function advance(from){if(LS.get('h_adv','1')==='0')return;clearTimeout(advT);advT=setTimeout(()=>{const i=STEPS.findIndex(s=>s.el===from);if(i<0)return;
   const nx=STEPS.slice(i+1).find(s=>!s.filled());if(nx)centerOn(nx.el)},230)}
 
 /* ---------- Rohrmaterialien und übliche Nennweiten (DN in mm) im Kanalbau Schweiz ----------
@@ -455,6 +545,7 @@ let openPick=null;
 
 /* ---------- Typische Merkmale je Schachtart (werden bei der Wahl der Schachtart und bei «Rest i.o.» vorgeschlagen) ---------- */
 const NN='nicht notwendig';
+const PRE=()=>LS.get('h_preset','1')==='0'?{}:PRESET;
 const PRESET={
   'Kontrollschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
   'Absturzschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
@@ -478,7 +569,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   /* Typische Merkmale der Schachtart übernehmen; was von der vorherigen Schachtart automatisch gesetzt war, wird zurückgenommen */
   const applyPreset=art=>{const auto=d.auto||{},set=[];
     for(const[n,v]of Object.entries(auto)){const a=d.sel[n];if(a&&a.length===1&&a[0]===v)d.sel[n]=[]}
-    d.auto={};for(const[n,v]of Object.entries(PRESET[art]||{})){const a=d.sel[n]||(d.sel[n]=[]);if(!a.length){a.push(v);d.auto[n]=v;set.push(n)}}
+    d.auto={};for(const[n,v]of Object.entries(PRE()[art]||{})){const a=d.sel[n]||(d.sel[n]=[]);if(!a.length){a.push(v);d.auto[n]=v;set.push(n)}}
     comps.forEach(x=>x[2]());if(set.length)toast(`${art}: ${set.join(' und ')} «${NN}» gesetzt.`,3200)};
   const sArt=single(b,'Schachtart (Funktion)',ART,'art',d,'Schachtart',(v,old)=>{if(v!==old)applyPreset(v);if(v)advance(sArt)});regStep(sArt,()=>!!d.art);
   const sLage=single(b,'Lage',LAGE,'lage',d,null,v=>{if(v)advance(sLage)});regStep(sLage,()=>!!d.lage);
@@ -495,7 +586,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
     const s=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>s().includes(o),o=>{const a=s();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);advance(box)}});
     const x=document.createElement('input');x.className='ex';x.type='text';x.placeholder='Zusatztext (optional)';x.value=(d.ex&&d.ex[n])||'';x.oninput=()=>{d.ex=d.ex||{};d.ex[n]=x.value;touch()};box.appendChild(x);
     comps.push([n,cols,redraw]);regStep(box,()=>!!(d.sel[n]&&d.sel[n].length));c.appendChild(box)});
-  allOk.onclick=()=>{let k=0;const pre=PRESET[d.art]||{};comps.forEach(([n,cols,redraw])=>{const a=d.sel[n]||(d.sel[n]=[]);if(a.length)return;const o=pre[n]||(n==='Schacht'?'nichts zu beanstanden':cols.flat().includes('i.o.')?'i.o.':null);if(o){a.push(o);k++;redraw()}});touch();
+  allOk.onclick=()=>{let k=0;const pre=PRE()[d.art]||{};comps.forEach(([n,cols,redraw])=>{const a=d.sel[n]||(d.sel[n]=[]);if(a.length)return;const o=pre[n]||(n==='Schacht'?'nichts zu beanstanden':cols.flat().includes('i.o.')?'i.o.':null);if(o){a.push(o);k++;redraw()}});touch();
     toast(k?`${k} Bauteil(e) ohne Angabe gesetzt (i.o.${Object.keys(pre).length?', typisch für '+d.art:''}).`:'Alle Bauteile haben schon eine Angabe.');if(k)setTimeout(()=>centerOn(anCard),250)};
 
   /* Kanal-Anschlüsse */
@@ -637,7 +728,7 @@ function loadPdfLib(){return pdfLibP||(pdfLibP=new Promise((res,rej)=>{if(window
   s.onload=()=>res();s.onerror=()=>{pdfLibP=null;rej(new Error('PDF-Modul nicht geladen – die App einmal mit Internet öffnen.'))};document.head.appendChild(s)}))}
 async function pdfOut(list,withCover){await flush();if(!list.length){toast('Keine Protokolle.');return}busyOn('PDF wird erstellt …');let file;
   try{await loadPdfLib();const items=list.map(pack).sort((a,b)=>nat(a.nr||'~',b.nr||'~'));
-    const bytes=await makePdf(items,{cover:withCover&&items.length>1?{project:P.name}:null,photoMode:'ifany',title:items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle '+P.name,
+    const bytes=await makePdf(items,{cover:withCover&&items.length>1?{project:P.name}:null,photoMode:LS.get('h_pdfph','ifany'),title:items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle '+P.name,
       onProgress:async(n,t)=>{if(t>1)busyOn('PDF wird erstellt … '+n+' / '+t);await new Promise(r=>setTimeout(r,0))}});
     const nm=(list.length===1?'Schachtprotokoll_'+(list[0].nr||'ohne_Nr'):'Schachtprotokolle_'+P.name).replace(/[^\w.\-äöüÄÖÜ]+/g,'_')+'.pdf';
     file=new File([bytes],nm,{type:'application/pdf'})}
@@ -677,7 +768,7 @@ async function buildZip(list,base){const meta={format:'pfister-schachtprotokolle
   const files=[['projekt.json',new TextEncoder().encode(JSON.stringify(meta))]],imgs=[];
   for(const e of list)for(const p of e.ph){const r=await DB.get('blobs',p.id);if(r){files.push(['bilder/'+p.id+'.jpg',new Uint8Array(await r.blob.arrayBuffer())]);imgs.push([p.id,r.blob])}}
   let pdf=null;if(localStorage.getItem('h_pdfzip')==='1'){busyOn('Projekt-PDF wird erstellt …');await loadPdfLib();const items=list.map(pack).sort((a,b)=>nat(a.nr||'~',b.nr||'~'));
-    const bytes=await makePdf(items,{cover:items.length>1?{project:P.name}:null,photoMode:'ifany',title:'Schachtprotokolle '+P.name,onProgress:async(n,t)=>{if(t>1)busyOn('Projekt-PDF wird erstellt … '+n+' / '+t);await new Promise(r=>setTimeout(r,0))}});
+    const bytes=await makePdf(items,{cover:items.length>1?{project:P.name}:null,photoMode:LS.get('h_pdfph','ifany'),title:'Schachtprotokolle '+P.name,onProgress:async(n,t)=>{if(t>1)busyOn('Projekt-PDF wird erstellt … '+n+' / '+t);await new Promise(r=>setTimeout(r,0))}});
     const nm=base+'.pdf';files.push([nm,bytes]);pdf=new File([bytes],nm,{type:'application/pdf'});busyOn('Datei wird erstellt …')}
   return{meta,imgs,pdf,file:new File([zipStore(files)],base+'.zip',{type:'application/zip'})}}
 /* Direkt auf USB-Stick, SSD oder in einen Ordner speichern (Dateiauswahl des Handys) – als ZIP, ohne Teilen */
