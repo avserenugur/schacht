@@ -55,6 +55,7 @@ textarea{min-height:90px}
 .pt .pb{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:#0009}
 .pt .pb button{background:transparent;border:0;color:#fff;min-height:34px;padding:0 8px;font-size:15px;border-radius:0}
 .hint{color:var(--mu);font-size:13px}
+.pchk{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 2px 4px;line-height:1.3}.pchk input{width:22px;height:22px;flex:0 0 22px;accent-color:var(--ac)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--cd);border-top:1px solid var(--ln);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
 .bar>*{flex:1;max-width:370px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
@@ -335,13 +336,14 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
   head(P.name,`${E.length} Schachtprotokoll(e)`,true);
   V.innerHTML=`<button class="big" id="nE">＋ Neues Schachtprotokoll</button><div style="height:10px"></div><div class="card" id="el"></div>
     <details class="more"><summary>Weitere Aktionen</summary><button class="s" id="pdfAll">📄 Projekt-PDF – Titelblatt, Inhaltsverzeichnis, alle ${E.length} Protokolle</button><button class="s" id="sAll">Alle ${E.length} Protokolle erneut senden</button><button class="s" id="ren">Projekt umbenennen</button><button class="d" id="del">Projekt vom Handy löschen</button></details>
+    <label class="pchk"><input type="checkbox" id="pdfZip"> 📄 Projekt-PDF (Titelblatt, Inhaltsverzeichnis) beim Senden und Speichern mitexportieren</label>
     <p class="hint">«Senden» erstellt eine Datei (ZIP) mit den neuen/geänderten Protokollen und Fotos.<br><b>«💾 Speichern»</b> sichert <b>das ganze Projekt</b> (alle Protokolle und Fotos) direkt dort, wo du willst – z. B. auf einem USB-Stick oder einer SSD am Handy (in der Auswahl den USB-Speicher wählen). «📤 Senden» geht über Quick Share, WhatsApp, Mail usw. Am PC die Datei ins Schachtprotokoll-Tool ziehen.<br>Gesendete Projekte, die am PC eingelesen sind, kannst du in der Projektübersicht mit 🗑 löschen – das gibt Speicher frei.</p>`;
   const el=$('el');if(!E.length)el.innerHTML='<div class="empty">Noch keine Protokolle in diesem Projekt.</div>';
   E.forEach(e=>{const it=document.createElement('div');it.className='it';
     it.innerHTML=`<div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b><small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'} · 📷 ${e.ph.length}</small></div>${unsent(e)?'<span class="bd n">neu</span>':'<span class="bd k">gesendet</span>'}<span class="go">›</span>`;
     it.onclick=()=>go('e='+e.id);el.appendChild(it)});
   const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<button class="big" id="send" style="flex:1" ${open?'':'disabled'}>📤 Senden${open?` (${open})`:' – alles gesendet'}</button><button class="big" id="save" style="flex:1" ${E.length?'':'disabled'}>💾 Speichern (alle ${E.length})</button>`;V.appendChild(bar);
-  $('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sAll').onclick=()=>send(E);$('pdfAll').onclick=()=>pdfOut(E,true);
+  $('pdfZip').checked=localStorage.getItem('h_pdfzip')==='1';$('pdfZip').onchange=e=>localStorage.setItem('h_pdfzip',e.target.checked?'1':'0');$('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sAll').onclick=()=>send(E);$('pdfAll').onclick=()=>pdfOut(E,true);
   $('nE').onclick=async()=>{const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)};
   $('ren').onclick=async()=>{const n=prompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()};
   $('del').onclick=async()=>{let sz=0;for(const b of await DB.byPid('blobs',P.id))sz+=b.blob&&b.blob.size||0;if(await delProject(P,E,sz))go('')}}
@@ -659,16 +661,19 @@ function pack(e){const unsure=[];if(!e.nr)unsure.push('Schachtnummer fehlt (auf 
     gem:e.gem,str:e.str,nr:e.nr,art:e.art,lage:e.lage,gr:e.gr,abw:e.abw,sel:e.sel||{},ex:Object.fromEntries(Object.entries(e.ex||{}).filter(([k,v])=>v&&v.trim())),
     ein:(e.ein||[]).filter(r=>r.some(x=>x)),aus:e.aus,ue:e.ue,bem:e.bem,dat:e.dat,vis:e.vis,unsure,st:unsure.length?'u':'k',err:'',note:'Auf dem Handy erfasst',created:e.created,upd:e.upd}}
 const ANDROID=/Android/i.test(navigator.userAgent);   /* Chrome auf Android teilt keine ZIP-Dateien (Permission denied) */
-async function tryShare(f){try{await navigator.share({files:[f],title:f.name});return'ok'}catch(x){return x.name||'Error'}}
-function shareButton(f){return new Promise(res=>{const w=document.createElement('div');w.className='busy';w.style.flexDirection='column';w.style.gap='14px';
+async function tryShare(f,extra){try{await navigator.share({files:[f,...(extra||[])],title:f.name});return'ok'}catch(x){return x.name||'Error'}}
+function shareButton(f,extra){return new Promise(res=>{const w=document.createElement('div');w.className='busy';w.style.flexDirection='column';w.style.gap='14px';
   w.innerHTML='<div>Datei «'+esc(f.name)+'» ist bereit.</div><button class="big" style="max-width:420px">📤 Jetzt teilen</button><button class="s" style="max-width:420px">Abbrechen</button>';document.body.appendChild(w);
-  const[b1,b2]=w.querySelectorAll('button');b1.onclick=async()=>{w.remove();res(await tryShare(f))};b2.onclick=()=>{w.remove();res('cancel')}})}
+  const[b1,b2]=w.querySelectorAll('button');b1.onclick=async()=>{w.remove();res(await tryShare(f,extra))};b2.onclick=()=>{w.remove();res('cancel')}})}
 function fileBase(){const n=new Date(),st=n.getFullYear()+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0')+'_'+String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0');
   return `Handy_${P.name.replace(/[^\w\-äöüÄÖÜ]+/g,'_')}_${st}`}
 async function buildZip(list,base){const meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',workers:Firm.workers().filter(w=>list.some(e=>kNorm(e.vis)&&(kNorm(e.vis)===kNorm(w.vis)||kNorm(e.vis)===kNorm(w.name)))),exported:new Date().toISOString(),project:{id:P.id,name:P.name},entries:list.map(pack)};
   const files=[['projekt.json',new TextEncoder().encode(JSON.stringify(meta))]],imgs=[];
   for(const e of list)for(const p of e.ph){const r=await DB.get('blobs',p.id);if(r){files.push(['bilder/'+p.id+'.jpg',new Uint8Array(await r.blob.arrayBuffer())]);imgs.push([p.id,r.blob])}}
-  return{meta,imgs,file:new File([zipStore(files)],base+'.zip',{type:'application/zip'})}}
+  let pdf=null;if(localStorage.getItem('h_pdfzip')==='1'){busyOn('Projekt-PDF wird erstellt …');await loadPdfLib();const items=list.map(pack).sort((a,b)=>nat(a.nr||'~',b.nr||'~'));
+    const bytes=await makePdf(items,{cover:items.length>1?{project:P.name}:null,photoMode:'ifany',title:'Schachtprotokolle '+P.name,onProgress:async(n,t)=>{if(t>1)busyOn('Projekt-PDF wird erstellt … '+n+' / '+t);await new Promise(r=>setTimeout(r,0))}});
+    const nm=base+'.pdf';files.push([nm,bytes]);pdf=new File([bytes],nm,{type:'application/pdf'});busyOn('Datei wird erstellt …')}
+  return{meta,imgs,pdf,file:new File([zipStore(files)],base+'.zip',{type:'application/zip'})}}
 /* Direkt auf USB-Stick, SSD oder in einen Ordner speichern (Dateiauswahl des Handys) – als ZIP, ohne Teilen */
 async function saveTo(list){await flush();if(!list.length){toast('Nichts zu speichern.');return}
   if(typeof showSaveFilePicker!=='function')return saveSheet(list);
@@ -699,16 +704,18 @@ async function saveSheet(list){busyOn('Datei wird erstellt …');let file;
   toast(r==='ok'?`${list.length} Protokoll(e) gesichert. Am PC die Datei ins Schachtprotokoll-Tool ziehen.`:`Datei «${file.name}» in «Downloads» gespeichert.`,5000);route()}
 async function send(list){await flush();if(!list.length){toast('Nichts zu senden.');return}
   busyOn('Datei wird erstellt …');let file,txt=null;
-  try{const base=fileBase(),z=await buildZip(list,base),meta=z.meta,imgs=z.imgs;file=z.file;
+  let pdf=null;try{const base=fileBase(),z=await buildZip(list,base),meta=z.meta,imgs=z.imgs;file=z.file;pdf=z.pdf;
     /* Chrome auf Android darf keine ZIP-Dateien teilen -> dieselben Daten als Textdatei (JSON, Fotos als Base64) */
     if(ANDROID||!(navigator.canShare&&navigator.canShare({files:[file]}))){const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
       const parts=[JSON.stringify(meta).slice(0,-1),',"bilder":{'];for(let i=0;i<imgs.length;i++)parts.push((i?',':'')+JSON.stringify(imgs[i][0])+':"',await b64(imgs[i][1]),'"');parts.push('}}');
       txt=new File(parts,base+'.txt',{type:'text/plain'})}}
   catch(x){busyOff();toast('Fehler: '+x.message,6000);return}
   busyOff();let how='';const sh=txt||file;
-  if(navigator.canShare&&navigator.canShare({files:[sh]})){let r=await tryShare(sh);
+  /* Textdatei (Android): das PDF als zweite Datei mitteilen */
+  const ex=txt&&pdf&&navigator.canShare&&navigator.canShare({files:[sh,pdf]})?[pdf]:[];
+  if(navigator.canShare&&navigator.canShare({files:[sh]})){let r=await tryShare(sh,ex);
     /* Das Erstellen kann länger dauern als die Tipp-Freigabe des Browsers -> zweiter Tipp «Jetzt teilen» */
-    if(r==='NotAllowedError')r=await shareButton(sh);
+    if(r==='NotAllowedError')r=await shareButton(sh,ex);
     if(r==='AbortError'||r==='cancel'){toast('Senden abgebrochen – nichts als gesendet markiert.');return}
     if(r==='ok')how='geteilt'}
   if(!how){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},10000);how='heruntergeladen'}
