@@ -199,8 +199,14 @@ button.d{border-radius:999px}
 .bar{background:var(--cd);border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 24px color-mix(in srgb,var(--ac2) 10%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
 .sec{color:var(--ac)}
 .flt button{border-radius:999px}
+
+.hb.xp{position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;margin-right:2px;border-radius:50%;background:#ffffff26}
+.hb.xp[data-n]::after{content:attr(data-n);position:absolute;top:-2px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:var(--ac);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 2px 6px #0003}
+.bs .xh{display:flex;align-items:center;gap:12px;margin:0 20px 12px}.bs .xh span{width:44px;height:44px;border-radius:14px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.bs .xh b{display:block;font-size:17px}.bs .xh small{color:var(--mu);font-size:13px}
+.bs .mi i.bx{width:40px;height:40px;border-radius:12px;background:var(--ch);display:flex;align-items:center;justify-content:center;font-size:19px}
+.bs .gl{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:10px 20px 2px}
 </style></head><body>
-<header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
+<header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb xp" id="exp" hidden aria-label="Speichern, Senden, PDF"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
 <main id="V"></main>
 <div id="toast"></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -468,7 +474,7 @@ async function flush(){clearTimeout(saveT);if(!dirty||!cur)return;dirty=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 window.addEventListener('pagehide',()=>flush());
 
-function head(t,s,back){$('hT').textContent=t;$('hS').textContent=s||'';$('back').hidden=!back;$('saved').textContent='';$('act').hidden=true;$('act').onclick=null}
+function head(t,s,back){$('hT').textContent=t;$('hS').textContent=s||'';$('back').hidden=!back;$('saved').textContent='';$('act').hidden=true;$('act').onclick=null;$('exp').hidden=true;$('exp').onclick=null}
 $('back').onclick=()=>history.back();
 const go=h=>{location.hash=h};
 window.addEventListener('hashchange',route);
@@ -507,23 +513,33 @@ async function viewProjects(){P=null;E=[];head('Schachtprotokolle',Firm.get().na
 function sheetMenu(title,sub,items){const w=document.createElement('div');w.className='bs';
   w.innerHTML=`<div class="pn" role="dialog" aria-label="${esc(title)}"><div class="gr"></div><h3>${esc(title)}</h3>${sub?`<p>${sub}</p>`:''}</div>`;const pn=w.firstChild;
   const close=()=>{w.classList.remove('on');setTimeout(()=>w.remove(),240)};
-  items.forEach(it=>{if(it==='-'){pn.appendChild(document.createElement('hr'));return}if(it.node){pn.appendChild(it.node);return}
-    const b=document.createElement('button');b.className='mi'+(it.d?' d':'');b.innerHTML=`<i>${it.i}</i><span>${esc(it.t)}${it.h?`<small>${esc(it.h)}</small>`:''}</span>`;b.disabled=!!it.off;
+  items.forEach(it=>{if(it==='-'){pn.appendChild(document.createElement('hr'));return}if(it.node){pn.appendChild(it.node);return}if(it.g){const g=document.createElement('div');g.className='gl';g.textContent=it.g;pn.appendChild(g);return}
+    const b=document.createElement('button');b.className='mi'+(it.d?' d':'');b.innerHTML=`<i${it.bx?' class="bx"':''}>${it.i}</i><span>${esc(it.t)}${it.h?`<small>${esc(it.h)}</small>`:''}</span>`;b.disabled=!!it.off;
     b.onclick=()=>{close();setTimeout(it.on,it.now?0:200)};pn.appendChild(b)});
   w.onclick=e=>{if(e.target===w)close()};document.body.appendChild(w);requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')))}
 function projectMenu(){const open=E.filter(unsent).length;
-  const tg=document.createElement('label');tg.className='tg';tg.style.cssText='padding:10px 20px 10px 62px;border:0';tg.innerHTML='<div><b>Projekt-PDF mitexportieren</b><small>Beim Senden und Speichern zusätzlich das Projekt-PDF in die Datei legen.</small></div><input type="checkbox">';
-  const ti=tg.querySelector('input');ti.checked=LS.get('h_pdfzip','0')==='1';ti.onchange=()=>LS.set('h_pdfzip',ti.checked?'1':'0');
   sheetMenu(P.name,`${E.length} Schachtprotokolle${open?` · ${open} noch nicht gesendet`:''}`,[
     {i:'📊',t:'Statistik',h:'Inspizierte Schächte, Mängel, häufigste Schäden',on:()=>go('st='+P.id)},
-    {i:'📄',t:'Projekt-PDF',h:'Titelblatt, Inhaltsverzeichnis, alle Protokolle – z. B. für den Kunden',off:!E.length,on:()=>pdfOut(E,true),now:true},
-    '-',
-    {i:'📤',t:open?`Senden (${open} neue)`:'Senden',h:'Datei fürs PC-Tool – Quick Share, WhatsApp, Mail …',off:!open,on:()=>send(E.filter(unsent)),now:true},
-    {i:'↻',t:'Alle erneut senden',h:`Alle ${E.length} Protokolle`,off:!E.length,on:()=>send(E),now:true},
-    {i:'💾',t:'Ganzes Projekt speichern',h:'Sicherung auf USB-Stick, SSD oder in «Dateien»',off:!E.length,on:()=>saveTo(E),now:true},
-    {node:tg},'-',
+    {i:'⤓',t:'Speichern, Senden & PDF …',h:'Export für die PC-Version, Projekt-PDF',on:exportMenu},'-',
     {i:'✎',t:'Projekt umbenennen',on:async()=>{const n=prompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()}},
     {i:'🗑',t:'Projekt vom Handy löschen',d:1,on:async()=>{let sz=0;for(const b of await DB.byPid('blobs',P.id))sz+=b.blob&&b.blob.size||0;if(await delProject(P,E,sz))go('')}}])}
+/* Export-Menü (Symbol oben rechts): Senden, Speichern, PDF */
+const EXP_ICON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
+function exportMenu(){const open=E.filter(unsent).length,{c}=stats(E);
+  const tg=document.createElement('label');tg.className='tg';tg.style.cssText='padding:8px 20px 10px 74px;border:0';tg.innerHTML='<div><b>Projekt-PDF beilegen</b><small>Beim Senden und Speichern zusätzlich das Projekt-PDF in die Datei legen.</small></div><input type="checkbox">';
+  const ti=tg.querySelector('input');ti.checked=LS.get('h_pdfzip','0')==='1';ti.onchange=()=>LS.set('h_pdfzip',ti.checked?'1':'0');
+  const hd=document.createElement('div');hd.className='xh';hd.innerHTML=`<span>${EXP_ICON}</span><div><b>Speichern & Senden</b><small>${esc(P.name)} · ${E.length} Schächte${c.def?` · ${c.def} mit Mängeln`:''}</small></div>`;
+  sheetMenu('','',[{node:hd},
+    {g:'Für die PC-Version'},
+    {i:'📤',bx:1,t:open?`Neue Protokolle senden (${open})`:'Neue Protokolle senden',h:open?'Datei fürs PC-Tool – Quick Share, WhatsApp, Mail …':'Alles ist bereits gesendet',off:!open,on:()=>send(E.filter(unsent)),now:true},
+    {i:'💾',bx:1,t:'Ganzes Projekt speichern',h:'Alle Protokolle und Fotos – USB-Stick, SSD oder «Dateien»',off:!E.length,on:()=>saveTo(E),now:true},
+    {i:'↻',bx:1,t:'Alle erneut senden',h:`Alle ${E.length} Protokolle noch einmal als Datei`,off:!E.length,on:()=>send(E),now:true},
+    {node:tg},
+    {g:'Für den Kunden'},
+    {i:'📄',bx:1,t:'Projekt-PDF erstellen',h:'Titelblatt, Inhaltsverzeichnis, alle Protokolle – direkt senden',off:!E.length,on:()=>pdfOut(E,true),now:true},
+    {i:'📊',bx:1,t:'Statistik ansehen',h:'Mängel und Kennzahlen des Projekts',on:()=>go('st='+P.id)}]);
+  const h3=document.querySelector('.bs:last-child h3');if(h3)h3.remove()}
+function showExp(){const open=E.filter(unsent).length,x=$('exp');x.hidden=false;x.onclick=exportMenu;if(open)x.dataset.n=open;else delete x.dataset.n}
 
 /* ---------- Protokoll-Liste ---------- */
 let FLT='all';
@@ -546,8 +562,7 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${unsent(e)?'<span class="sn n">neu</span>':'<span class="sn">gesendet</span>'}${e.ph.length?`<small style="color:var(--mu);font-size:12px">📷 ${e.ph.length}</small>`:''}</div><span class="go">›</span>`;
       it.onclick=()=>go('e='+e.id);el.appendChild(it)})};
   draw();
-  const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<button class="big" id="send" style="flex:1" ${open?'':'disabled'}>📤 Senden${open?` (${open})`:''}</button><button class="big s" id="save" style="flex:1" ${E.length?'':'disabled'}>💾 Speichern</button>`;V.appendChild(bar);
-  $('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sts').onclick=()=>go('st='+P.id);
+  showExp();$('sts').onclick=()=>go('st='+P.id);
   $('nE').onclick=async()=>{const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)}}
 
 /* ---------- Statistik je Projekt ---------- */
@@ -578,8 +593,7 @@ async function viewStats(pid){P=await DB.get('projects',pid);if(!P){go('');retur
   /* Schächte mit Mängeln */
   const D_=A.filter(x=>x.a.st==='def');if(D_.length){const cc=card('Schächte mit Mängeln');D_.forEach(({e,a})=>{const it=document.createElement('div');it.className='it';
     it.innerHTML=`<span class="si def">!</span><div class="m"><b>Schacht ${esc(e.nr||'?')}</b><small class="dx">${esc(a.def.map(x=>x[0]+' '+x[1]).join(', '))}</small></div><span class="go">›</span>`;it.onclick=()=>go('e='+e.id);cc.appendChild(it)})}
-  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big s" style="flex:1">📄 Projekt-PDF</button><button class="big" style="flex:1">Zur Liste</button>';
-  bar.children[0].onclick=()=>pdfOut(E,true);bar.children[1].onclick=()=>history.back();bar.children[0].disabled=!E.length;V.appendChild(bar)}
+  showExp()}
 function today(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()}
 function blankEntry(){const last=E.slice().sort((a,b)=>b.created-a.created)[0];
   return{id:uid(),pid:P.id,src:'manual',created:Date.now(),upd:Date.now(),sent:0,order:E.reduce((m,d)=>Math.max(m,d.order||0),0)+1,
@@ -599,7 +613,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Einstellungen laden/senden, Speicher, Update'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='11.12.2026, 15:52';
+const BUILD='11.12.2026, 15:53';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
