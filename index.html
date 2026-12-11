@@ -227,8 +227,37 @@ async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc
   const F={R:await doc.embedFont(StandardFonts.Helvetica),B:await doc.embedFont(StandardFonts.HelveticaBold),I:await doc.embedFont(StandardFonts.HelveticaOblique)};
   const lb=dataUrlBytes(Firm.logoUrl()),logo=lb[0]===0xFF?await doc.embedJpg(lb):await doc.embedPng(lb),pm=opt.photoMode||'always',sigs={};let n=0;
   const sigOf=async v=>{const w=Firm.byVis(v);if(!w||!w.sig)return null;if(!(w.sig in sigs)){try{sigs[w.sig]=await doc.embedPng(dataUrlBytes(w.sig))}catch(e){sigs[w.sig]=null}}return sigs[w.sig]};
-  for(const d of items){drawProtocol(doc,F,logo,d,await sigOf(d.vis));if(pm==='always'||(pm==='ifany'&&d.ph.length))await drawPhotos(doc,F,logo,d);n++;if(opt.onProgress)await opt.onProgress(n,items.length)}
-  doc.getPages().forEach((p,i)=>p.drawText('Seite '+(i+1),{x:MR-36,y:16,size:8,font:F.R}));return doc.save()}
+  const starts=[];
+  for(const d of items){starts.push(doc.getPageCount());drawProtocol(doc,F,logo,d,await sigOf(d.vis));if(pm==='always'||(pm==='ifany'&&d.ph.length))await drawPhotos(doc,F,logo,d);n++;if(opt.onProgress)await opt.onProgress(n,items.length)}
+  let first=0;if(opt.cover&&items.length>1)first=drawCoverToc(doc,F,logo,items,starts,opt.cover);
+  doc.getPages().forEach((p,i)=>{if(i>=first)p.drawText('Seite '+(i+1),{x:MR-36,y:16,size:8,font:F.R})});return doc.save()}
+
+/* Titelblatt + Inhaltsverzeichnis (für Projekt-PDFs). Werden vorne eingefügt; gibt 1 zurück (Titelblatt ohne Seitenzahl). */
+const dmy=s=>{const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(s||'').trim());return m?+(m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')):0};
+function drawCoverToc(doc,F,logo,items,starts,cv){const{rgb}=PDFLib,AC=rgb(.55,.16,.35),G=rgb(.86,.86,.86),LG=rgb(.96,.96,.96),GR=rgb(.4,.4,.4),fm=Firm.get();
+  const ROWS=46,first=ROWS-4,tocN=items.length<=first?1:1+Math.ceil((items.length-first)/ROWS),off=1+tocN;
+  /* Titelblatt */
+  const p=doc.insertPage(0,[PW,PH]),g=mkDraw(p,F);g.Re(ML,28,CW,PH-56);
+  {const s=Math.min(300/logo.width,120/logo.height),w=logo.width*s,h=logo.height*s;p.drawImage(logo,{x:(PW-w)/2,y:PH-110-h,width:w,height:h})}
+  let y=PH-330;g.T('Schachtprotokolle',PW/2,y,34,F.B,1,CW-40);y-=40;g.T(cv.project||'',PW/2,y,20,F.R,1,CW-60);y-=22;
+  p.drawRectangle({x:PW/2-90,y:y-4,width:180,height:2.5,color:AC});y-=44;
+  const ds=items.map(d=>dmy(d.dat)).filter(Boolean).sort(),fd=n=>{const s=String(n);return s.slice(6,8)+'.'+s.slice(4,6)+'.'+s.slice(0,4)};
+  const cnt=(a)=>{const m={};a.filter(Boolean).forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
+  const who=cnt(items.map(d=>d.vis)).map(v=>{const w=Firm.byVis(v);return w&&w.name?w.name:v});
+  const info=[['Projekt',cv.project],['Ort',cnt(items.map(d=>d.gem)).slice(0,3).join(', ')],['Zeitraum',ds.length?(ds[0]===ds[ds.length-1]?fd(ds[0]):fd(ds[0])+' – '+fd(ds[ds.length-1])):''],
+    ['Anzahl Schächte',String(items.length)],['Fotos',String(items.reduce((a,d)=>a+(d.ph||[]).length,0))],['Erfasst von',who.slice(0,4).join(', ')+(who.length>4?' …':'')],['Erstellt am',new Date().toLocaleDateString('de-CH')]].filter(x=>x[1]);
+  const x0=PW/2-150;info.forEach(([a,b])=>{g.T(a,x0,y,11,F.R);g.T(b,x0+120,y,11,F.B,0,180);g.Ln(x0,y-6,x0+300,y-6,.4,G);y-=24});
+  {let yy=120;g.T(fm.name,PW/2,yy,11,F.B,1);Firm.lines(fm).forEach(t=>{yy-=14;g.T(t,PW/2,yy,9,F.R,1)})}
+  /* Inhaltsverzeichnis */
+  const X=[ML+8,ML+38,ML+120,ML+285,ML+345],XE=MR-8,link=(pg,x1,y1,x2,y2,target)=>{try{const{PDFName}=PDFLib,a=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[x1,y1,x2,y2],Border:[0,0,0],Dest:[target.ref,PDFName.of('Fit')]});pg.node.addAnnot(doc.context.register(a))}catch(e){}};
+  const TP=[];for(let t=0;t<tocN;t++)TP.push(doc.insertPage(1+t,[PW,PH]));
+  let i=0;for(let t=0;t<tocN;t++){const q=TP[t],h=mkDraw(q,F);let yy=frame(q,h,F,logo,'Inhaltsverzeichnis'+(tocN>1?' ('+(t+1)+'/'+tocN+')':''))-6;
+    if(t===0){h.T(cv.project+' – '+items.length+' Schächte',ML+8,yy-12,9,F.I);yy-=20}
+    h.Re(ML+4,yy-14,CW-8,14,G);['#','Schacht','Strasse','Datum','Funktion'].forEach((c,k)=>h.T(c,X[k],yy-10,8,F.B));h.T('Seite',XE,yy-10,8,F.B,2);yy-=14;
+    for(let k=0;k<(t===0?first:ROWS)&&i<items.length;k++,i++){const d=items[i],pg=starts[i]+off;if(k%2)h.Re(ML+4,yy-13,CW-8,13,LG);
+      h.T(String(i+1),X[0],yy-9.5,8.5,F.R);h.T(d.nr||'–',X[1],yy-9.5,8.5,F.B,0,X[2]-X[1]-6);h.T(d.str||'',X[2],yy-9.5,8.5,F.R,0,X[3]-X[2]-6);h.T(d.dat||'',X[3],yy-9.5,8.5,F.R);h.T(d.art||'',X[4],yy-9.5,8.5,F.R,0,XE-X[4]-40);h.T(String(pg+1),XE,yy-9.5,8.5,F.B,2);
+      link(q,ML+4,yy-13,MR-4,yy,doc.getPage(pg));yy-=13}}
+  return 1}
 
 const V=$('V');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
@@ -305,14 +334,14 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
   E.sort((a,b)=>nat(a.nr||'~',b.nr||'~')||a.created-b.created);const open=E.filter(unsent).length;
   head(P.name,`${E.length} Schachtprotokoll(e)`,true);
   V.innerHTML=`<button class="big" id="nE">＋ Neues Schachtprotokoll</button><div style="height:10px"></div><div class="card" id="el"></div>
-    <details class="more"><summary>Weitere Aktionen</summary><button class="s" id="pdfAll">📄 PDF aller ${E.length} Protokolle (für Kunden)</button><button class="s" id="sAll">Alle ${E.length} Protokolle erneut senden</button><button class="s" id="ren">Projekt umbenennen</button><button class="d" id="del">Projekt vom Handy löschen</button></details>
+    <details class="more"><summary>Weitere Aktionen</summary><button class="s" id="pdfAll">📄 Projekt-PDF – Titelblatt, Inhaltsverzeichnis, alle ${E.length} Protokolle</button><button class="s" id="sAll">Alle ${E.length} Protokolle erneut senden</button><button class="s" id="ren">Projekt umbenennen</button><button class="d" id="del">Projekt vom Handy löschen</button></details>
     <p class="hint">«Senden» erstellt eine Datei (ZIP) mit den neuen/geänderten Protokollen und Fotos.<br><b>«💾 Speichern»</b> sichert <b>das ganze Projekt</b> (alle Protokolle und Fotos) direkt dort, wo du willst – z. B. auf einem USB-Stick oder einer SSD am Handy (in der Auswahl den USB-Speicher wählen). «📤 Senden» geht über Quick Share, WhatsApp, Mail usw. Am PC die Datei ins Schachtprotokoll-Tool ziehen.<br>Gesendete Projekte, die am PC eingelesen sind, kannst du in der Projektübersicht mit 🗑 löschen – das gibt Speicher frei.</p>`;
   const el=$('el');if(!E.length)el.innerHTML='<div class="empty">Noch keine Protokolle in diesem Projekt.</div>';
   E.forEach(e=>{const it=document.createElement('div');it.className='it';
     it.innerHTML=`<div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b><small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'} · 📷 ${e.ph.length}</small></div>${unsent(e)?'<span class="bd n">neu</span>':'<span class="bd k">gesendet</span>'}<span class="go">›</span>`;
     it.onclick=()=>go('e='+e.id);el.appendChild(it)});
   const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<button class="big" id="send" style="flex:1" ${open?'':'disabled'}>📤 Senden${open?` (${open})`:' – alles gesendet'}</button><button class="big" id="save" style="flex:1" ${E.length?'':'disabled'}>💾 Speichern (alle ${E.length})</button>`;V.appendChild(bar);
-  $('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sAll').onclick=()=>send(E);$('pdfAll').onclick=()=>pdfOut(E);
+  $('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sAll').onclick=()=>send(E);$('pdfAll').onclick=()=>pdfOut(E,true);
   $('nE').onclick=async()=>{const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)};
   $('ren').onclick=async()=>{const n=prompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()};
   $('del').onclick=async()=>{let sz=0;for(const b of await DB.byPid('blobs',P.id))sz+=b.blob&&b.blob.size||0;if(await delProject(P,E,sz))go('')}}
@@ -598,9 +627,9 @@ pdfGetBlob=async id=>{const r=await DB.get('blobs',id);return r?r.blob:null};
 let pdfLibP=null;
 function loadPdfLib(){return pdfLibP||(pdfLibP=new Promise((res,rej)=>{if(window.PDFLib)return res();const s=document.createElement('script');s.src='pdf-lib.js';
   s.onload=()=>res();s.onerror=()=>{pdfLibP=null;rej(new Error('PDF-Modul nicht geladen – die App einmal mit Internet öffnen.'))};document.head.appendChild(s)}))}
-async function pdfOut(list){await flush();if(!list.length){toast('Keine Protokolle.');return}busyOn('PDF wird erstellt …');let file;
+async function pdfOut(list,withCover){await flush();if(!list.length){toast('Keine Protokolle.');return}busyOn('PDF wird erstellt …');let file;
   try{await loadPdfLib();const items=list.map(pack).sort((a,b)=>nat(a.nr||'~',b.nr||'~'));
-    const bytes=await makePdf(items,{photoMode:'ifany',title:items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle '+P.name,
+    const bytes=await makePdf(items,{cover:withCover&&items.length>1?{project:P.name}:null,photoMode:'ifany',title:items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle '+P.name,
       onProgress:async(n,t)=>{if(t>1)busyOn('PDF wird erstellt … '+n+' / '+t);await new Promise(r=>setTimeout(r,0))}});
     const nm=(list.length===1?'Schachtprotokoll_'+(list[0].nr||'ohne_Nr'):'Schachtprotokolle_'+P.name).replace(/[^\w.\-äöüÄÖÜ]+/g,'_')+'.pdf';
     file=new File([bytes],nm,{type:'application/pdf'})}
