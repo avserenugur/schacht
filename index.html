@@ -208,7 +208,7 @@ function head(t,s,back){$('hT').textContent=t;$('hS').textContent=s||'';$('back'
 $('back').onclick=()=>history.back();
 const go=h=>{location.hash=h};
 window.addEventListener('hashchange',route);
-async function route(){await flush();dropUrls();cur=null;dgSel=-1;window.scrollTo(0,0);const[k,id]=location.hash.slice(1).split('=');
+async function route(){await flush();document.body.style.minHeight='';dropUrls();cur=null;dgSel=-1;window.scrollTo(0,0);const[k,id]=location.hash.slice(1).split('=');
   try{if(k==='e')await viewForm(id);else if(k==='s')await viewSettings();else if(k==='p')await viewList(id);else await viewProjects()}catch(e){console.error(e);V.innerHTML=`<p class="empty">Fehler: ${esc(e.message||e)}</p>`}}
 
 /* ---------- Projekte ---------- */
@@ -317,10 +317,12 @@ const REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').m
 let scrollAnim=0;
 function stopScroll(){if(scrollAnim){cancelAnimationFrame(scrollAnim);scrollAnim=0}}
 ['touchstart','wheel','keydown'].forEach(ev=>window.addEventListener(ev,stopScroll,{passive:true}));
-function centerOn(el){const hd=document.querySelector('header'),bar=document.querySelector('.bar'),top=hd?hd.offsetHeight:0,bot=bar?bar.offsetHeight:0;
+function centerOn(el,atTop){const hd=document.querySelector('header'),bar=document.querySelector('.bar'),top=hd?hd.offsetHeight:0,bot=bar?bar.offsetHeight:0;
   const r=el.getBoundingClientRect(),view=innerHeight-top-bot,y0=scrollY;
-  let y=r.height>view-16?y0+r.top-top-8:y0+r.top+r.height/2-(top+view/2);y=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));
-  el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');
+  let y=atTop||r.height>view-16?y0+r.top-top-8:y0+r.top+r.height/2-(top+view/2);
+  if(atTop)document.body.style.minHeight=Math.max(document.body.scrollHeight,y+innerHeight)+'px';   /* auch ganz unten bis an den oberen Rand schieben können */
+  y=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));
+  if(!atTop){el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}
   stopScroll();if(REDUCE||Math.abs(y-y0)<4){scrollTo(0,y);return}
   const dur=Math.min(520,260+Math.abs(y-y0)*.35),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const step=now=>{const t=Math.min(1,(now-t0)/dur);scrollTo(0,y0+(y-y0)*ease(t));scrollAnim=t<1?requestAnimationFrame(step):0};scrollAnim=requestAnimationFrame(step)}
@@ -398,7 +400,9 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const hd=document.createElement('div');hd.className='an h';hd.innerHTML='<span></span><span>Material</span><span>DN mm</span><span>Tiefe cm</span>';b.appendChild(hd);
   const rows=document.createElement('div'),tail=document.createElement('div');b.append(rows,tail);
   const addRowTo=(box,arr,lab)=>{const r=document.createElement('div');r.className='an';r.innerHTML=`<span>${lab}</span>`;
-    const inp=[0,1,2].map(j=>{const i=document.createElement('input');i.type='text';i.value=arr[j]||'';i.autocomplete='off';if(j===0)i.autocapitalize='characters';else i.inputMode='decimal';i.oninput=()=>{arr[j]=i.value.trim();touch();if(j===0&&pk.dataset.k==='dn')showPick('dn')};r.appendChild(i);return i});
+    /* Material und DN: ohne Tastatur (Auswahl darunter); «⌨ eintippen» schaltet die Tastatur für eigene Werte ein */
+    const KB=['text','decimal','decimal'];
+    const inp=[0,1,2].map(j=>{const i=document.createElement('input');i.type='text';i.value=arr[j]||'';i.autocomplete='off';if(j===0)i.autocapitalize='characters';i.inputMode=j<2?'none':KB[j];if(j<2)i.addEventListener('blur',()=>{i.inputMode='none'});i.oninput=()=>{arr[j]=i.value.trim();touch();if(j===0&&pk.dataset.k==='dn')showPick('dn')};r.appendChild(i);return i});
     /* Auswahl unter der Zeile: Material → passende DN-Grössen → weiter zur Tiefe */
     const pk=document.createElement('div');pk.className='pick';pk.hidden=true;
     const set=(j,v)=>{inp[j].value=v;arr[j]=v;touch()};
@@ -407,7 +411,9 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
       const h=document.createElement('div');h.className='ph';h.textContent=k==='mat'?'Material wählen':`DN ${m?'für '+MAT.find(x=>x[0]===m)[1]:'(alle Materialien)'} – mm`;pk.appendChild(h);
       list.forEach(o=>{const v=k==='mat'?o[0]:String(o),b=document.createElement('button');b.type='button';b.className='chip';b.textContent=k==='mat'?o[1]:v;b.setAttribute('aria-pressed',(k==='mat'?matKey(inp[0].value)===matKey(v):inp[1].value===v)?'true':'false');
         b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(k==='mat'){set(0,v);inp[0].blur();showPick('dn')}else{set(1,v);pk.hidden=true;pk.dataset.k='';inp[2].focus()}};pk.appendChild(b)});
-      pk.hidden=false;setTimeout(()=>centerOn(pk),60)};
+      {const j=k==='mat'?0:1,b=document.createElement('button');b.type='button';b.className='chip kb';b.textContent='⌨ eintippen';b.onmousedown=e=>e.preventDefault();
+        b.onclick=()=>{const i=inp[j];i.blur();i.inputMode=KB[j];setTimeout(()=>{i.focus();i.select()},30)};pk.appendChild(b)}
+      pk.hidden=false;setTimeout(()=>centerOn(r,true),60)};
     inp[0].onfocus=()=>showPick('mat');inp[1].onfocus=()=>showPick('dn');inp[2].onfocus=()=>{pk.hidden=true;pk.dataset.k=''};
     box.appendChild(r);box.appendChild(pk)};
   const addRow=(arr,lab)=>addRowTo(rows,arr,lab),ar=(arr,lab)=>addRowTo(tail,arr,lab);
