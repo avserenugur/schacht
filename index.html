@@ -203,8 +203,12 @@ function drawProtocol(doc,F,logo,d,sig){const{rgb}=PDFLib,p=doc.addPage([PW,PH])
    arr.forEach(([lb,t],i)=>{const a=rad(t),sx=Math.sin(a),cs=Math.cos(a),P=(rr)=>[cx+rr*sx,cy+rr*cs],p1=P(R+0.5),p0=P(R+13),px=-cs,py=sx;
      g.Ln(p0[0],p0[1],p1[0],p1[1],1);const h=[P(R+5.5)];g.Ln(p1[0],p1[1],h[0][0]+px*3,h[0][1]+py*3,1);g.Ln(p1[0],p1[1],h[0][0]-px*3,h[0][1]-py*3,1);
      if(lb){const q=P(R+18+(i%2)*7);g.T(lb,q[0],q[1]-2.6,7.5,F.R,1)}})}
-  const wk=Firm.byVis(d.vis);g.T(`Datum: ${d.dat}      Visum: ${d.vis}${wk&&wk.name&&kNorm(wk.name)!==kNorm(d.vis)?' ('+wk.name+')':''}`,ML+5,36,8);
-  if(sig){g.T('Unterschrift:',ML+262,36,8);const s=Math.min(130/sig.width,24/sig.height);p.drawImage(sig,{x:ML+318,y:32,width:sig.width*s,height:sig.height*s})}}
+  /* Fusszeile: links Ersteller mit Unterschrift (aus Firma → Mitarbeiter), rechts Datum */
+  const wk=Firm.byVis(d.vis),who=wk&&wk.name?wk.name:(d.vis||'');
+  g.T('Ersteller:',ML+5,36,8);g.T(who,ML+45,36,8.5,F.B,0,120);
+  g.T('Unterschrift:',ML+175,36,8);
+  if(sig){const s=Math.min(140/sig.width,26/sig.height);p.drawImage(sig,{x:ML+228,y:31,width:sig.width*s,height:sig.height*s})}else g.Ln(ML+228,34,ML+368,34,.5);
+  g.T('Datum: '+(d.dat||''),MR-8,36,8,F.R,2)}
 /* Foto fürs PDF: auf die Grösse im Fotofeld bei 300 dpi verkleinern (druckscharf auf A4, aber kleine Datei), JPEG-Qualität 0.82 */
 const PDF_DPI=300,PDF_Q=.82;
 async function pdfPhoto(doc,blob,boxW,boxH){const raw=async()=>{const u=new Uint8Array(await blob.arrayBuffer());return u[0]===0x89?doc.embedPng(u):doc.embedJpg(u)};
