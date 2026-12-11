@@ -620,7 +620,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='11.12.2026, 17:12';
+const BUILD='11.12.2026, 17:18';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -678,6 +678,7 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
     '<button class="mrow" id="hoST"><i>📨</i><span><b>Senden per SwissTransfer</b><small>ZIP erstellen und über swisstransfer.com an jemanden senden</small></span><em>›</em></button>'+
     '<button class="mrow" id="hoIn"><i>📥</i><span><b>Projekt importieren</b><small>Übergabe-Datei vom anderen Handy übernehmen</small></span><em>›</em></button>'+
     '<p class="hint" style="margin-bottom:0">Ist das Projekt schon auf dem Handy, wird zusammengeführt – pro Protokoll gilt der neuere Stand, nichts wird gelöscht.</p>';
+  tog(b,'Firma, Mitarbeiter & Unterschriften mitgeben','An: für Kollegen – das andere Handy ist sofort eingerichtet. Aus: für Externe (z. B. Kunden) – es gehen nur Protokolle und Fotos mit.','h_hoset','1');
   $('hoIn').onclick=pickHandover;
   const pickP=async(t,fn)=>{const ps=(await DB.all('projects')).sort((x,y)=>(y.upd||0)-(x.upd||0)),es=await DB.all('entries');if(!ps.length){toast('Noch kein Projekt auf diesem Handy.');return}
     sheetMenu(t,'',ps.map(p=>({i:'📁',t:p.name,h:es.filter(e=>e.pid===p.id).length+' Schächte',on:()=>fn(p),now:true})))};
@@ -1035,10 +1036,10 @@ async function send(list){await flush();if(!list.length){toast('Nichts zu senden
    plus «handy»: die Rohdaten (Projekt, Protokolle inkl. Sendestatus, Einstellungen) für nahtloses Weiterarbeiten. */
 const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
 const ST_URL='https://www.swisstransfer.com/';
-async function handover(p,viaST){await flush();busyOn('Übergabe-Datei wird erstellt …');let zip,txt=null,meta,n=0;
+async function handover(p,viaST){await flush();const withSet=LS.get('h_hoset','1')==='1';busyOn('Übergabe-Datei wird erstellt …');let zip,txt=null,meta,n=0;
   try{const es=(await DB.byPid('entries',p.id)).sort((a,b)=>(a.order||0)-(b.order||0)),ids=new Set(es.flatMap(e=>(e.ph||[]).map(x=>x.id)));
-    meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',handover:1,workers:Firm.workers(),exported:new Date().toISOString(),project:{id:p.id,name:p.name},entries:es.map(pack),
-      handy:{version:1,project:p,entries:es,settings:Firm.pack()}};
+    meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',handover:1,workers:withSet?Firm.workers():[],exported:new Date().toISOString(),project:{id:p.id,name:p.name},entries:es.map(pack),
+      handy:{version:1,project:p,entries:es,settings:withSet?Firm.pack():null}};
     const files=[['projekt.json',new TextEncoder().encode(JSON.stringify(meta))]],imgs=[];
     for(const id of ids){const r=await DB.get('blobs',id);if(!r)continue;files.push(['bilder/'+id+'.jpg',new Uint8Array(await r.blob.arrayBuffer())]);imgs.push([id,r.blob]);if(++n%10===0)busyOn('Übergabe-Datei wird erstellt … Foto '+n+' / '+ids.size)}
     const d0=new Date(),z2=v=>String(v).padStart(2,'0'),st=d0.getFullYear()+z2(d0.getMonth()+1)+z2(d0.getDate())+'_'+z2(d0.getHours())+z2(d0.getMinutes()),base='Uebergabe_'+p.name.replace(/[^\w\-äöüÄÖÜ]+/g,'_')+'_'+st;
@@ -1048,10 +1049,10 @@ async function handover(p,viaST){await flush();busyOn('Übergabe-Datei wird erst
   catch(x){busyOff();toast('Fehler: '+quota(x),6000);return}busyOff();
   const sh=txt||zip,canSh=navigator.canShare&&navigator.canShare({files:[sh]});
   const w=document.createElement('div');w.className='busy';
-  if(viaST)w.innerHTML=`<div class="sheet"><b>📨 Senden per SwissTransfer</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>
+  if(viaST)w.innerHTML=`<div class="sheet"><b>📨 Senden per SwissTransfer</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>${withSet?'<div class="hint" style="margin-top:6px">✓ inkl. Firma, Mitarbeiter &amp; Unterschriften</div>':'<div class="hint" style="margin-top:6px">Ohne Firma, Mitarbeiter &amp; Unterschriften</div>'}
     <ol><li>Unten tippen: die Datei wird in «Downloads» gespeichert und SwissTransfer geöffnet.</li><li>Auf SwissTransfer die Datei <b style="word-break:break-all">${esc(zip.name)}</b> hinzufügen.</li><li>E-Mail des Empfängers eintragen → <b>Übertragen</b>. Der Empfänger bekommt einen Download-Link.</li></ol>
     <button class="big" data-a="st">📨 Speichern &amp; SwissTransfer öffnen</button><button class="s" data-a="x">Schliessen</button></div>`;
-  else w.innerHTML=`<div class="sheet"><b>📲 Übergabe-Datei ist bereit</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>
+  else w.innerHTML=`<div class="sheet"><b>📲 Übergabe-Datei ist bereit</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>${withSet?'<div class="hint" style="margin-top:6px">✓ inkl. Firma, Mitarbeiter &amp; Unterschriften</div>':'<div class="hint" style="margin-top:6px">Ohne Firma, Mitarbeiter &amp; Unterschriften</div>'}
     <p class="hint">Die Datei auf das andere Handy bringen (Quick Share, AirDrop, WhatsApp, Mail, USB-Stick). Dort: ☰ → Daten &amp; Übertragen → <b>«Projekt importieren»</b>.</p>
     ${canSh?'<button class="big" data-a="sh">📤 Teilen</button>':''}${typeof showSaveFilePicker==='function'?'<button class="s" data-a="pk">💾 Speichern unter … (USB-Stick, Ordner)</button>':''}
     <button class="${canSh?'s':'big'}" data-a="dl">⬇ In «Downloads» laden</button><button class="s" data-a="st">📨 Senden per SwissTransfer</button><button class="s" data-a="x">Schliessen</button></div>`;
