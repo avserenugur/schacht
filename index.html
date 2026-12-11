@@ -205,6 +205,10 @@ button.d{border-radius:999px}
 .bs .xh{display:flex;align-items:center;gap:12px;margin:0 20px 12px}.bs .xh span{width:44px;height:44px;border-radius:14px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.bs .xh b{display:block;font-size:17px}.bs .xh small{color:var(--mu);font-size:13px}
 .bs .mi i.bx{width:40px;height:40px;border-radius:12px;background:var(--ch);display:flex;align-items:center;justify-content:center;font-size:19px}
 .bs .gl{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:10px 20px 2px}
+
+.mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--ch);color:var(--tx);border:0;border-radius:14px;padding:12px 14px;margin:0 0 10px;min-height:60px;box-shadow:none}
+.mrow i{font-style:normal;font-size:22px;width:40px;height:40px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex:none}
+.mrow span{flex:1}.mrow b{display:block;font-size:16px}.mrow small{display:block;color:var(--mu);font-size:12.5px;font-weight:400}.mrow em{font-style:normal;font-size:22px;opacity:.45}
 </style></head><body>
 <header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb xp" id="exp" hidden aria-label="Speichern, Senden, PDF"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
 <main id="V"></main>
@@ -498,14 +502,14 @@ async function viewProjects(){P=null;E=[];head('Schachtprotokolle',Firm.get().na
   const ps=(await DB.all('projects')).sort((a,b)=>(b.upd||0)-(a.upd||0)||nat(a.name,b.name)),es=await DB.all('entries'),size={};
   for(const b of await DB.all('blobs'))size[b.pid]=(size[b.pid]||0)+(b.blob&&b.blob.size||0);const me=meW();
   V.innerHTML=`<div class="band home"><div class="hero"><img alt="Logo" src="${Firm.logoUrl()}"><div><b>${greet()}${me&&me.name?', '+esc(me.name.split(' ')[0]):''}</b><small>${new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</small></div></div></div>
-    <button class="big" id="nP">＋ Neues Projekt</button><div class="sec">Projekte</div><div class="card" id="pl"></div><button class="s" id="hoIn2" style="width:100%;margin-top:4px">📥 Projekt von anderem Handy übernehmen</button><p class="stor" id="stor"></p>
+    <button class="big" id="nP">＋ Neues Projekt</button><div class="sec">Projekte</div><div class="card" id="pl"></div><p class="stor" id="stor"></p>
     ${me?'':'<p class="hint" style="text-align:center">Tipp: Unter ☰ → Mitarbeiter deinen Namen und deine Unterschrift erfassen und «Das bin ich» wählen.</p>'}`;
   const pl=$('pl');if(!ps.length)pl.innerHTML='<div class="empty">Noch kein Projekt.<br>Lege zuerst ein Projekt an – am besten mit demselben Namen wie im PC-Tool.</div>';
   ps.forEach(p=>{const mine=es.filter(e=>e.pid===p.id),n=mine.filter(unsent).length,{c}=stats(mine),it=document.createElement('div');it.className='pj';
     it.innerHTML=`<div class="t"><b>${esc(p.name)}</b>${n?`<span class="sn n">${n} neu</span>`:''}<span class="go" style="opacity:.45;font-size:20px">›</span></div>
       <small>${mine.length} Schächte${c.def?` · <span style="color:var(--er)">${c.def} mit Mängeln</span>`:''}${c.ok?` · ${c.ok} i.O.`:''} · ${mb(size[p.id]||0)}</small>${segBar(c,mine.length)}`;
     it.onclick=()=>go('p='+p.id);pl.appendChild(it)});
-  showStorage();$('hoIn2').onclick=pickHandover;
+  showStorage();
   $('nP').onclick=async()=>{const n=prompt('Name des Projekts (wie im PC-Tool, z. B. «GEP Suhr Frohdörfli»):','');if(!n||!n.trim())return;
     const p={id:uid(),name:n.trim(),created:Date.now(),upd:Date.now(),lastStr:'',lastGem:'Suhr'};await DB.put('projects',p);go('p='+p.id)}}
 
@@ -537,9 +541,7 @@ function exportMenu(){const open=E.filter(unsent).length,{c}=stats(E);
     {node:tg},
     {g:'Für den Kunden'},
     {i:'📄',bx:1,t:'Projekt-PDF erstellen',h:'Titelblatt, Inhaltsverzeichnis, alle Protokolle – direkt senden',off:!E.length,on:()=>pdfOut(E,true),now:true},
-    {i:'📊',bx:1,t:'Statistik ansehen',h:'Mängel und Kennzahlen des Projekts',on:()=>go('st='+P.id)},
-    {g:'An anderes Handy'},
-    {i:'📲',bx:1,t:'Projekt übergeben',h:'Alles inkl. Fotos als eine Datei – auf dem anderen Handy nahtlos weitermachen',off:!E.length,on:()=>handover(P),now:true}]);
+    {i:'📊',bx:1,t:'Statistik ansehen',h:'Mängel und Kennzahlen des Projekts',on:()=>go('st='+P.id)}]);
   const h3=document.querySelector('.bs:last-child h3');if(h3)h3.remove()}
 function showExp(){const open=E.filter(unsent).length,x=$('exp');x.hidden=false;x.onclick=exportMenu;if(open)x.dataset.n=open;else delete x.dataset.n}
 
@@ -615,7 +617,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='11.12.2026, 16:53';
+const BUILD='11.12.2026, 16:57';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -668,9 +670,14 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
     tog(b,'Projekt-PDF mitexportieren','Beim Senden und Speichern zusätzlich das Projekt-PDF (Titelblatt, Inhaltsverzeichnis) in die Datei legen.','h_pdfzip','0')}
   if(sec==='data'){
   c=card('Projekt an anderes Handy');b=inner(c);
-  b.innerHTML='<p class="hint" style="margin-top:0">Ein ganzes Projekt mit allen Protokollen, Fotos, Skizzen und Unterschriften als <b>eine Datei</b> weitergeben. Auf dem anderen Handy hier «Projekt übernehmen» tippen – dort geht es nahtlos weiter. Ist das Projekt dort schon vorhanden, wird zusammengeführt (der neuere Stand gewinnt).</p><div id="hoL"></div><button class="big" id="hoIn" style="width:100%;margin-top:4px">📥 Projekt übernehmen …</button>';
-  $('hoIn').onclick=pickHandover;(async()=>{const ps=(await DB.all('projects')).sort((a,b)=>(b.upd||0)-(a.upd||0)),es=await DB.all('entries'),L=$('hoL');if(!L)return;
-    ps.forEach(p=>{const n=es.filter(e=>e.pid===p.id).length,x=document.createElement('button');x.className='s';x.style.cssText='width:100%;margin-bottom:8px;text-align:left';x.innerHTML=`📲 <b>${esc(p.name)}</b> übergeben <span style="opacity:.6">· ${n} Schächte</span>`;x.onclick=()=>handover(p);L.appendChild(x)})})();
+  b.innerHTML='<p class="hint" style="margin-top:0">Ganzes Projekt mit allen Protokollen, Fotos, Skizzen und Unterschriften auf ein anderes Handy bringen und dort nahtlos weiterarbeiten.</p>'+
+    '<button class="mrow" id="hoOut"><i>📤</i><span><b>Projekt exportieren</b><small>Übergabe-Datei erstellen – teilen oder speichern</small></span><em>›</em></button>'+
+    '<button class="mrow" id="hoIn"><i>📥</i><span><b>Projekt importieren</b><small>Übergabe-Datei vom anderen Handy übernehmen</small></span><em>›</em></button>'+
+    '<p class="hint" style="margin-bottom:0">Ist das Projekt schon auf dem Handy, wird zusammengeführt – pro Protokoll gilt der neuere Stand, nichts wird gelöscht.</p>';
+  $('hoIn').onclick=pickHandover;
+  $('hoOut').onclick=async()=>{const ps=(await DB.all('projects')).sort((x,y)=>(y.upd||0)-(x.upd||0)),es=await DB.all('entries');
+    if(!ps.length){toast('Noch kein Projekt auf diesem Handy.');return}
+    sheetMenu('Welches Projekt exportieren?','Die Datei enthält alles für das andere Handy.',ps.map(p=>{const n=es.filter(e=>e.pid===p.id).length;return{i:'📁',t:p.name,h:n+' Schächte',on:()=>handover(p),now:true}}))};
   c=card('Übertragen');b=inner(c);
   b.innerHTML='<p class="hint" style="margin-top:0">Im PC-Tool unter «☰ Menü → Firma &amp; Mitarbeiter → Einstellungen exportieren» eine Datei erstellen und hier laden – dann haben alle Handys dieselbe Firma, dasselbe Logo und dieselben Mitarbeiter. Unterschriften, die auf dem Handy erfasst sind, kommen beim Senden/Speichern automatisch mit ans PC-Tool.</p><div class="row"><button class="s">Einstellungen laden …</button><button class="s">Exportieren</button></div>';
   const[li,ex]=b.querySelectorAll('button');
@@ -1034,7 +1041,7 @@ async function handover(p){await flush();busyOn('Übergabe-Datei wird erstellt �
   const sh=txt||zip,canSh=navigator.canShare&&navigator.canShare({files:[sh]});
   const w=document.createElement('div');w.className='busy';
   w.innerHTML=`<div class="sheet"><b>📲 Übergabe-Datei ist bereit</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>
-    <p class="hint">Die Datei auf das andere Handy bringen (Quick Share, AirDrop, WhatsApp, Mail, USB-Stick). Dort: ☰ → Daten &amp; Übertragen → <b>«Projekt übernehmen»</b>.</p>
+    <p class="hint">Die Datei auf das andere Handy bringen (Quick Share, AirDrop, WhatsApp, Mail, USB-Stick). Dort: ☰ → Daten &amp; Übertragen → <b>«Projekt importieren»</b>.</p>
     ${canSh?'<button class="big" data-a="sh">📤 Teilen</button>':''}${typeof showSaveFilePicker==='function'?'<button class="s" data-a="pk">💾 Speichern unter … (USB-Stick, Ordner)</button>':''}
     <button class="${canSh?'s':'big'}" data-a="dl">⬇ In «Downloads» laden</button><button class="s" data-a="x">Schliessen</button></div>`;
   document.body.appendChild(w);
