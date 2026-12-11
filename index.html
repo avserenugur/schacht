@@ -164,6 +164,72 @@ function sigPad(title){return new Promise(res=>{const w=document.createElement('
       const s=Math.min(1,600/(x1-x0),200/(y1-y0)),o=document.createElement('canvas');o.width=Math.max(1,Math.round((x1-x0)*s));o.height=Math.max(1,Math.round((y1-y0)*s));
       o.getContext('2d').drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);done(o.toDataURL('image/png'))}})})}
 
+/* PDF-Erzeugung – gemeinsam für PC-Tool und Handy-App (build.js fügt diese Datei in beide ein). Braucht PDFLib, Firm, COMP. */
+let pdfGetBlob=id=>getBlob(id);   /* Handy-App setzt das auf ihre eigene Datenbank */
+/* ---------------------------------------------------------------- PDF-Erzeugung (Pfister-Design) */
+const PW=595.28,PH=841.89,ML=28,MR=PW-28,CW=MR-ML;
+const san=s=>String(s==null?'':s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/[^\x20-\x7E\xA0-\xFF]/g,c=>{const b=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return/^[\x20-\x7E\xA0-\xFF]+$/.test(b)?b:({'ı':'i','ł':'l','đ':'d','ß':'ss','€':'EUR'}[c]||'?')});
+function mkDraw(p,F){const{rgb}=PDFLib,K=rgb(0,0,0);
+  return{
+    T(t,x,y,s,f,al,maxW){t=san(t);if(!t)return;f=f||F.R;let w=f.widthOfTextAtSize(t,s);if(maxW&&w>maxW){s=Math.max(5,s*maxW/w);w=f.widthOfTextAtSize(t,s)}p.drawText(t,{x:al===1?x-w/2:al===2?x-w:x,y,size:s,font:f,color:K})},
+    Ln(x1,y1,x2,y2,w,c){p.drawLine({start:{x:x1,y:y1},end:{x:x2,y:y2},thickness:w||.6,color:c||K})},
+    Re(x,y,w,h,fill){p.drawRectangle(fill?{x,y,width:w,height:h,color:fill}:{x,y,width:w,height:h,borderWidth:.6,borderColor:K})},
+    wrap(t,f,s,maxW){const out=[];for(const para of san(t).split(/\r?\n/)){let line='';for(const w of para.split(/\s+/)){const c=line?line+' '+w:w;if(f.widthOfTextAtSize(c,s)>maxW&&line){out.push(line);line=w}else line=c}out.push(line)}return out}}}
+function frame(p,g,F,logo,title){g.Re(ML,28,CW,PH-56);{const s=Math.min(170/logo.width,52/logo.height),w=logo.width*s,h=logo.height*s;p.drawImage(logo,{x:ML+10,y:PH-36-h+(52-h)/2*0,width:w,height:h})}
+  const fm=Firm.get();g.T(fm.name,MR-6,PH-42,9,F.B,2,260);Firm.lines(fm).slice(0,4).forEach((t,i)=>g.T(t,MR-6,PH-54-i*9.5,7.5,F.I,2,260));
+  let y=PH-90;g.Ln(ML,y,MR,y,.8);g.T(title,PW/2,y-19,15,F.B,1,CW-20);g.Ln(ML,y-27,MR,y-27,.8);return y-27}
+function drawProtocol(doc,F,logo,d,sig){const{rgb}=PDFLib,p=doc.addPage([PW,PH]),g=mkDraw(p,F),G=rgb(.86,.86,.86),LG=rgb(.95,.95,.95),GR_=rgb(.5,.5,.5),K=rgb(0,0,0);
+  let y=frame(p,g,F,logo,`Schachtprotokoll - ${d.dat} - ${d.nr}`);
+  const sec=t=>{g.Re(ML,y-13,CW,13,G);g.T(t,ML+5,y-9.8,8.5,F.B);y-=13};
+  const cw=CW/6;
+  [[['Datum',d.dat],['Schachtname',d.nr],['Funktion',d.art],['Ort',d.gem],['Strasse',d.str],['Abwasserart',d.abw]],[['Lage',d.lage],['Schachtgrösse',d.gr],['Visum',d.vis]]].forEach(r=>{
+    r.forEach(([l,v],i)=>{const x=ML+i*cw;g.T(l,x+cw/2,y-10,7.5,F.R,1);g.T(v,x+cw/2,y-21,8.5,F.B,1,cw-6);if(i)g.Ln(x,y,x,y-24)});y-=24;g.Ln(ML,y,MR,y)});
+  y-=4;sec('Zustand der Bauteile');const c1=ML+82,c2=c1+150,c3=c2+150,ls=8.6;
+  for(const[n,cols]of COMP){const s=d.sel[n]||[],m=Math.max(...cols.map(c=>c.length)),rh=m*ls+3.5,yy=y-rh;g.Ln(ML,yy,MR,yy,.4,GR_);g.Re(ML,yy,82,rh,LG);
+    g.T(n==='Schachtdeckel Grösse'?'Deckelgrösse':n,ML+4,y-ls,7.8,F.B);
+    cols.forEach((c,ci)=>c.forEach((o,oi)=>{const x=[c1,c2,c3][ci]+3,ty=y-ls*(oi+1)+1.2;p.drawRectangle({x,y:ty-.4,width:5.6,height:5.6,borderWidth:.6,borderColor:K});
+      if(s.includes(o)){g.Ln(x+1.2,ty+.8,x+4.4,ty+4.2,1.3);g.Ln(x+1.2,ty+4.2,x+4.4,ty+.8,1.3)}g.T(o,x+9,ty,7.6)}));
+    if(d.ex[n]){const free=cols[2].length<m,x=free?c3+12:c3+80,ln=free?cols[2].length+1:1;g.T(d.ex[n],x,y-ls*ln+1.2,7.6,F.I,0,MR-x-4)}
+    y=yy}
+  y-=4;sec('Kanal-Anschlüsse');const hd=['Punkt','Material','DN [mm]','Tiefe [cm]'],xs=[ML,ML+60,ML+135,ML+190],x0=ML+262,x2=[x0,x0+55,x0+125,x0+180];
+  const tbl=(X,we,rows)=>{g.Re(X[0],y-11,we-X[0],11,LG);hd.forEach((h,i)=>g.T(h,X[i]+3,y-8,7.5));let yy=y-11;
+    rows.forEach(r=>{g.Ln(X[0],yy,we,yy,.4);r.forEach((t,i)=>{const w=(i<3?X[i+1]:we)-X[i]-5;g.T(t,X[i]+3,yy-9,7.8,i?F.B:F.R,0,w)});yy-=11.5});g.Ln(X[0],yy,we,yy,.4);[...X,we].forEach(x=>g.Ln(x,y,x,yy,.4));return yy};
+  const e1=tbl(xs,ML+245,[0,1,2,3,4,5].map(i=>['Einlauf '+(i+1),...(d.ein[i]||['','',''])]));tbl(x2,x0+235,[['Auslauf 1',...d.aus],['Überlauf 1',...d.ue]]);
+  y=e1-6;sec('Bemerkungen');g.wrap(d.bem||'',F.R,8,CW-130).slice(0,5).forEach((l,i)=>g.T(l,ML+5,y-11-i*10,8));
+  {const cx=MR-82,cy=y-56,R=24,r2=19.8,rad=t=>t*Math.PI/6;p.drawCircle({x:cx,y:cy,size:R,borderWidth:.9,borderColor:K});p.drawCircle({x:cx,y:cy,size:r2,borderWidth:.9,borderColor:K});
+   g.Ln(cx,cy-16,cx,cy+R+13,1);g.Ln(cx,cy+R+13,cx-3,cy+R+8,1);g.Ln(cx,cy+R+13,cx+3,cy+R+8,1);g.T('A',cx,cy+R+15,9,F.R,1);
+   const arr=(d.dg||[]).slice().sort((a,b)=>a[1]-b[1]);
+   arr.forEach(([lb,t],i)=>{const a=rad(t),sx=Math.sin(a),cs=Math.cos(a),P=(rr)=>[cx+rr*sx,cy+rr*cs],p1=P(R+0.5),p0=P(R+13),px=-cs,py=sx;
+     g.Ln(p0[0],p0[1],p1[0],p1[1],1);const h=[P(R+5.5)];g.Ln(p1[0],p1[1],h[0][0]+px*3,h[0][1]+py*3,1);g.Ln(p1[0],p1[1],h[0][0]-px*3,h[0][1]-py*3,1);
+     if(lb){const q=P(R+18+(i%2)*7);g.T(lb,q[0],q[1]-2.6,7.5,F.R,1)}})}
+  const wk=Firm.byVis(d.vis);g.T(`Datum: ${d.dat}      Visum: ${d.vis}${wk&&wk.name&&kNorm(wk.name)!==kNorm(d.vis)?' ('+wk.name+')':''}`,ML+5,36,8);
+  if(sig){g.T('Unterschrift:',ML+262,36,8);const s=Math.min(130/sig.width,24/sig.height);p.drawImage(sig,{x:ML+318,y:32,width:sig.width*s,height:sig.height*s})}}
+/* Foto fürs PDF: auf die Grösse im Fotofeld bei 300 dpi verkleinern (druckscharf auf A4, aber kleine Datei), JPEG-Qualität 0.82 */
+const PDF_DPI=300,PDF_Q=.82;
+async function pdfPhoto(doc,blob,boxW,boxH){const raw=async()=>{const u=new Uint8Array(await blob.arrayBuffer());return u[0]===0x89?doc.embedPng(u):doc.embedJpg(u)};
+  let bmp;try{bmp=await createImageBitmap(blob,{imageOrientation:'from-image'})}catch(e){return raw()}
+  const s=Math.min(boxW/bmp.width,boxH/bmp.height)*PDF_DPI/72,r=Math.min(1,s);
+  if(r>.92&&blob.type==='image/jpeg'&&blob.size<1.5e6){bmp.close&&bmp.close();return raw()}
+  const w=Math.max(1,Math.round(bmp.width*r)),h=Math.max(1,Math.round(bmp.height*r)),c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,w,h);bmp.close&&bmp.close();
+  const jb=await new Promise(res=>c.toBlob(res,'image/jpeg',PDF_Q));c.width=c.height=0;if(!jb)return raw();
+  return doc.embedJpg(new Uint8Array(await jb.arrayBuffer()))}
+async function drawPhotos(doc,F,logo,d){const{rgb}=PDFLib,G=rgb(.86,.86,.86),per=4,pages=Math.max(1,Math.ceil(d.ph.length/per));
+  const cols=2;/* Layout wie Vorlage: 2 × 2 Felder */
+  for(let pi=0;pi<pages;pi++){const p=doc.addPage([PW,PH]),g=mkDraw(p,F);
+    let y=frame(p,g,F,logo,`Fotos - ${d.dat} - ${d.nr} - ${d.str}`);y-=4;g.Re(ML,y-13,CW,13,G);g.T('Fotodokumentation'+(pages>1?` (${pi+1}/${pages})`:''),ML+5,y-9.8,8.5,F.B);y-=13;
+    const bw=(CW-30)/2,bh=(y-60)/2-10;
+    for(let i=0;i<per;i++){const k=pi*per+i,x=ML+10+(i%cols)*(bw+10),yy=y-10-Math.floor(i/cols)*(bh+10)-bh;p.drawRectangle({x,y:yy,width:bw,height:bh,borderWidth:.5,borderColor:rgb(.6,.6,.6)});
+      const ph=d.ph[k];if(!ph)continue;try{const b=await pdfGetBlob(ph.id);if(!b)continue;const im=await pdfPhoto(doc,b,bw-6,bh-6),s=Math.min((bw-6)/im.width,(bh-6)/im.height);
+        p.drawImage(im,{x:x+(bw-im.width*s)/2,y:yy+(bh-im.height*s)/2,width:im.width*s,height:im.height*s})}catch(e){console.error('Foto',e)}}}}
+/* opt: photoMode (always|ifany|never), title, onProgress(n,total) */
+async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc=await PDFDocument.create();doc.setTitle(opt.title||(items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle'));doc.setAuthor(Firm.get().name);doc.setCreator('Schachtprotokoll-Tool');
+  const F={R:await doc.embedFont(StandardFonts.Helvetica),B:await doc.embedFont(StandardFonts.HelveticaBold),I:await doc.embedFont(StandardFonts.HelveticaOblique)};
+  const lb=dataUrlBytes(Firm.logoUrl()),logo=lb[0]===0xFF?await doc.embedJpg(lb):await doc.embedPng(lb),pm=opt.photoMode||'always',sigs={};let n=0;
+  const sigOf=async v=>{const w=Firm.byVis(v);if(!w||!w.sig)return null;if(!(w.sig in sigs)){try{sigs[w.sig]=await doc.embedPng(dataUrlBytes(w.sig))}catch(e){sigs[w.sig]=null}}return sigs[w.sig]};
+  for(const d of items){drawProtocol(doc,F,logo,d,await sigOf(d.vis));if(pm==='always'||(pm==='ifany'&&d.ph.length))await drawPhotos(doc,F,logo,d);n++;if(opt.onProgress)await opt.onProgress(n,items.length)}
+  doc.getPages().forEach((p,i)=>p.drawText('Seite '+(i+1),{x:MR-36,y:16,size:8,font:F.R}));return doc.save()}
+
 const V=$('V');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const r1=x=>Math.round(x*10)/10;
@@ -239,14 +305,14 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
   E.sort((a,b)=>nat(a.nr||'~',b.nr||'~')||a.created-b.created);const open=E.filter(unsent).length;
   head(P.name,`${E.length} Schachtprotokoll(e)`,true);
   V.innerHTML=`<button class="big" id="nE">＋ Neues Schachtprotokoll</button><div style="height:10px"></div><div class="card" id="el"></div>
-    <details class="more"><summary>Weitere Aktionen</summary><button class="s" id="sAll">Alle ${E.length} Protokolle erneut senden</button><button class="s" id="ren">Projekt umbenennen</button><button class="d" id="del">Projekt vom Handy löschen</button></details>
+    <details class="more"><summary>Weitere Aktionen</summary><button class="s" id="pdfAll">📄 PDF aller ${E.length} Protokolle (für Kunden)</button><button class="s" id="sAll">Alle ${E.length} Protokolle erneut senden</button><button class="s" id="ren">Projekt umbenennen</button><button class="d" id="del">Projekt vom Handy löschen</button></details>
     <p class="hint">«Senden» erstellt eine Datei (ZIP) mit den neuen/geänderten Protokollen und Fotos.<br><b>«💾 Speichern»</b> sichert <b>das ganze Projekt</b> (alle Protokolle und Fotos) direkt dort, wo du willst – z. B. auf einem USB-Stick oder einer SSD am Handy (in der Auswahl den USB-Speicher wählen). «📤 Senden» geht über Quick Share, WhatsApp, Mail usw. Am PC die Datei ins Schachtprotokoll-Tool ziehen.<br>Gesendete Projekte, die am PC eingelesen sind, kannst du in der Projektübersicht mit 🗑 löschen – das gibt Speicher frei.</p>`;
   const el=$('el');if(!E.length)el.innerHTML='<div class="empty">Noch keine Protokolle in diesem Projekt.</div>';
   E.forEach(e=>{const it=document.createElement('div');it.className='it';
     it.innerHTML=`<div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b><small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'} · 📷 ${e.ph.length}</small></div>${unsent(e)?'<span class="bd n">neu</span>':'<span class="bd k">gesendet</span>'}<span class="go">›</span>`;
     it.onclick=()=>go('e='+e.id);el.appendChild(it)});
   const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<button class="big" id="send" style="flex:1" ${open?'':'disabled'}>📤 Senden${open?` (${open})`:' – alles gesendet'}</button><button class="big" id="save" style="flex:1" ${E.length?'':'disabled'}>💾 Speichern (alle ${E.length})</button>`;V.appendChild(bar);
-  $('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sAll').onclick=()=>send(E);
+  $('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sAll').onclick=()=>send(E);$('pdfAll').onclick=()=>pdfOut(E);
   $('nE').onclick=async()=>{const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)};
   $('ren').onclick=async()=>{const n=prompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()};
   $('del').onclick=async()=>{let sz=0;for(const b of await DB.byPid('blobs',P.id))sz+=b.blob&&b.blob.size||0;if(await delProject(P,E,sz))go('')}}
@@ -435,7 +501,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const del=document.createElement('button');del.className='d';del.style.width='100%';del.textContent='Protokoll löschen';
   del.onclick=async()=>{if(!confirm(`Dieses Schachtprotokoll${d.nr?' ('+d.nr+')':''} mit ${d.ph.length} Foto(s) vom Handy löschen?`+(unsent(d)?'\n\nEs wurde noch nicht gesendet!':'\n\nIm PC-Tool bleibt es erhalten.')))return;
     clearTimeout(saveT);dirty=false;await DB.delMany('blobs',d.ph.map(p=>p.id));await DB.delMany('entries',[d.id]);cur=null;history.back()};V.appendChild(del);
-  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big">✓ Fertig</button>';bar.firstChild.onclick=()=>history.back();V.appendChild(bar)}
+  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big s" style="flex:0 0 34%">📄 PDF</button><button class="big">✓ Fertig</button>';bar.children[0].onclick=()=>pdfOut([d]);bar.children[1].onclick=()=>history.back();V.appendChild(bar)}
 
 /* ---------- Diagramm-Editor (wie im PC-Tool) ---------- */
 function dgBox(box,d){if(!Array.isArray(d.dg))d.dg=[];const NS='http://www.w3.org/2000/svg',S0=260,C=130,R=62;
@@ -527,6 +593,28 @@ async function camera(T){const d=T.d;
   const vis=()=>{if(!document.hidden&&track.readyState!=='live')close()};document.addEventListener('visibilitychange',vis);
   bX.onclick=()=>close()}
 
+/* ---------- PDF auf dem Handy (gleiches Layout wie im PC-Tool) – z. B. direkt an den Kunden ---------- */
+pdfGetBlob=async id=>{const r=await DB.get('blobs',id);return r?r.blob:null};
+let pdfLibP=null;
+function loadPdfLib(){return pdfLibP||(pdfLibP=new Promise((res,rej)=>{if(window.PDFLib)return res();const s=document.createElement('script');s.src='pdf-lib.js';
+  s.onload=()=>res();s.onerror=()=>{pdfLibP=null;rej(new Error('PDF-Modul nicht geladen – die App einmal mit Internet öffnen.'))};document.head.appendChild(s)}))}
+async function pdfOut(list){await flush();if(!list.length){toast('Keine Protokolle.');return}busyOn('PDF wird erstellt …');let file;
+  try{await loadPdfLib();const items=list.map(pack).sort((a,b)=>nat(a.nr||'~',b.nr||'~'));
+    const bytes=await makePdf(items,{photoMode:'ifany',title:items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle '+P.name,
+      onProgress:async(n,t)=>{if(t>1)busyOn('PDF wird erstellt … '+n+' / '+t);await new Promise(r=>setTimeout(r,0))}});
+    const nm=(list.length===1?'Schachtprotokoll_'+(list[0].nr||'ohne_Nr'):'Schachtprotokolle_'+P.name).replace(/[^\w.\-äöüÄÖÜ]+/g,'_')+'.pdf';
+    file=new File([bytes],nm,{type:'application/pdf'})}
+  catch(x){busyOff();console.error(x);toast('PDF fehlgeschlagen: '+quota(x),6000);return}busyOff();
+  const canSh=navigator.canShare&&navigator.canShare({files:[file]});
+  const w=document.createElement('div');w.className='busy';
+  w.innerHTML=`<div class="sheet"><b>📄 PDF ist bereit</b><div class="hint" style="margin-top:4px">${esc(file.name)} · ${mb(file.size)} · ${list.length} Protokoll(e)</div>
+    ${canSh?'<button class="big" data-a="sh">📤 Senden (Mail, WhatsApp …)</button>':''}<button class="${canSh?'s':'big'}" data-a="dl">⬇ Speichern / öffnen</button><button class="s" data-a="x">Schliessen</button></div>`;
+  document.body.appendChild(w);
+  w.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+    if(a==='sh'){const r=await tryShare(file);if(r==='ok'){w.remove();toast('PDF gesendet.')}else if(r!=='AbortError')toast('Senden nicht möglich – bitte «Speichern / öffnen».',4000);return}
+    if(a==='dl'){const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},60000);toast('PDF gespeichert («Downloads»).')}
+    w.remove()})}
+
 /* ---------- Senden: ZIP im Format des PC-Tools ---------- */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
@@ -602,6 +690,6 @@ async function send(list){await flush();if(!list.length){toast('Nichts zu senden
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 route();
-window.__h={DB,zipStore,pack,send,saveSheet,PRESET,centerOn};
+window.__h={pdfOut,loadPdfLib,DB,zipStore,pack,send,saveSheet,PRESET,centerOn};
 </script>
 </body></html>
