@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#8c2a5a">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schacht">
@@ -11,9 +11,9 @@
 <title>Schachtprotokolle – Franz Pfister AG</title>
 <script>try{var t=JSON.parse(localStorage.getItem("pf_theme")||"{}");if(t.mode&&t.mode!=="auto")document.documentElement.dataset.theme=t.mode}catch(e){}</script>
 <style>
-:root{--bg:#f2f2f2;--cd:#fff;--tx:#1a1a1a;--mu:#666;--ln:#d6d6d6;--ac:#8c2a5a;--ok:#2a7a3a;--wa:#b86e00;--er:#c0392b;--ch:#f6eaf0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161616;--cd:#242424;--tx:#eee;--mu:#9a9a9a;--ln:#3f3f3f;--ac:#d0699c;--ok:#5fc276;--wa:#e8a63a;--er:#ff7b6b;--ch:#3a2430}}
-:root[data-theme=dark]{--bg:#161616;--cd:#242424;--tx:#eee;--mu:#9a9a9a;--ln:#3f3f3f;--ac:#d0699c;--ok:#5fc276;--wa:#e8a63a;--er:#ff7b6b;--ch:#3a2430}
+:root{--bg:#f4f4f6;--cd:#fff;--tx:#17171b;--mu:#6d6d78;--ln:#e7e7ec;--ac:#8c2a5a;--ok:#1f8a4c;--wa:#c07a0c;--er:#d13b3b;--ch:#f5ebf0;--sh:0 1px 2px #0000000a,0 8px 28px #0000000f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e10;--cd:#1a1a1e;--tx:#f2f2f5;--mu:#9a9aa5;--ln:#2b2b31;--ac:#d47ba7;--ok:#4cc27a;--wa:#e8a63a;--er:#ff7468;--ch:#36222d;--sh:none}}
+:root[data-theme=dark]{--bg:#0e0e10;--cd:#1a1a1e;--tx:#f2f2f5;--mu:#9a9aa5;--ln:#2b2b31;--ac:#d47ba7;--ok:#4cc27a;--wa:#e8a63a;--er:#ff7468;--ch:#36222d;--sh:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,system-ui,Arial,sans-serif}
 header{position:sticky;top:0;z-index:20;background:var(--ac);color:#fff;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;min-height:54px}
@@ -97,8 +97,80 @@ details.more summary{color:var(--mu);padding:10px 2px;cursor:pointer}details.mor
 .sheet ol{margin:8px 0 14px;padding-left:22px}.sheet li{margin-bottom:6px}.sheet button{width:100%;margin-top:8px}
 .empty{text-align:center;color:var(--mu);padding:30px 10px}
 .logo{display:block;max-width:220px;margin:6px auto 14px;background:#fff;border-radius:8px;padding:6px}
+
+/* ===== Design 2: schlicht & edel ===== */
+html,body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+header{background:color-mix(in srgb,var(--cd) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);color:var(--tx);border-bottom:1px solid var(--ln);min-height:58px}
+header b{font-size:17px;font-weight:650;letter-spacing:-.01em}header small{color:var(--mu);opacity:1}
+.hb{color:var(--ac);font-weight:300}#saved{color:var(--mu)}
+header::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--ac)}
+main{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+button{border-radius:12px;font-weight:600;transition:transform .08s,filter .15s,background .15s}button:active{transform:scale(.98)}
+.big{min-height:54px;font-size:16px;letter-spacing:.005em;box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 28%,transparent)}
+button.s{background:var(--ch);border-color:transparent;color:var(--ac);box-shadow:none}
+button.d{background:transparent;border-color:color-mix(in srgb,var(--er) 45%,transparent);box-shadow:none}
+.card{border:0;border-radius:18px;box-shadow:var(--sh);margin-bottom:14px}
+:root[data-theme=dark] .card{border:1px solid var(--ln)}
+.card>h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);padding:14px 16px 10px;border-bottom:0}
+.card .in{padding:4px 16px 16px}
+.it{padding:14px 16px;gap:12px;border-bottom:1px solid var(--ln);transition:background .12s}.it:active{background:var(--bg)}
+.it .m b{font-weight:620}.it .m small{font-size:13px;margin-top:1px}
+.it .go{font-size:20px;opacity:.5}
+input,textarea,select{border-radius:12px;border-color:transparent;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 16%,transparent);background:var(--cd)}
+label.t{font-size:12.5px;font-weight:600;color:var(--mu);letter-spacing:.01em}
+.chip{border-color:transparent;background:var(--bg);font-weight:500;border-radius:999px;transition:background .12s,color .12s}
+.chip[aria-pressed=true]{box-shadow:0 3px 10px color-mix(in srgb,var(--ac) 30%,transparent)}
+.bar{background:color-mix(in srgb,var(--cd) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--ln);padding-top:10px}
+#toast{border-radius:14px;background:#1d1d22;box-shadow:0 10px 30px #0004}
+.bd{font-weight:600;font-size:11px;padding:3px 9px}
+.empty{padding:36px 16px;line-height:1.5}
+.comp{padding:12px 16px}
+.hint{line-height:1.45}
+/* Startseite */
+.hero{display:flex;align-items:center;gap:14px;margin:4px 2px 18px}.hero img{height:46px;max-width:150px;object-fit:contain;background:#fff;border-radius:12px;padding:6px 10px;box-shadow:var(--sh)}
+.hero div{min-width:0}.hero b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em}.hero small{color:var(--mu);font-size:14px}
+.sec{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:18px 4px 8px}
+.pj{display:block;padding:16px;border-bottom:1px solid var(--ln);cursor:pointer}.pj:last-child{border-bottom:0}
+.pj .t{display:flex;align-items:center;gap:10px}.pj .t b{flex:1;font-size:16.5px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj small{display:block;color:var(--mu);font-size:13px;margin:4px 0 10px}
+.sb{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--bg)}.sb i{display:block;height:100%}
+.c-ok{background:var(--ok)}.c-def{background:var(--er)}.c-na{background:var(--wa)}.c-part{background:color-mix(in srgb,var(--mu) 45%,transparent)}.c-new{background:var(--ln)}
+/* Status-Symbol */
+.si{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.si.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.si.def{background:color-mix(in srgb,var(--er) 14%,transparent);color:var(--er)}
+.si.na{background:color-mix(in srgb,var(--wa) 16%,transparent);color:var(--wa)}
+.si.part,.si.new{background:transparent;border:2px dashed var(--ln);color:var(--mu)}
+.it .m small.dx{color:var(--er)}
+.sn{font-size:11px;font-weight:600;color:var(--mu);white-space:nowrap;display:flex;align-items:center;gap:4px}.sn.n{color:var(--wa)}
+.sn::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+/* Kennzahlen */
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kp button{background:var(--cd);color:var(--tx);border:1px solid transparent;border-radius:16px;box-shadow:var(--sh);padding:10px 4px 9px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500}
+:root[data-theme=dark] .kp button{border-color:var(--ln)}
+.kp button b{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.kp button span{font-size:11.5px;color:var(--mu)}
+.kp button.ok b{color:var(--ok)}.kp button.def b{color:var(--er)}.kp button.part b{color:var(--mu)}
+.kp button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent)}
+.flt{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 8px;color:var(--mu);font-size:13px}.flt button{min-height:30px;padding:2px 10px;font-size:13px}
+/* Statistik */
+.dn{display:flex;align-items:center;gap:18px}.dn svg{flex:0 0 128px;width:128px;height:128px}
+.lg{flex:1;display:flex;flex-direction:column;gap:7px;font-size:14px}.lg div{display:flex;align-items:center;gap:8px}.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg span{flex:1}.lg b{font-variant-numeric:tabular-nums}
+.br{margin:10px 0}.br .l{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px;gap:8px}.br .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br .l b{font-variant-numeric:tabular-nums}
+.br .t{height:8px;border-radius:8px;background:var(--bg);overflow:hidden}.br .t i{display:block;height:100%;border-radius:8px;background:var(--ac)}
+.br.e .t i{background:var(--er)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv div{background:var(--bg);border-radius:14px;padding:12px}.kv b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em}.kv span{font-size:12.5px;color:var(--mu)}
+/* Bottom-Sheet (Projektmenü) */
+.bs{position:fixed;inset:0;z-index:46;background:#0000;transition:background .2s}.bs.on{background:#0007}
+.bs .pn{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--cd);color:var(--tx);border-radius:22px 22px 0 0;padding:8px 0 calc(12px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow:auto}
+.bs.on .pn{transform:none}.bs .gr{width:40px;height:5px;border-radius:5px;background:var(--ln);margin:2px auto 10px}
+.bs h3{margin:0 20px 6px;font-size:17px}.bs p{margin:0 20px 10px;color:var(--mu);font-size:13px}
+.bs .mi{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-radius:0;padding:12px 20px;min-height:54px;font-weight:500;box-shadow:none}
+.bs .mi i{font-style:normal;font-size:20px;width:28px;text-align:center}.bs .mi span{flex:1}.bs .mi small{display:block;color:var(--mu);font-size:12.5px;font-weight:400}
+.bs .mi.d{color:var(--er)}.bs hr{border:0;border-top:1px solid var(--ln);margin:6px 0}
+.drw .tp{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 70%,#000))}
 </style></head><body>
-<header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb" id="mnu" aria-label="Menü" style="font-size:26px">☰</button></header>
+<header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
 <main id="V"></main>
 <div id="toast"></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -191,7 +263,7 @@ const Theme={
     if(ac===THEME_DEF.accent){r.style.removeProperty('--ac');r.style.removeProperty('--ch')}   /* Standard: Farben aus dem Stylesheet */
     else{r.style.setProperty('--ac',dk?hexMix(ac,'#ffffff',.3):ac);r.style.setProperty('--ch',dk?hexMix(ac,'#161616',.72):hexMix(ac,'#ffffff',.88))}
     r.style.setProperty('--zoom',String((SIZES.find(s=>s[0]===t.size)||SIZES[1])[2]));
-    const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#161616':ac}};
+    const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#1a1a1e':'#ffffff'}};
 Theme.apply();
 if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>Theme.apply())}catch(e){}
 
@@ -216,6 +288,16 @@ function themeUI(box){if(!document.getElementById('thmCss')){const s=document.cr
     const pv=document.createElement('div');pv.className='pv';pv.innerHTML='<div class="ph">Vorschau</div><div class="pb"><span>Kontrollschacht</span><span>Strasse</span><span>600mm</span></div>';w.appendChild(pv);
     const rs=document.createElement('button');rs.type='button';rs.className='s';rs.style.marginTop='12px';rs.textContent='Standard wiederherstellen';rs.onclick=()=>{Theme.set(Object.assign({},THEME_DEF));draw()};w.appendChild(rs)};
   draw()}
+
+/* ---------- Zustand eines Schachts aus den angekreuzten Bauteil-Zuständen (gemeinsam) ----------
+   ok = alle Bauteile beurteilt, keine Mängel · def = mindestens ein Mangel · na = nicht zugänglich
+   part = teilweise beurteilt · new = noch nichts beurteilt */
+const OK_OPTS=new Set(['i.o.','nichts zu beanstanden','nicht notwendig','nicht notwendig <1.2m','kein Einlauf','Guss','Beton','600mm','800mm','andere','ventiliert','verschraubt','kein Wasser vor Entleerung']);
+const NO_ACCESS=new Set(['kann nicht geöffnet werden','kann nicht gefunden werden','überdeckt']);
+const ST_TXT={ok:'ohne Mängel',def:'mit Mängeln',na:'nicht zugänglich',part:'unvollständig',new:'nicht beurteilt'};
+function assess(d){const sel=(d&&d.sel)||{},def=[];let done=0,na=false;
+  for(const[n]of COMP){const a=sel[n]||[];if(a.length)done++;for(const o of a){if(NO_ACCESS.has(o))na=true;else if(!OK_OPTS.has(o))def.push([n,o])}}
+  return{st:na?'na':def.length?'def':done===COMP.length?'ok':done?'part':'new',def,done,total:COMP.length}}
 
 /* PDF-Erzeugung – gemeinsam für PC-Tool und Handy-App (build.js fügt diese Datei in beide ein). Braucht PDFLib, Firm, COMP. */
 let pdfGetBlob=id=>getBlob(id);   /* Handy-App setzt das auf ihre eigene Datenbank */
@@ -356,12 +438,12 @@ async function flush(){clearTimeout(saveT);if(!dirty||!cur)return;dirty=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 window.addEventListener('pagehide',()=>flush());
 
-function head(t,s,back){$('hT').textContent=t;$('hS').textContent=s||'';$('back').hidden=!back;$('saved').textContent=''}
+function head(t,s,back){$('hT').textContent=t;$('hS').textContent=s||'';$('back').hidden=!back;$('saved').textContent='';$('act').hidden=true;$('act').onclick=null}
 $('back').onclick=()=>history.back();
 const go=h=>{location.hash=h};
 window.addEventListener('hashchange',route);
-async function route(){await flush();document.body.style.minHeight='';dropUrls();cur=null;dgSel=-1;window.scrollTo(0,0);const[k,id]=location.hash.slice(1).split('=');
-  try{if(k==='e')await viewForm(id);else if(k==='s')await viewSettings(id);else if(k==='p')await viewList(id);else await viewProjects()}catch(e){console.error(e);V.innerHTML=`<p class="empty">Fehler: ${esc(e.message||e)}</p>`}}
+async function route(){await flush();document.querySelectorAll('.bs,.drw').forEach(x=>x.remove());document.body.style.minHeight='';dropUrls();cur=null;dgSel=-1;window.scrollTo(0,0);const[k,id]=location.hash.slice(1).split('=');
+  try{if(k==='e')await viewForm(id);else if(k==='s')await viewSettings(id);else if(k==='st')await viewStats(id);else if(k==='p')await viewList(id);else await viewProjects()}catch(e){console.error(e);V.innerHTML=`<p class="empty">Fehler: ${esc(e.message||e)}</p>`}}
 
 /* ---------- Projekte ---------- */
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
@@ -372,37 +454,102 @@ async function delProject(p,list,sz){const n=list.filter(unsent).length;
   if(n&&!confirm('Wirklich löschen? '+n+' Protokoll(e) sind noch nicht am PC.'))return false;
   busyOn('Projekt wird gelöscht …');try{await DB.delProject(p.id);dropUrls()}catch(e){busyOff();toast('Löschen fehlgeschlagen: '+(e.message||e),5000);return false}
   busyOff();toast('Projekt «'+p.name+'» gelöscht – '+mb(sz)+' Speicher frei.',4000);if(!location.hash||location.hash==='#')route();return true}
+const SI={ok:'✓',def:'!',na:'⊘',part:'…',new:''};
+const greet=()=>{const h=new Date().getHours();return h<11?'Guten Morgen':h<17?'Guten Tag':'Guten Abend'};
+function stats(list){const A=list.map(e=>({e,a:assess(e)})),c={ok:0,def:0,na:0,part:0,new:0};A.forEach(x=>c[x.a.st]++);return{A,c,n:list.length}}
+function segBar(c,n){return n?'<div class="sb">'+['ok','def','na','part','new'].map(k=>c[k]?`<i class="c-${k}" style="width:${c[k]/n*100}%"></i>`:'').join('')+'</div>':''}
 async function viewProjects(){P=null;E=[];head('Schachtprotokolle',Firm.get().name,false);
-  const ps=(await DB.all('projects')).sort((a,b)=>nat(a.name,b.name)),es=await DB.all('entries'),size={};
-  for(const b of await DB.all('blobs'))size[b.pid]=(size[b.pid]||0)+(b.blob&&b.blob.size||0);
-  V.innerHTML=`<img class="logo" alt="Logo" src="${Firm.logoUrl()}"><div class="card" id="pl"></div><button class="big" id="nP">＋ Neues Projekt</button><p class="stor" id="stor"></p>
-    <button class="s" id="sSet" style="width:100%;margin-top:8px">☰ Menü – Firma, Mitarbeiter, Design …</button>${meW()?`<p class="stor">Angemeldet als <b>${esc(meW().name||meW().vis)}</b></p>`:''}
-    <p class="hint">Tipp: Gib dem Projekt denselben Namen wie im PC-Tool – dann werden die Protokolle dort automatisch dem richtigen Projekt zugeordnet.</p>`;
-  const pl=$('pl');if(!ps.length)pl.innerHTML='<div class="empty">Noch kein Projekt.<br>Lege zuerst ein Projekt an.</div>';
-  ps.forEach(p=>{const mine=es.filter(e=>e.pid===p.id),n=mine.filter(unsent).length,it=document.createElement('div');it.className='it';
-    it.innerHTML=`<div class="m"><b>${esc(p.name)}</b><small>${mine.length} Protokoll(e) · ${mb(size[p.id]||0)}</small></div>${n?`<span class="bd n">${n} nicht gesendet</span>`:''}<button class="trash" aria-label="Projekt löschen">🗑</button><span class="go">›</span>`;it.onclick=()=>go('p='+p.id);
-    it.querySelector('.trash').onclick=ev=>{ev.stopPropagation();delProject(p,mine,size[p.id]||0)};pl.appendChild(it)});
-  showStorage();$('sSet').onclick=openMenu;
+  const ps=(await DB.all('projects')).sort((a,b)=>(b.upd||0)-(a.upd||0)||nat(a.name,b.name)),es=await DB.all('entries'),size={};
+  for(const b of await DB.all('blobs'))size[b.pid]=(size[b.pid]||0)+(b.blob&&b.blob.size||0);const me=meW();
+  V.innerHTML=`<div class="hero"><img alt="Logo" src="${Firm.logoUrl()}"><div><b>${greet()}${me&&me.name?', '+esc(me.name.split(' ')[0]):''}</b><small>${new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</small></div></div>
+    <button class="big" id="nP">＋ Neues Projekt</button><div class="sec">Projekte</div><div class="card" id="pl"></div><p class="stor" id="stor"></p>
+    ${me?'':'<p class="hint" style="text-align:center">Tipp: Unter ☰ → Mitarbeiter deinen Namen und deine Unterschrift erfassen und «Das bin ich» wählen.</p>'}`;
+  const pl=$('pl');if(!ps.length)pl.innerHTML='<div class="empty">Noch kein Projekt.<br>Lege zuerst ein Projekt an – am besten mit demselben Namen wie im PC-Tool.</div>';
+  ps.forEach(p=>{const mine=es.filter(e=>e.pid===p.id),n=mine.filter(unsent).length,{c}=stats(mine),it=document.createElement('div');it.className='pj';
+    it.innerHTML=`<div class="t"><b>${esc(p.name)}</b>${n?`<span class="sn n">${n} neu</span>`:''}<span class="go" style="opacity:.45;font-size:20px">›</span></div>
+      <small>${mine.length} Schächte${c.def?` · <span style="color:var(--er)">${c.def} mit Mängeln</span>`:''}${c.ok?` · ${c.ok} i.O.`:''} · ${mb(size[p.id]||0)}</small>${segBar(c,mine.length)}`;
+    it.onclick=()=>go('p='+p.id);pl.appendChild(it)});
+  showStorage();
   $('nP').onclick=async()=>{const n=prompt('Name des Projekts (wie im PC-Tool, z. B. «GEP Suhr Frohdörfli»):','');if(!n||!n.trim())return;
     const p={id:uid(),name:n.trim(),created:Date.now(),upd:Date.now(),lastStr:'',lastGem:'Suhr'};await DB.put('projects',p);go('p='+p.id)}}
 
+/* ---------- Bottom-Sheet ---------- */
+function sheetMenu(title,sub,items){const w=document.createElement('div');w.className='bs';
+  w.innerHTML=`<div class="pn" role="dialog" aria-label="${esc(title)}"><div class="gr"></div><h3>${esc(title)}</h3>${sub?`<p>${sub}</p>`:''}</div>`;const pn=w.firstChild;
+  const close=()=>{w.classList.remove('on');setTimeout(()=>w.remove(),240)};
+  items.forEach(it=>{if(it==='-'){pn.appendChild(document.createElement('hr'));return}if(it.node){pn.appendChild(it.node);return}
+    const b=document.createElement('button');b.className='mi'+(it.d?' d':'');b.innerHTML=`<i>${it.i}</i><span>${esc(it.t)}${it.h?`<small>${esc(it.h)}</small>`:''}</span>`;b.disabled=!!it.off;
+    b.onclick=()=>{close();setTimeout(it.on,it.now?0:200)};pn.appendChild(b)});
+  w.onclick=e=>{if(e.target===w)close()};document.body.appendChild(w);requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')))}
+function projectMenu(){const open=E.filter(unsent).length;
+  const tg=document.createElement('label');tg.className='tg';tg.style.cssText='padding:10px 20px 10px 62px;border:0';tg.innerHTML='<div><b>Projekt-PDF mitexportieren</b><small>Beim Senden und Speichern zusätzlich das Projekt-PDF in die Datei legen.</small></div><input type="checkbox">';
+  const ti=tg.querySelector('input');ti.checked=LS.get('h_pdfzip','0')==='1';ti.onchange=()=>LS.set('h_pdfzip',ti.checked?'1':'0');
+  sheetMenu(P.name,`${E.length} Schachtprotokolle${open?` · ${open} noch nicht gesendet`:''}`,[
+    {i:'📊',t:'Statistik',h:'Inspizierte Schächte, Mängel, häufigste Schäden',on:()=>go('st='+P.id)},
+    {i:'📄',t:'Projekt-PDF',h:'Titelblatt, Inhaltsverzeichnis, alle Protokolle – z. B. für den Kunden',off:!E.length,on:()=>pdfOut(E,true),now:true},
+    '-',
+    {i:'📤',t:open?`Senden (${open} neue)`:'Senden',h:'Datei fürs PC-Tool – Quick Share, WhatsApp, Mail …',off:!open,on:()=>send(E.filter(unsent)),now:true},
+    {i:'↻',t:'Alle erneut senden',h:`Alle ${E.length} Protokolle`,off:!E.length,on:()=>send(E),now:true},
+    {i:'💾',t:'Ganzes Projekt speichern',h:'Sicherung auf USB-Stick, SSD oder in «Dateien»',off:!E.length,on:()=>saveTo(E),now:true},
+    {node:tg},'-',
+    {i:'✎',t:'Projekt umbenennen',on:async()=>{const n=prompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()}},
+    {i:'🗑',t:'Projekt vom Handy löschen',d:1,on:async()=>{let sz=0;for(const b of await DB.byPid('blobs',P.id))sz+=b.blob&&b.blob.size||0;if(await delProject(P,E,sz))go('')}}])}
+
 /* ---------- Protokoll-Liste ---------- */
+let FLT='all';
 async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return}E=await DB.byPid('entries',pid);
-  E.sort((a,b)=>nat(a.nr||'~',b.nr||'~')||a.created-b.created);const open=E.filter(unsent).length;
-  head(P.name,`${E.length} Schachtprotokoll(e)`,true);
-  V.innerHTML=`<button class="big" id="nE">＋ Neues Schachtprotokoll</button><div style="height:10px"></div><div class="card" id="el"></div>
-    <details class="more"><summary>Weitere Aktionen</summary><button class="s" id="pdfAll">📄 Projekt-PDF – Titelblatt, Inhaltsverzeichnis, alle ${E.length} Protokolle</button><button class="s" id="sAll">Alle ${E.length} Protokolle erneut senden</button><button class="s" id="ren">Projekt umbenennen</button><button class="d" id="del">Projekt vom Handy löschen</button></details>
-    <label class="pchk"><input type="checkbox" id="pdfZip"> 📄 Projekt-PDF (Titelblatt, Inhaltsverzeichnis) beim Senden und Speichern mitexportieren</label>
-    <p class="hint">«Senden» erstellt eine Datei (ZIP) mit den neuen/geänderten Protokollen und Fotos.<br><b>«💾 Speichern»</b> sichert <b>das ganze Projekt</b> (alle Protokolle und Fotos) direkt dort, wo du willst – z. B. auf einem USB-Stick oder einer SSD am Handy (in der Auswahl den USB-Speicher wählen). «📤 Senden» geht über Quick Share, WhatsApp, Mail usw. Am PC die Datei ins Schachtprotokoll-Tool ziehen.<br>Gesendete Projekte, die am PC eingelesen sind, kannst du in der Projektübersicht mit 🗑 löschen – das gibt Speicher frei.</p>`;
-  const el=$('el');if(!E.length)el.innerHTML='<div class="empty">Noch keine Protokolle in diesem Projekt.</div>';
-  E.forEach(e=>{const it=document.createElement('div');it.className='it';
-    it.innerHTML=`<div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b><small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'} · 📷 ${e.ph.length}</small></div>${unsent(e)?'<span class="bd n">neu</span>':'<span class="bd k">gesendet</span>'}<span class="go">›</span>`;
-    it.onclick=()=>go('e='+e.id);el.appendChild(it)});
-  const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<button class="big" id="send" style="flex:1" ${open?'':'disabled'}>📤 Senden${open?` (${open})`:' – alles gesendet'}</button><button class="big" id="save" style="flex:1" ${E.length?'':'disabled'}>💾 Speichern (alle ${E.length})</button>`;V.appendChild(bar);
-  $('pdfZip').checked=localStorage.getItem('h_pdfzip')==='1';$('pdfZip').onchange=e=>localStorage.setItem('h_pdfzip',e.target.checked?'1':'0');$('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sAll').onclick=()=>send(E);$('pdfAll').onclick=()=>pdfOut(E,true);
-  $('nE').onclick=async()=>{const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)};
-  $('ren').onclick=async()=>{const n=prompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()};
-  $('del').onclick=async()=>{let sz=0;for(const b of await DB.byPid('blobs',P.id))sz+=b.blob&&b.blob.size||0;if(await delProject(P,E,sz))go('')}}
+  E.sort((a,b)=>nat(a.nr||'~',b.nr||'~')||a.created-b.created);const open=E.filter(unsent).length,{A,c,n}=stats(E);
+  if(FLT.pid!==pid)FLT={pid,k:'all'};
+  head(P.name,`${n} Schachtprotokoll${n===1?'':'e'}`,true);$('act').hidden=false;$('act').onclick=projectMenu;
+  const T=[['all',n,'Schächte',''],['ok',c.ok,'ohne Mängel','ok'],['def',c.def,'mit Mängeln','def'],['part',c.part+c.new+c.na,'offen','part']];
+  V.innerHTML=`<div class="kp">${T.map(([k,v,l,cl])=>`<button class="${cl}" data-k="${k}" aria-pressed="${FLT.k===k}"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+    <button class="big" id="nE">＋ Neues Schachtprotokoll</button><div class="flt"><span id="fl"></span><button class="s" id="sts">📊 Statistik</button></div><div class="card" id="el"></div>`;
+  V.querySelectorAll('.kp button').forEach(b=>b.onclick=()=>{FLT.k=FLT.k===b.dataset.k?'all':b.dataset.k;if(b.dataset.k==='all')FLT.k='all';draw()});
+  const el=$('el');
+  const draw=()=>{V.querySelectorAll('.kp button').forEach(b=>b.setAttribute('aria-pressed',String(FLT.k===b.dataset.k)));el.innerHTML='';
+    const L=A.filter(x=>FLT.k==='all'||(FLT.k==='part'?['part','new','na'].includes(x.a.st):x.a.st===FLT.k));
+    $('fl').textContent=FLT.k==='all'?'Alle Schächte':`${L.length} ${{ok:'ohne Mängel',def:'mit Mängeln',part:'offen / nicht zugänglich'}[FLT.k]}`;
+    if(!E.length)el.innerHTML='<div class="empty">Noch keine Protokolle in diesem Projekt.</div>';else if(!L.length)el.innerHTML='<div class="empty">Keine Schächte in dieser Auswahl.</div>';
+    L.forEach(({e,a})=>{const it=document.createElement('div');it.className='it';
+      const sub=a.st==='def'?`<small class="dx">${a.def.length>1?a.def.length+' Mängel':'1 Mangel'}: ${esc(a.def.map(x=>x[0]+' '+x[1]).join(', '))}</small>`:`<small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'}${a.st==='part'?` · ${a.done}/${a.total} beurteilt`:a.st==='na'?' · nicht zugänglich':''}</small>`;
+      it.innerHTML=`<span class="si ${a.st}" title="${ST_TXT[a.st]}">${SI[a.st]}</span><div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b>${sub}</div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${unsent(e)?'<span class="sn n">neu</span>':'<span class="sn">gesendet</span>'}${e.ph.length?`<small style="color:var(--mu);font-size:12px">📷 ${e.ph.length}</small>`:''}</div><span class="go">›</span>`;
+      it.onclick=()=>go('e='+e.id);el.appendChild(it)})};
+  draw();
+  const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<button class="big" id="send" style="flex:1" ${open?'':'disabled'}>📤 Senden${open?` (${open})`:''}</button><button class="big s" id="save" style="flex:1" ${E.length?'':'disabled'}>💾 Speichern</button>`;V.appendChild(bar);
+  $('send').onclick=()=>send(E.filter(unsent));$('save').onclick=()=>saveTo(E);$('sts').onclick=()=>go('st='+P.id);
+  $('nE').onclick=async()=>{const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)}}
+
+/* ---------- Statistik je Projekt ---------- */
+async function viewStats(pid){P=await DB.get('projects',pid);if(!P){go('');return}E=await DB.byPid('entries',pid);const{A,c,n}=stats(E);
+  head('Statistik',P.name,true);$('act').hidden=false;$('act').onclick=projectMenu;V.innerHTML='';
+  const pct=x=>n?Math.round(x/n*100)+' %':'–',insp=n-c.new,card2=(t)=>{const cc=card(t);return inner(cc)};
+  /* Übersicht */
+  let b=card2('Übersicht');
+  const seg=[['ok','Ohne Mängel'],['def','Mit Mängeln'],['na','Nicht zugänglich'],['part','Unvollständig'],['new','Nicht beurteilt']].filter(([k])=>c[k]);
+  const R=52,C=2*Math.PI*R;let off=0;
+  const arcs=seg.map(([k])=>{const len=c[k]/n*C,a=`<circle r="${R}" cx="64" cy="64" fill="none" stroke="var(--${{ok:'ok',def:'er',na:'wa',part:'mu',new:'ln'}[k]})" stroke-width="16" stroke-dasharray="${Math.max(0,len-1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 64 64)"${k==='part'?' opacity=".45"':''}/>`;off+=len;return a}).join('');
+  b.innerHTML=`<div class="dn"><svg viewBox="0 0 128 128" role="img" aria-label="Verteilung"><circle r="${R}" cx="64" cy="64" fill="none" stroke="var(--bg)" stroke-width="16"/>${arcs}
+      <text x="64" y="62" text-anchor="middle" font-size="26" font-weight="700" fill="var(--tx)">${n}</text><text x="64" y="80" text-anchor="middle" font-size="11" fill="var(--mu)">Schächte</text></svg>
+    <div class="lg">${seg.map(([k,l])=>`<div><i class="c-${k}"></i><span>${l}</span><b>${c[k]}</b></div>`).join('')||'<div><span>Noch keine Schächte</span></div>'}</div></div>`;
+  /* Kennzahlen */
+  b=card2('Kennzahlen');const ph=E.reduce((s,e)=>s+e.ph.length,0),defs=A.reduce((s,x)=>s+x.a.def.length,0),ds=E.map(e=>dmy(e.dat)).filter(Boolean).sort();
+  const fd=v=>{const t=String(v);return t.slice(6,8)+'.'+t.slice(4,6)+'.'+t.slice(0,4)};
+  b.innerHTML=`<div class="kv"><div><b>${insp}</b><span>inspiziert</span></div><div><b style="color:var(--er)">${c.def}</b><span>mit Mängeln (${pct(c.def)})</span></div>
+    <div><b style="color:var(--ok)">${c.ok}</b><span>ohne Mängel (${pct(c.ok)})</span></div><div><b>${defs}</b><span>Mängel total</span></div>
+    <div><b>${ph}</b><span>Fotos</span></div><div><b>${E.filter(unsent).length}</b><span>noch nicht gesendet</span></div></div>
+    ${ds.length?`<p class="hint" style="margin:12px 2px 0">Zeitraum: ${fd(ds[0])}${ds[0]!==ds[ds.length-1]?' – '+fd(ds[ds.length-1]):''}</p>`:''}`;
+  const bars=(title,rows,cls,max)=>{if(!rows.length)return;const bb=card2(title),m=max||Math.max(...rows.map(x=>x[1]));bb.innerHTML=rows.map(([l,v])=>`<div class="br ${cls||''}"><div class="l"><span>${esc(l)}</span><b>${v}</b></div><div class="t"><i style="width:${v/m*100}%"></i></div></div>`).join('')};
+  const cnt=arr=>{const m={};arr.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  bars('Häufigste Mängel',cnt(A.flatMap(x=>x.a.def.map(d=>d[0]+' – '+d[1]))).slice(0,8),'e');
+  bars('Mängel nach Bauteil',cnt(A.flatMap(x=>[...new Set(x.a.def.map(d=>d[0]))])).slice(0,8),'e',n);
+  bars('Schachtarten',cnt(E.map(e=>e.art||'ohne Angabe')));
+  bars('Erfasst von',cnt(E.map(e=>{const w=Firm.byVis(e.vis||defVis());return w&&w.name?w.name:(e.vis||'ohne Visum')})));
+  /* Schächte mit Mängeln */
+  const D_=A.filter(x=>x.a.st==='def');if(D_.length){const cc=card('Schächte mit Mängeln');D_.forEach(({e,a})=>{const it=document.createElement('div');it.className='it';
+    it.innerHTML=`<span class="si def">!</span><div class="m"><b>Schacht ${esc(e.nr||'?')}</b><small class="dx">${esc(a.def.map(x=>x[0]+' '+x[1]).join(', '))}</small></div><span class="go">›</span>`;it.onclick=()=>go('e='+e.id);cc.appendChild(it)})}
+  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big s" style="flex:1">📄 Projekt-PDF</button><button class="big" style="flex:1">Zur Liste</button>';
+  bar.children[0].onclick=()=>pdfOut(E,true);bar.children[1].onclick=()=>history.back();bar.children[0].disabled=!E.length;V.appendChild(bar)}
 function today(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()}
 function blankEntry(){const last=E.slice().sort((a,b)=>b.created-a.created)[0];
   return{id:uid(),pid:P.id,src:'manual',created:Date.now(),upd:Date.now(),sent:0,order:E.reduce((m,d)=>Math.max(m,d.order||0),0)+1,
@@ -422,7 +569,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Einstellungen laden/senden, Speicher, Update'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='11.12.2026, 15:30';
+const BUILD='11.12.2026, 15:41';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
