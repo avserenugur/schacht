@@ -212,6 +212,10 @@ button.d{border-radius:999px}
 
 .upd{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;border:0;border-radius:16px;padding:14px 16px;background:#111827;color:#fff;font-size:15px;box-shadow:0 10px 30px #0006;text-align:center}.upd b{color:#5eead4}
 .hb.xp[hidden]{display:none}
+
+.cks{margin:12px 0 4px;border-top:1px solid var(--ln)}.ck{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--ln);cursor:pointer}
+.ck input{width:22px;height:22px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--ac)}.ck b{display:block;font-size:15px}.ck small{display:block;color:var(--mu);font-size:12.5px;line-height:1.35}
+.ck input:disabled+span{opacity:.45}
 </style></head><body>
 <header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb xp" id="exp" hidden aria-label="Speichern, Senden, PDF"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
 <main id="V"></main>
@@ -620,7 +624,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='11.12.2026, 17:18';
+const BUILD='11.12.2026, 17:31';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -677,8 +681,7 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
     '<button class="mrow" id="hoOut"><i>📤</i><span><b>Projekt exportieren</b><small>Übergabe-Datei erstellen – teilen oder speichern</small></span><em>›</em></button>'+
     '<button class="mrow" id="hoST"><i>📨</i><span><b>Senden per SwissTransfer</b><small>ZIP erstellen und über swisstransfer.com an jemanden senden</small></span><em>›</em></button>'+
     '<button class="mrow" id="hoIn"><i>📥</i><span><b>Projekt importieren</b><small>Übergabe-Datei vom anderen Handy übernehmen</small></span><em>›</em></button>'+
-    '<p class="hint" style="margin-bottom:0">Ist das Projekt schon auf dem Handy, wird zusammengeführt – pro Protokoll gilt der neuere Stand, nichts wird gelöscht.</p>';
-  tog(b,'Firma, Mitarbeiter & Unterschriften mitgeben','An: für Kollegen – das andere Handy ist sofort eingerichtet. Aus: für Externe (z. B. Kunden) – es gehen nur Protokolle und Fotos mit.','h_hoset','1');
+    '<p class="hint" style="margin-bottom:0">Beim Exportieren wählst du mit Häkchen, was in die Datei kommt: Projektdaten, Fotos, PDF, Firma &amp; Unterschriften. Ist das Projekt schon auf dem Handy, wird zusammengeführt – pro Protokoll gilt der neuere Stand, nichts wird gelöscht.</p>';
   $('hoIn').onclick=pickHandover;
   const pickP=async(t,fn)=>{const ps=(await DB.all('projects')).sort((x,y)=>(y.upd||0)-(x.upd||0)),es=await DB.all('entries');if(!ps.length){toast('Noch kein Projekt auf diesem Handy.');return}
     sheetMenu(t,'',ps.map(p=>({i:'📁',t:p.name,h:es.filter(e=>e.pid===p.id).length+' Schächte',on:()=>fn(p),now:true})))};
@@ -1036,32 +1039,61 @@ async function send(list){await flush();if(!list.length){toast('Nichts zu senden
    plus «handy»: die Rohdaten (Projekt, Protokolle inkl. Sendestatus, Einstellungen) für nahtloses Weiterarbeiten. */
 const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
 const ST_URL='https://www.swisstransfer.com/';
-async function handover(p,viaST){await flush();const withSet=LS.get('h_hoset','1')==='1';busyOn('Übergabe-Datei wird erstellt …');let zip,txt=null,meta,n=0;
-  try{const es=(await DB.byPid('entries',p.id)).sort((a,b)=>(a.order||0)-(b.order||0)),ids=new Set(es.flatMap(e=>(e.ph||[]).map(x=>x.id)));
-    meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',handover:1,workers:withSet?Firm.workers():[],exported:new Date().toISOString(),project:{id:p.id,name:p.name},entries:es.map(pack),
-      handy:{version:1,project:p,entries:es,settings:withSet?Firm.pack():null}};
-    const files=[['projekt.json',new TextEncoder().encode(JSON.stringify(meta))]],imgs=[];
-    for(const id of ids){const r=await DB.get('blobs',id);if(!r)continue;files.push(['bilder/'+id+'.jpg',new Uint8Array(await r.blob.arrayBuffer())]);imgs.push([id,r.blob]);if(++n%10===0)busyOn('Übergabe-Datei wird erstellt … Foto '+n+' / '+ids.size)}
-    const d0=new Date(),z2=v=>String(v).padStart(2,'0'),st=d0.getFullYear()+z2(d0.getMonth()+1)+z2(d0.getDate())+'_'+z2(d0.getHours())+z2(d0.getMinutes()),base='Uebergabe_'+p.name.replace(/[^\w\-äöüÄÖÜ]+/g,'_')+'_'+st;
+/* Auswahl: was kommt in die Datei? (gemerkt) */
+const HO_DEF={data:1,photos:1,pdf:0,set:1};
+function askContent(p,nPh,nE,viaST){return new Promise(res=>{let o;try{o={...HO_DEF,...JSON.parse(LS.get('h_hoopt','{}'))}}catch(x){o={...HO_DEF}}
+  const rows=[['data','Projektdaten',`Alle ${nE} Schächte mit Angaben und Skizzen – zum Weiterarbeiten auf einem anderen Gerät (Import)`],
+    ['photos','Fotos',nPh?`${nPh} Foto(s) der Schächte – als Dateien und im PDF`:'Keine Fotos im Projekt'],
+    ['pdf','PDF des ganzen Projekts','Titelblatt, Inhaltsverzeichnis und alle Protokolle – zum Ansehen und Drucken'],
+    ['set','Firma, Mitarbeiter & Unterschriften','Mit den Projektdaten – nur für Kollegen, für Kunden ausschalten. (Im PDF steht immer der Ersteller mit Unterschrift.)']];
+  const w=document.createElement('div');w.className='busy';
+  w.innerHTML=`<div class="sheet"><b>${viaST?'📨 Senden per SwissTransfer':'📤 Projekt exportieren'}</b><div class="hint" style="margin-top:4px">${esc(p.name)} – was soll in die Datei?</div>
+    <div class="cks">${rows.map(([k,t,h])=>`<label class="ck"><input type="checkbox" data-k="${k}" ${o[k]?'checked':''}><span><b>${t}</b><small>${h}</small></span></label>`).join('')}</div>
+    <div class="hint ckw" style="color:var(--er);min-height:1em"></div><button class="big" data-a="go">Weiter</button><button class="s" data-a="x">Abbrechen</button></div>`;
+  document.body.appendChild(w);const cb=k=>w.querySelector(`[data-k=${k}]`),go=w.querySelector('[data-a=go]');
+  const upd=()=>{const any=cb('data').checked||cb('photos').checked||cb('pdf').checked;go.disabled=!any;cb('set').disabled=!cb('data').checked;
+    w.querySelector('.ckw').textContent=!any?'Bitte mindestens Projektdaten, Fotos oder PDF wählen.':!cb('data').checked?'Ohne Projektdaten kann die Datei nicht importiert werden (nur zum Ansehen).':''};
+  w.querySelectorAll('input').forEach(i=>i.onchange=upd);upd();
+  w.querySelector('[data-a=x]').onclick=()=>{w.remove();res(null)};
+  go.onclick=()=>{const r={};for(const k of Object.keys(HO_DEF))r[k]=cb(k).checked?1:0;LS.set('h_hoopt',JSON.stringify(r));w.remove();res(r)}})}
+async function handover(p,viaST){await flush();
+  const es=(await DB.byPid('entries',p.id)).sort((a,b)=>(a.order||0)-(b.order||0)),allIds=new Set(es.flatMap(e=>(e.ph||[]).map(x=>x.id)));
+  const o=await askContent(p,allIds.size,es.length,viaST);if(!o)return;
+  busyOn('Datei wird erstellt …');let zip,txt=null,pdf=null,meta,n=0;const imgs=[];
+  try{const esX=o.photos?es:es.map(e=>({...e,ph:[]})),ids=o.photos?allIds:new Set();
+    meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',handover:1,workers:o.set?Firm.workers():[],exported:new Date().toISOString(),project:{id:p.id,name:p.name},entries:esX.map(pack),
+      handy:{version:1,project:p,entries:esX,settings:o.set?Firm.pack():null,noPhotos:!o.photos}};
+    const files=[];if(o.data)files.push(['projekt.json',new TextEncoder().encode(JSON.stringify(meta))]);
+    for(const id of ids){const r=await DB.get('blobs',id);if(!r)continue;files.push(['bilder/'+id+'.jpg',new Uint8Array(await r.blob.arrayBuffer())]);imgs.push([id,r.blob]);if(++n%10===0)busyOn('Datei wird erstellt … Foto '+n+' / '+ids.size)}
+    const d0=new Date(),z2=v=>String(v).padStart(2,'0'),st=d0.getFullYear()+z2(d0.getMonth()+1)+z2(d0.getDate())+'_'+z2(d0.getHours())+z2(d0.getMinutes()),nm=p.name.replace(/[^\w\-äöüÄÖÜ]+/g,'_'),base=(o.data?'Uebergabe_':'Projekt_')+nm+'_'+st;
+    if(o.pdf&&es.length){busyOn('PDF wird erstellt …');await loadPdfLib();const items=es.map(pack).sort((a,b)=>nat(a.nr||'~',b.nr||'~'));
+      const bytes=await makePdf(items,{cover:items.length>1?{project:p.name}:null,photoMode:o.photos?LS.get('h_pdfph','ifany'):'never',title:'Schachtprotokolle '+p.name,onProgress:async(i,t)=>{if(t>1)busyOn('PDF wird erstellt … '+i+' / '+t);await new Promise(r=>setTimeout(r,0))}});
+      files.push(['Schachtprotokolle_'+nm+'.pdf',bytes]);pdf=new File([bytes],'Schachtprotokolle_'+nm+'.pdf',{type:'application/pdf'})}
     zip=new File([zipStore(files)],base+'.zip',{type:'application/zip'});
-    if(ANDROID||!(navigator.canShare&&navigator.canShare({files:[zip]}))){const parts=[JSON.stringify(meta).slice(0,-1),',"bilder":{'];
+    if(o.data&&(ANDROID||!(navigator.canShare&&navigator.canShare({files:[zip]})))){const parts=[JSON.stringify(meta).slice(0,-1),',"bilder":{'];
       for(let i=0;i<imgs.length;i++)parts.push((i?',':'')+JSON.stringify(imgs[i][0])+':"',await b64(imgs[i][1]),'"');parts.push('}}');txt=new File(parts,base+'.txt',{type:'text/plain'})}}
   catch(x){busyOff();toast('Fehler: '+quota(x),6000);return}busyOff();
-  const sh=txt||zip,canSh=navigator.canShare&&navigator.canShare({files:[sh]});
+  /* Teilen: ZIP wenn möglich, sonst (Android) Textdatei + PDF bzw. PDF + Fotos einzeln */
+  const can=fs=>navigator.canShare&&navigator.canShare({files:fs});let shareFiles=null;
+  if(txt)shareFiles=pdf&&can([txt,pdf])?[txt,pdf]:[txt];else if(can([zip]))shareFiles=[zip];
+  else{const fs=[...(pdf?[pdf]:[]),...imgs.map(([id,b],i)=>new File([b],'Foto_'+(i+1)+'.jpg',{type:'image/jpeg'}))];if(fs.length&&can(fs))shareFiles=fs}
+  const what=[o.data&&'Projektdaten',o.photos&&n&&n+' Foto(s)',pdf&&'PDF'].filter(Boolean).join(' · ')+(o.data?(o.set?' · inkl. Firma, Mitarbeiter & Unterschriften':' · ohne Firma, Mitarbeiter & Unterschriften'):'');
+  const info=`<div class="hint" style="margin-top:4px">${esc(p.name)} · ${mb(zip.size)}</div><div class="hint" style="margin-top:6px">✓ ${what}</div>`;
   const w=document.createElement('div');w.className='busy';
-  if(viaST)w.innerHTML=`<div class="sheet"><b>📨 Senden per SwissTransfer</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>${withSet?'<div class="hint" style="margin-top:6px">✓ inkl. Firma, Mitarbeiter &amp; Unterschriften</div>':'<div class="hint" style="margin-top:6px">Ohne Firma, Mitarbeiter &amp; Unterschriften</div>'}
+  if(viaST)w.innerHTML=`<div class="sheet"><b>📨 Senden per SwissTransfer</b>${info}
     <ol><li>Unten tippen: die Datei wird in «Downloads» gespeichert und SwissTransfer geöffnet.</li><li>Auf SwissTransfer die Datei <b style="word-break:break-all">${esc(zip.name)}</b> hinzufügen.</li><li>E-Mail des Empfängers eintragen → <b>Übertragen</b>. Der Empfänger bekommt einen Download-Link.</li></ol>
     <button class="big" data-a="st">📨 Speichern &amp; SwissTransfer öffnen</button><button class="s" data-a="x">Schliessen</button></div>`;
-  else w.innerHTML=`<div class="sheet"><b>📲 Übergabe-Datei ist bereit</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>${withSet?'<div class="hint" style="margin-top:6px">✓ inkl. Firma, Mitarbeiter &amp; Unterschriften</div>':'<div class="hint" style="margin-top:6px">Ohne Firma, Mitarbeiter &amp; Unterschriften</div>'}
-    <p class="hint">Die Datei auf das andere Handy bringen (Quick Share, AirDrop, WhatsApp, Mail, USB-Stick). Dort: ☰ → Daten &amp; Übertragen → <b>«Projekt importieren»</b>.</p>
-    ${canSh?'<button class="big" data-a="sh">📤 Teilen</button>':''}${typeof showSaveFilePicker==='function'?'<button class="s" data-a="pk">💾 Speichern unter … (USB-Stick, Ordner)</button>':''}
-    <button class="${canSh?'s':'big'}" data-a="dl">⬇ In «Downloads» laden</button><button class="s" data-a="st">📨 Senden per SwissTransfer</button><button class="s" data-a="x">Schliessen</button></div>`;
+  else w.innerHTML=`<div class="sheet"><b>📤 Datei ist bereit</b>${info}
+    ${o.data?'<p class="hint">Auf dem anderen Gerät: ☰ → Daten &amp; Übertragen → <b>«Projekt importieren»</b>.</p>':''}
+    ${shareFiles?'<button class="big" data-a="sh">📤 Teilen</button>':''}${typeof showSaveFilePicker==='function'?'<button class="s" data-a="pk">💾 Speichern unter … (USB-Stick, Ordner)</button>':''}
+    <button class="${shareFiles?'s':'big'}" data-a="dl">⬇ In «Downloads» laden</button><button class="s" data-a="st">📨 Senden per SwissTransfer</button><button class="s" data-a="x">Schliessen</button></div>`;
   document.body.appendChild(w);
+  const dl=()=>{const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=zip.name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},60000)};
   w.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
-    if(a==='sh'){let r=await tryShare(sh);if(r==='NotAllowedError')r=await shareButton(sh);if(r==='ok'){w.remove();toast('Übergabe-Datei geteilt.')}else if(r!=='AbortError'&&r!=='cancel')toast('Teilen nicht möglich – bitte speichern.',4000);return}
-    if(a==='pk'){try{const h=await showSaveFilePicker({suggestedName:zip.name,types:[{description:'Projekt-Übergabe (ZIP)',accept:{'application/zip':['.zip']}}]});const ws=await h.createWritable();await ws.write(zip);await ws.close();w.remove();toast('Gespeichert als «'+h.name+'».',4000)}catch(x){if(x.name!=='AbortError')toast('Speichern fehlgeschlagen: '+quota(x),5000)}return}
-    if(a==='st'){const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=zip.name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},60000);window.open(ST_URL,'_blank','noopener');toast('In «Downloads» gespeichert – auf SwissTransfer jetzt «'+zip.name+'» hinzufügen.',7000)}
-    if(a==='dl'){const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=zip.name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},60000);toast('In «Downloads» gespeichert.')}
+    if(a==='sh'){let r=await tryShare(shareFiles[0],shareFiles.slice(1));if(r==='NotAllowedError')r=await shareButton(shareFiles[0],shareFiles.slice(1));if(r==='ok'){w.remove();toast('Geteilt.')}else if(r!=='AbortError'&&r!=='cancel')toast('Teilen nicht möglich – bitte speichern.',4000);return}
+    if(a==='pk'){try{const h=await showSaveFilePicker({suggestedName:zip.name,types:[{description:'Projekt (ZIP)',accept:{'application/zip':['.zip']}}]});const ws=await h.createWritable();await ws.write(zip);await ws.close();w.remove();toast('Gespeichert als «'+h.name+'».',4000)}catch(x){if(x.name!=='AbortError')toast('Speichern fehlgeschlagen: '+quota(x),5000)}return}
+    if(a==='st'){dl();window.open(ST_URL,'_blank','noopener');toast('In «Downloads» gespeichert – auf SwissTransfer jetzt «'+zip.name+'» hinzufügen.',7000)}
+    if(a==='dl'){dl();toast('In «Downloads» gespeichert.')}
     w.remove()})}
 /* ZIP lesen (gespeichert oder komprimiert) */
 async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder(),out={};let e=u.length-22;
@@ -1072,11 +1104,11 @@ async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf),dec=n
     out[name]=m===0?d:m===8?new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):null}
   return out}
 async function readHandover(f){let j,img={};
-  if(/\.zip$/i.test(f.name)||f.type==='application/zip'){const z=await unzip(await f.arrayBuffer());if(!z['projekt.json'])throw new Error('In der ZIP-Datei fehlt projekt.json.');
+  if(/\.zip$/i.test(f.name)||f.type==='application/zip'){const z=await unzip(await f.arrayBuffer());if(!z['projekt.json'])throw new Error('Diese Datei enthält keine Projektdaten (nur PDF/Fotos). Zum Weiterarbeiten beim Exportieren «Projektdaten» anhaken.');
     j=JSON.parse(new TextDecoder().decode(z['projekt.json']));for(const[k,v]of Object.entries(z)){const m=k.match(/^bilder\/(.+)\.jpe?g$/i);if(m&&v)img[m[1]]=new Blob([v],{type:'image/jpeg'})}}
   else{j=JSON.parse(await f.text());for(const[id,d]of Object.entries(j.bilder||{})){const bin=atob(d),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);img[id]=new Blob([a],{type:'image/jpeg'})}}
   if(!j||j.format!=='pfister-schachtprotokolle')throw new Error('Diese Datei ist kein Schachtprotokoll-Paket.');
-  if(j.handy)return{project:j.handy.project,entries:j.handy.entries,settings:j.handy.settings,img,full:true};
+  if(j.handy)return{project:j.handy.project,entries:j.handy.entries,settings:j.handy.settings,img,full:true,noPhotos:!!j.handy.noPhotos};
   if(j.kind!=='handy')throw new Error('Diese Datei stammt vom PC-Tool. Übernehmen kann die App nur Dateien, die auf einem Handy erstellt wurden.');
   /* ältere Handy-Datei (Senden/Speichern): zurück in die App-Form bringen, gilt als bereits gesendet */
   const pid=j.project&&j.project.id||uid();
@@ -1090,7 +1122,7 @@ async function importHandover(f){busyOn('Datei wird gelesen …');let d;try{d=aw
     :`Projekt «${p.name}» mit ${d.entries.length} Protokoll(en) und ${Object.keys(d.img).length} Foto(s) übernehmen?`))return;
   busyOn('Projekt wird übernommen …');let add=0,upd=0,same=0,ph=0;
   try{const now=Date.now();
-    for(const e of d.entries){e.pid=p.id;const ex=await DB.get('entries',e.id);if(!ex){await DB.put('entries',e);add++}else if((e.upd||0)>(ex.upd||0)){await DB.put('entries',e);upd++}else same++;
+    for(const e of d.entries){e.pid=p.id;const ex=await DB.get('entries',e.id);if(ex&&d.noPhotos)e.ph=[...(e.ph||[]),...(ex.ph||[]).filter(x=>!(e.ph||[]).some(y=>y.id===x.id))];if(!ex){await DB.put('entries',e);add++}else if((e.upd||0)>(ex.upd||0)){await DB.put('entries',e);upd++}else same++;
       for(const x of e.ph||[]){const b=d.img[x.id];if(b&&!(await DB.get('blobs',x.id))){await DB.put('blobs',{id:x.id,pid:p.id,blob:b});ph++}}}
     await DB.put('projects',old?{...old,upd:now}:{...p,upd:now});
     if(d.settings&&!Firm.workers().length){busyOff();if(confirm('Auf diesem Handy sind noch keine Firma und Mitarbeiter eingerichtet.\nDie Einstellungen aus der Datei übernehmen (Firma, Logo, Mitarbeiter)?'))try{Firm.unpack(d.settings)}catch(x){}}}
