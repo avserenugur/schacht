@@ -72,6 +72,13 @@ details.more summary{color:var(--mu);padding:10px 2px;cursor:pointer}details.mor
 .cam .shut:active{transform:scale(.9)}.cam .shut:disabled{opacity:.6}
 .cam .cl{width:96px;display:flex;justify-content:flex-end}.cam .cl img{width:58px;height:58px;object-fit:cover;border-radius:8px;border:2px solid #fff;background:#222}
 .cam .cl img:not([src]){visibility:hidden}
+.step,.comp,.card{transition:background-color .5s}
+.hl{animation:hl 1.1s ease-out}
+@keyframes hl{0%,25%{background-color:var(--ch)}100%{background-color:transparent}}
+.card.hl{animation-name:hlc}@keyframes hlc{0%,25%{background-color:var(--ch)}100%{background-color:var(--cd)}}
+.step{margin:0 -14px;padding:2px 14px 6px;border-radius:8px}
+.sheet{background:var(--cd);color:var(--tx);border-radius:14px;padding:18px;max-width:440px;width:100%;font-size:15px;text-align:left}
+.sheet ol{margin:8px 0 14px;padding-left:22px}.sheet li{margin-bottom:6px}.sheet button{width:100%;margin-top:8px}
 .empty{text-align:center;color:var(--mu);padding:30px 10px}
 .logo{display:block;max-width:220px;margin:6px auto 14px;background:#fff;border-radius:8px;padding:6px}
 </style></head><body>
@@ -194,10 +201,38 @@ function field(box,label,val,on,opt){const l=document.createElement('label');l.c
   if(opt)Object.assign(i,opt);i.oninput=()=>{on(i.value);touch()};box.appendChild(l);box.appendChild(i);return i}
 function chips(box,list,isOn,toggle){const w=document.createElement('div');w.className='chips';
   const draw=()=>{w.innerHTML='';list.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=o;b.setAttribute('aria-pressed',isOn(o));b.onclick=()=>{toggle(o);touch();draw()};w.appendChild(b)})};draw();box.appendChild(w);return draw}
-/* Einfachauswahl mit «andere»-Feld */
-function single(box,label,list,k,d,other){const l=document.createElement('label');l.className='t';l.textContent=label;box.appendChild(l);let inp=null;
-  const redraw=chips(box,list,o=>d[k]===o,o=>{d[k]=d[k]===o?'':o;if(inp)inp.value=''});
-  if(other){inp=document.createElement('input');inp.type='text';inp.placeholder='andere: '+other;inp.style.marginTop='6px';inp.value=list.includes(d[k])?'':d[k];inp.oninput=()=>{d[k]=inp.value;touch();redraw()};box.appendChild(inp)}}
+/* Einfachauswahl mit «andere»-Feld; onSet(neu,alt) nach einer Auswahl. Gibt den Block (für das Weiterspringen) zurück */
+function single(box,label,list,k,d,other,onSet){const w=document.createElement('div');w.className='step';box.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent=label;w.appendChild(l);let inp=null;
+  const redraw=chips(w,list,o=>d[k]===o,o=>{const old=d[k];d[k]=d[k]===o?'':o;if(inp)inp.value='';if(onSet)onSet(d[k],old)});
+  if(other){inp=document.createElement('input');inp.type='text';inp.placeholder='andere: '+other;inp.style.marginTop='6px';inp.value=list.includes(d[k])?'':d[k];inp.oninput=()=>{d[k]=inp.value;touch();redraw()};w.appendChild(inp)}
+  w._redraw=redraw;return w}
+
+/* ---------- Weiterspringen: nach einer Auswahl sanft zum nächsten offenen Punkt (in die Bildschirmmitte) ---------- */
+const REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scrollAnim=0;
+function stopScroll(){if(scrollAnim){cancelAnimationFrame(scrollAnim);scrollAnim=0}}
+['touchstart','wheel','keydown'].forEach(ev=>window.addEventListener(ev,stopScroll,{passive:true}));
+function centerOn(el){const hd=document.querySelector('header'),bar=document.querySelector('.bar'),top=hd?hd.offsetHeight:0,bot=bar?bar.offsetHeight:0;
+  const r=el.getBoundingClientRect(),view=innerHeight-top-bot,y0=scrollY;
+  let y=r.height>view-16?y0+r.top-top-8:y0+r.top+r.height/2-(top+view/2);y=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));
+  el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');
+  stopScroll();if(REDUCE||Math.abs(y-y0)<4){scrollTo(0,y);return}
+  const dur=Math.min(520,260+Math.abs(y-y0)*.35),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const step=now=>{const t=Math.min(1,(now-t0)/dur);scrollTo(0,y0+(y-y0)*ease(t));scrollAnim=t<1?requestAnimationFrame(step):0};scrollAnim=requestAnimationFrame(step)}
+let STEPS=[],advT=0;
+const regStep=(el,filled)=>{STEPS.push({el,filled});return el};
+function advance(from){clearTimeout(advT);advT=setTimeout(()=>{const i=STEPS.findIndex(s=>s.el===from);if(i<0)return;
+  const nx=STEPS.slice(i+1).find(s=>!s.filled());if(nx)centerOn(nx.el)},230)}
+
+/* ---------- Typische Merkmale je Schachtart (werden bei der Wahl der Schachtart und bei «Rest i.o.» vorgeschlagen) ---------- */
+const NN='nicht notwendig';
+const PRESET={
+  'Kontrollschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
+  'Absturzschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
+  'Vereinigungsschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
+  'Pumpenschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
+  'Schlammsammler':{'Schlammeimer':NN},
+  'Mineralölabscheider':{'Schlammeimer':NN}};
 
 async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');return}cur=d;P=await DB.get('projects',d.pid);E=await DB.byPid('entries',d.pid);
   const ht=()=>head(d.nr?'Schacht '+d.nr:'Neues Schachtprotokoll',P?P.name:'',true);ht();V.innerHTML='';
@@ -210,25 +245,32 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const g=document.createElement('div');g.className='g2';b.appendChild(g);
   const gs=document.createElement('div'),gg=document.createElement('div');g.append(gs,gg);
   field(gs,'Strasse',d.str,v=>d.str=v);field(gg,'Ort',d.gem,v=>d.gem=v);
-  single(b,'Schachtart (Funktion)',ART,'art',d,'Schachtart');
-  single(b,'Lage',LAGE,'lage',d);
-  single(b,'Schachtgrösse',GR,'gr',d,'Grösse / Spezialbauwerk');
-  {const l=document.createElement('label');l.className='t';l.textContent='Abwasserart';b.appendChild(l);
+  STEPS=[];const comps=[];
+  /* Typische Merkmale der Schachtart übernehmen; was von der vorherigen Schachtart automatisch gesetzt war, wird zurückgenommen */
+  const applyPreset=art=>{const auto=d.auto||{},set=[];
+    for(const[n,v]of Object.entries(auto)){const a=d.sel[n];if(a&&a.length===1&&a[0]===v)d.sel[n]=[]}
+    d.auto={};for(const[n,v]of Object.entries(PRESET[art]||{})){const a=d.sel[n]||(d.sel[n]=[]);if(!a.length){a.push(v);d.auto[n]=v;set.push(n)}}
+    comps.forEach(x=>x[2]());if(set.length)toast(`${art}: ${set.join(' und ')} «${NN}» gesetzt.`,3200)};
+  const sArt=single(b,'Schachtart (Funktion)',ART,'art',d,'Schachtart',(v,old)=>{if(v!==old)applyPreset(v);if(v)advance(sArt)});regStep(sArt,()=>!!d.art);
+  const sLage=single(b,'Lage',LAGE,'lage',d,null,v=>{if(v)advance(sLage)});regStep(sLage,()=>!!d.lage);
+  const sGr=single(b,'Schachtgrösse',GR,'gr',d,'Grösse / Spezialbauwerk',v=>{if(v)advance(sGr)});regStep(sGr,()=>!!d.gr);
+  {const w=document.createElement('div');w.className='step';b.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent='Abwasserart';w.appendChild(l);
     const cur_=()=>String(d.abw||'').split('/').map(s=>s.trim()).filter(Boolean);
-    chips(b,ABW,o=>cur_().includes(o),o=>{const a=cur_();d.abw=(a.includes(o)?a.filter(x=>x!==o):ABW.filter(x=>a.includes(x)||x===o)).join('/')})}
+    chips(w,ABW,o=>cur_().includes(o),o=>{const a=cur_(),on=!a.includes(o);d.abw=(on?ABW.filter(x=>a.includes(x)||x===o):a.filter(x=>x!==o)).join('/');if(on)advance(w)});regStep(w,()=>!!d.abw)}
   field(b,'Visum',d.vis,v=>d.vis=v.trim(),{autocapitalize:'characters'});
 
   /* Bauteile */
   const allOk=document.createElement('button');allOk.className='s';allOk.style.cssText='min-height:34px;padding:4px 10px;font-size:13px';allOk.textContent='Rest i.o.';
-  c=card('Zustand der Bauteile',allOk);const comps=[];
+  c=card('Zustand der Bauteile',allOk);
   COMP.forEach(([n,cols])=>{const box=document.createElement('div');box.className='comp';box.innerHTML=`<b>${esc(n==='Schachtdeckel Grösse'?'Deckelgrösse':n)}</b>`;
-    const s=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>s().includes(o),o=>{const a=s();a.includes(o)?a.splice(a.indexOf(o),1):a.push(o)});
+    const s=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>s().includes(o),o=>{const a=s();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);advance(box)}});
     const x=document.createElement('input');x.className='ex';x.type='text';x.placeholder='Zusatztext (optional)';x.value=(d.ex&&d.ex[n])||'';x.oninput=()=>{d.ex=d.ex||{};d.ex[n]=x.value;touch()};box.appendChild(x);
-    comps.push([n,cols,redraw]);c.appendChild(box)});
-  allOk.onclick=()=>{let k=0;comps.forEach(([n,cols,redraw])=>{const a=d.sel[n]||(d.sel[n]=[]);if(a.length)return;const o=n==='Schacht'?'nichts zu beanstanden':cols.flat().includes('i.o.')?'i.o.':null;if(o){a.push(o);k++;redraw()}});touch();toast(k?`${k} Bauteil(e) ohne Angabe auf «i.o.» gesetzt.`:'Alle Bauteile haben schon eine Angabe.')};
+    comps.push([n,cols,redraw]);regStep(box,()=>!!(d.sel[n]&&d.sel[n].length));c.appendChild(box)});
+  allOk.onclick=()=>{let k=0;const pre=PRESET[d.art]||{};comps.forEach(([n,cols,redraw])=>{const a=d.sel[n]||(d.sel[n]=[]);if(a.length)return;const o=pre[n]||(n==='Schacht'?'nichts zu beanstanden':cols.flat().includes('i.o.')?'i.o.':null);if(o){a.push(o);k++;redraw()}});touch();
+    toast(k?`${k} Bauteil(e) ohne Angabe gesetzt (i.o.${Object.keys(pre).length?', typisch für '+d.art:''}).`:'Alle Bauteile haben schon eine Angabe.');if(k)setTimeout(()=>centerOn(anCard),250)};
 
   /* Kanal-Anschlüsse */
-  c=card('Kanal-Anschlüsse');b=inner(c);
+  c=card('Kanal-Anschlüsse');const anCard=c;regStep(c,()=>false);b=inner(c);
   const hd=document.createElement('div');hd.className='an h';hd.innerHTML='<span></span><span>Material</span><span>DN mm</span><span>Tiefe cm</span>';b.appendChild(hd);
   const rows=document.createElement('div'),tail=document.createElement('div');b.append(rows,tail);
   const addRowTo=(box,arr,lab)=>{const r=document.createElement('div');r.className='an';r.innerHTML=`<span>${lab}</span>`;
@@ -371,7 +413,7 @@ async function buildZip(list,base){const meta={format:'pfister-schachtprotokolle
   return{meta,imgs,file:new File([zipStore(files)],base+'.zip',{type:'application/zip'})}}
 /* Direkt auf USB-Stick, SSD oder in einen Ordner speichern (Dateiauswahl des Handys) – als ZIP, ohne Teilen */
 async function saveTo(list){await flush();if(!list.length){toast('Nichts zu speichern.');return}
-  if(typeof showSaveFilePicker!=='function'){toast('Dieses Handy kann nicht direkt speichern – es öffnet sich «Senden».',4000);return send(list)}
+  if(typeof showSaveFilePicker!=='function')return saveSheet(list);
   const base=fileBase();let h;   /* zuerst die Auswahl (braucht den Tipp), dann die Datei erstellen */
   try{h=await showSaveFilePicker({suggestedName:base+'.zip',types:[{description:'Schachtprotokolle (ZIP)',accept:{'application/zip':['.zip']}}]})}
   catch(x){if(x.name!=='AbortError')toast('Speicherort nicht verfügbar: '+(x.message||x),5000);return}
@@ -380,6 +422,23 @@ async function saveTo(list){await flush();if(!list.length){toast('Nichts zu spei
   catch(x){busyOff();toast('Speichern fehlgeschlagen: '+quota(x),6000);return}
   busyOff();const t=Date.now();list.forEach(e=>{e.sent=t});await DB.putMany('entries',list);
   toast(`${list.length} Protokoll(e) gespeichert als «${h.name}». Am PC die Datei ins Schachtprotokoll-Tool ziehen.`,5000);route()}
+/* iPhone/iPad (Safari kennt keine Dateiauswahl zum Speichern): ZIP erstellen, dann über «In Dateien sichern»
+   auf USB-Stick/SSD (am USB-C- bzw. Lightning-Adapter) oder «Auf meinem iPhone» ablegen. */
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+async function saveSheet(list){busyOn('Datei wird erstellt …');let file;
+  try{file=(await buildZip(list,fileBase())).file}catch(x){busyOff();toast('Fehler: '+quota(x),6000);return}busyOff();
+  const canSh=!ANDROID&&navigator.canShare&&navigator.canShare({files:[file]});
+  const r=await new Promise(res=>{const w=document.createElement('div');w.className='busy';
+    w.innerHTML=`<div class="sheet"><b>Datei ist bereit</b><div class="hint" style="margin-top:4px">${esc(file.name)} · ${mb(file.size)} · ${list.length} Protokoll(e)</div>
+      ${canSh?`<ol><li>Unten auf <b>«📁 In Dateien sichern»</b> tippen.</li><li>Im Menü <b>«In Dateien sichern»</b> wählen.</li><li>Unter <b>«Orte»</b> den <b>USB-Stick / die SSD</b> wählen${IOS?' (oder «Auf meinem iPhone»)':''} → <b>«Sichern»</b>.</li></ol>
+      <button class="big" data-a="sh">📁 In Dateien sichern</button>`:'<p>Die Datei wird in «Downloads» gespeichert. Von dort kannst du sie auf den USB-Stick / die SSD kopieren.</p>'}
+      <button class="${canSh?'s':'big'}" data-a="dl">⬇ In «Downloads» laden</button><button class="s" data-a="x">Abbrechen</button></div>`;
+    document.body.appendChild(w);w.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+      if(a==='sh'){const t=await tryShare(file);if(t==='ok'){w.remove();res('ok')}else if(t!=='AbortError')toast('Teilen nicht möglich – bitte «In Downloads laden».',4000);return}
+      w.remove();if(a==='dl'){const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},30000);res('dl')}else res('x')})});
+  if(r==='x'){toast('Nicht gespeichert.');return}
+  const t=Date.now();list.forEach(e=>{e.sent=t});await DB.putMany('entries',list);
+  toast(r==='ok'?`${list.length} Protokoll(e) gesichert. Am PC die Datei ins Schachtprotokoll-Tool ziehen.`:`Datei «${file.name}» in «Downloads» gespeichert.`,5000);route()}
 async function send(list){await flush();if(!list.length){toast('Nichts zu senden.');return}
   busyOn('Datei wird erstellt …');let file,txt=null;
   try{const base=fileBase(),z=await buildZip(list,base),meta=z.meta,imgs=z.imgs;file=z.file;
@@ -402,6 +461,6 @@ async function send(list){await flush();if(!list.length){toast('Nichts zu senden
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 route();
-window.__h={DB,zipStore,pack,send};
+window.__h={DB,zipStore,pack,send,saveSheet,PRESET,centerOn};
 </script>
 </body></html>
