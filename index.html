@@ -358,9 +358,11 @@ function blankEntry(){const last=E.slice().sort((a,b)=>b.created-a.created)[0];
 
 /* ---------- Firma, Logo, Mitarbeiter ---------- */
 const meW=()=>{const id=LS.get('h_me','');return id?Firm.workers().find(w=>w.id===id)||null:null};
+/* Ersteller, wenn im Protokoll kein Visum steht: «Das bin ich», sonst der einzige erfasste Mitarbeiter */
+const defVis=()=>{const W=Firm.workers().filter(w=>w.vis||w.name),w=meW()||(W.length===1?W[0]:null);return w?(w.vis||w.name):''};
 const safe=fn=>{try{fn();return true}catch(e){toast(e.message,5000);return false}};
 /* Visum im Formular: Mitarbeiter antippen (oder frei eintragen); zeigt, ob eine Unterschrift ins PDF kommt */
-function visBox(b,d){const W=Firm.workers().filter(w=>w.vis||w.name),code=w=>w.vis||w.name,info=document.createElement('div');info.className='hint';info.style.marginTop='4px';let inp;
+function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w.vis||w.name),code=w=>w.vis||w.name,info=document.createElement('div');info.className='hint';info.style.marginTop='4px';let inp;
   const upd=()=>{const w=Firm.byVis(d.vis);info.textContent=!d.vis?'':w?(w.name||code(w))+(w.sig?' – Unterschrift kommt ins PDF ✓':' – noch keine Unterschrift hinterlegt (⚙ auf der Startseite)'):''};
   const l=document.createElement('label');l.className='t';l.textContent='Visum (erstellt von)';b.appendChild(l);
   if(W.length){const lab=w=>w.vis&&w.name?w.vis+' · '+w.name:code(w);chips(b,W.map(lab),o=>{const w=W.find(x=>lab(x)===o);return kNorm(d.vis)===kNorm(code(w))},o=>{const w=W.find(x=>lab(x)===o),v=code(w);d.vis=kNorm(d.vis)===kNorm(v)?'':v;inp.value=d.vis;upd()})}
@@ -663,7 +665,7 @@ function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[],n=new Date(
 function pack(e){const unsure=[];if(!e.nr)unsure.push('Schachtnummer fehlt (auf dem Handy nicht eingetragen)');
   return{id:e.id,src:'manual',fname:'Handy',pageNo:0,hash:'',img:null,cv:null,dg:e.dg||[],dgAuto:null,ph:e.ph.map(p=>({id:p.id,name:p.name,h:p.h})),order:e.order,
     gem:e.gem,str:e.str,nr:e.nr,art:e.art,lage:e.lage,gr:e.gr,abw:e.abw,sel:e.sel||{},ex:Object.fromEntries(Object.entries(e.ex||{}).filter(([k,v])=>v&&v.trim())),
-    ein:(e.ein||[]).filter(r=>r.some(x=>x)),aus:e.aus,ue:e.ue,bem:e.bem,dat:e.dat,vis:e.vis,unsure,st:unsure.length?'u':'k',err:'',note:'Auf dem Handy erfasst',created:e.created,upd:e.upd}}
+    ein:(e.ein||[]).filter(r=>r.some(x=>x)),aus:e.aus,ue:e.ue,bem:e.bem,dat:e.dat,vis:e.vis||defVis(),unsure,st:unsure.length?'u':'k',err:'',note:'Auf dem Handy erfasst',created:e.created,upd:e.upd}}
 const ANDROID=/Android/i.test(navigator.userAgent);   /* Chrome auf Android teilt keine ZIP-Dateien (Permission denied) */
 async function tryShare(f,extra){try{await navigator.share({files:[f,...(extra||[])],title:f.name});return'ok'}catch(x){return x.name||'Error'}}
 function shareButton(f,extra){return new Promise(res=>{const w=document.createElement('div');w.className='busy';w.style.flexDirection='column';w.style.gap='14px';
