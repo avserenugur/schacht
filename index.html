@@ -617,7 +617,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='11.12.2026, 16:57';
+const BUILD='11.12.2026, 17:08';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -672,9 +672,13 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
   c=card('Projekt an anderes Handy');b=inner(c);
   b.innerHTML='<p class="hint" style="margin-top:0">Ganzes Projekt mit allen Protokollen, Fotos, Skizzen und Unterschriften auf ein anderes Handy bringen und dort nahtlos weiterarbeiten.</p>'+
     '<button class="mrow" id="hoOut"><i>📤</i><span><b>Projekt exportieren</b><small>Übergabe-Datei erstellen – teilen oder speichern</small></span><em>›</em></button>'+
+    '<button class="mrow" id="hoST"><i>📨</i><span><b>Senden per SwissTransfer</b><small>ZIP erstellen und über swisstransfer.com an jemanden senden</small></span><em>›</em></button>'+
     '<button class="mrow" id="hoIn"><i>📥</i><span><b>Projekt importieren</b><small>Übergabe-Datei vom anderen Handy übernehmen</small></span><em>›</em></button>'+
     '<p class="hint" style="margin-bottom:0">Ist das Projekt schon auf dem Handy, wird zusammengeführt – pro Protokoll gilt der neuere Stand, nichts wird gelöscht.</p>';
   $('hoIn').onclick=pickHandover;
+  const pickP=async(t,fn)=>{const ps=(await DB.all('projects')).sort((x,y)=>(y.upd||0)-(x.upd||0)),es=await DB.all('entries');if(!ps.length){toast('Noch kein Projekt auf diesem Handy.');return}
+    sheetMenu(t,'',ps.map(p=>({i:'📁',t:p.name,h:es.filter(e=>e.pid===p.id).length+' Schächte',on:()=>fn(p),now:true})))};
+  $('hoST').onclick=()=>pickP('Welches Projekt per SwissTransfer senden?',p=>handover(p,true));
   $('hoOut').onclick=async()=>{const ps=(await DB.all('projects')).sort((x,y)=>(y.upd||0)-(x.upd||0)),es=await DB.all('entries');
     if(!ps.length){toast('Noch kein Projekt auf diesem Handy.');return}
     sheetMenu('Welches Projekt exportieren?','Die Datei enthält alles für das andere Handy.',ps.map(p=>{const n=es.filter(e=>e.pid===p.id).length;return{i:'📁',t:p.name,h:n+' Schächte',on:()=>handover(p),now:true}}))};
@@ -1027,7 +1031,8 @@ async function send(list){await flush();if(!list.length){toast('Nichts zu senden
    Datei = normales Handy-Paket (projekt.json + bilder/) – das PC-Tool kann sie also auch lesen –
    plus «handy»: die Rohdaten (Projekt, Protokolle inkl. Sendestatus, Einstellungen) für nahtloses Weiterarbeiten. */
 const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
-async function handover(p){await flush();busyOn('Übergabe-Datei wird erstellt …');let zip,txt=null,meta,n=0;
+const ST_URL='https://www.swisstransfer.com/';
+async function handover(p,viaST){await flush();busyOn('Übergabe-Datei wird erstellt …');let zip,txt=null,meta,n=0;
   try{const es=(await DB.byPid('entries',p.id)).sort((a,b)=>(a.order||0)-(b.order||0)),ids=new Set(es.flatMap(e=>(e.ph||[]).map(x=>x.id)));
     meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',handover:1,workers:Firm.workers(),exported:new Date().toISOString(),project:{id:p.id,name:p.name},entries:es.map(pack),
       handy:{version:1,project:p,entries:es,settings:Firm.pack()}};
@@ -1040,14 +1045,18 @@ async function handover(p){await flush();busyOn('Übergabe-Datei wird erstellt �
   catch(x){busyOff();toast('Fehler: '+quota(x),6000);return}busyOff();
   const sh=txt||zip,canSh=navigator.canShare&&navigator.canShare({files:[sh]});
   const w=document.createElement('div');w.className='busy';
-  w.innerHTML=`<div class="sheet"><b>📲 Übergabe-Datei ist bereit</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>
+  if(viaST)w.innerHTML=`<div class="sheet"><b>📨 Senden per SwissTransfer</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>
+    <ol><li>Unten tippen: die Datei wird in «Downloads» gespeichert und SwissTransfer geöffnet.</li><li>Auf SwissTransfer die Datei <b style="word-break:break-all">${esc(zip.name)}</b> hinzufügen.</li><li>E-Mail des Empfängers eintragen → <b>Übertragen</b>. Der Empfänger bekommt einen Download-Link.</li></ol>
+    <button class="big" data-a="st">📨 Speichern &amp; SwissTransfer öffnen</button><button class="s" data-a="x">Schliessen</button></div>`;
+  else w.innerHTML=`<div class="sheet"><b>📲 Übergabe-Datei ist bereit</b><div class="hint" style="margin-top:4px">${esc(p.name)} · ${meta.entries.length} Protokoll(e) · ${n} Foto(s) · ${mb(zip.size)}</div>
     <p class="hint">Die Datei auf das andere Handy bringen (Quick Share, AirDrop, WhatsApp, Mail, USB-Stick). Dort: ☰ → Daten &amp; Übertragen → <b>«Projekt importieren»</b>.</p>
     ${canSh?'<button class="big" data-a="sh">📤 Teilen</button>':''}${typeof showSaveFilePicker==='function'?'<button class="s" data-a="pk">💾 Speichern unter … (USB-Stick, Ordner)</button>':''}
-    <button class="${canSh?'s':'big'}" data-a="dl">⬇ In «Downloads» laden</button><button class="s" data-a="x">Schliessen</button></div>`;
+    <button class="${canSh?'s':'big'}" data-a="dl">⬇ In «Downloads» laden</button><button class="s" data-a="st">📨 Senden per SwissTransfer</button><button class="s" data-a="x">Schliessen</button></div>`;
   document.body.appendChild(w);
   w.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==='sh'){let r=await tryShare(sh);if(r==='NotAllowedError')r=await shareButton(sh);if(r==='ok'){w.remove();toast('Übergabe-Datei geteilt.')}else if(r!=='AbortError'&&r!=='cancel')toast('Teilen nicht möglich – bitte speichern.',4000);return}
     if(a==='pk'){try{const h=await showSaveFilePicker({suggestedName:zip.name,types:[{description:'Projekt-Übergabe (ZIP)',accept:{'application/zip':['.zip']}}]});const ws=await h.createWritable();await ws.write(zip);await ws.close();w.remove();toast('Gespeichert als «'+h.name+'».',4000)}catch(x){if(x.name!=='AbortError')toast('Speichern fehlgeschlagen: '+quota(x),5000)}return}
+    if(a==='st'){const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=zip.name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},60000);window.open(ST_URL,'_blank','noopener');toast('In «Downloads» gespeichert – auf SwissTransfer jetzt «'+zip.name+'» hinzufügen.',7000)}
     if(a==='dl'){const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=zip.name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},60000);toast('In «Downloads» gespeichert.')}
     w.remove()})}
 /* ZIP lesen (gespeichert oder komprimiert) */
