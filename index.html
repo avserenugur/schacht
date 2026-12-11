@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#8c2a5a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schacht">
@@ -169,6 +169,36 @@ label.t{font-size:12.5px;font-weight:600;color:var(--mu);letter-spacing:.01em}
 .bs .mi i{font-style:normal;font-size:20px;width:28px;text-align:center}.bs .mi span{flex:1}.bs .mi small{display:block;color:var(--mu);font-size:12.5px;font-weight:400}
 .bs .mi.d{color:var(--er)}.bs hr{border:0;border-top:1px solid var(--ln);margin:6px 0}
 .drw .tp{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 70%,#000))}
+
+/* ===== Design D: Pfister Corporate ===== */
+:root{--ac2:color-mix(in srgb,var(--ac) 62%,#000);--grad:linear-gradient(90deg,var(--ac),var(--ac2));--bg:#f6f3f5;--sh:0 2px 10px color-mix(in srgb,var(--ac2) 8%,transparent),0 10px 30px color-mix(in srgb,var(--ac2) 7%,transparent)}
+:root[data-theme=dark]{--bg:#0f0e10;--ac2:color-mix(in srgb,var(--ac) 45%,#000);--grad:linear-gradient(90deg,color-mix(in srgb,var(--ac) 62%,#000),color-mix(in srgb,var(--ac) 34%,#000))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f0e10;--ac2:color-mix(in srgb,var(--ac) 45%,#000);--grad:linear-gradient(90deg,color-mix(in srgb,var(--ac) 62%,#000),color-mix(in srgb,var(--ac) 34%,#000))}}
+header{background:var(--grad);color:#fff;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+header::before{display:none}header small{color:#fff;opacity:.78}.hb{color:#fff}#saved{color:#fff;opacity:.8}
+.band{background:var(--grad);margin:-15px -14px -40px;height:57px}
+.band.home{height:auto;margin-bottom:-28px;padding:4px 18px 44px;color:#fff}
+.band.home+.big{background:var(--cd);color:var(--ac);box-shadow:0 12px 30px color-mix(in srgb,var(--ac2) 28%,transparent)}
+.band.home .hero{margin:0}.band.home .hero b{color:#fff}.band.home .hero small{color:#fff;opacity:.8}.band.home .hero img{box-shadow:0 6px 20px #0003}
+.big{background:var(--grad);border:0;border-radius:999px;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 35%,transparent)}
+button.s,.big.s{background:var(--cd);color:var(--ac);border:1.5px solid color-mix(in srgb,var(--ac) 22%,transparent);border-radius:999px;box-shadow:none}
+button.d{border-radius:999px}
+.card>h2{color:var(--ac)}
+.kp{background:var(--cd);border-radius:20px;padding:6px;gap:0;box-shadow:0 12px 34px color-mix(in srgb,var(--ac2) 22%,transparent);position:relative;margin-bottom:14px}
+.kp button{background:transparent;box-shadow:none;border:0;border-radius:14px}.kp button+button{border-left:1px solid var(--ln);border-radius:0}
+.kp button[aria-pressed=true]{background:var(--ch);box-shadow:none;border-radius:14px}
+.kp button b{color:var(--ac2)}:root[data-theme=dark] .kp button b{color:var(--tx)}
+:root[data-theme=dark] .kp{border:1px solid var(--ln)}
+#el.card,#pl.card{background:transparent;box-shadow:none;border:0;display:flex;flex-direction:column;gap:8px;overflow:visible}
+#el .it,#pl .pj{background:var(--cd);border-radius:16px;box-shadow:var(--sh);border-bottom:0}
+:root[data-theme=dark] #el .it,:root[data-theme=dark] #pl .pj{border:1px solid var(--ln)}
+.si{border-radius:11px;border:0}.si.ok{background:var(--ok);color:#fff}.si.def{background:var(--er);color:#fff}.si.na{background:var(--wa);color:#fff}
+.si.part,.si.new{background:var(--bg);border:0;color:var(--mu)}
+.chip{background:var(--cd);border:1px solid color-mix(in srgb,var(--ac) 18%,var(--ln));color:var(--tx)}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.bar{background:var(--cd);border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 24px color-mix(in srgb,var(--ac2) 10%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+.sec{color:var(--ac)}
+.flt button{border-radius:999px}
 </style></head><body>
 <header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
 <main id="V"></main>
@@ -263,7 +293,7 @@ const Theme={
     if(ac===THEME_DEF.accent){r.style.removeProperty('--ac');r.style.removeProperty('--ch')}   /* Standard: Farben aus dem Stylesheet */
     else{r.style.setProperty('--ac',dk?hexMix(ac,'#ffffff',.3):ac);r.style.setProperty('--ch',dk?hexMix(ac,'#161616',.72):hexMix(ac,'#ffffff',.88))}
     r.style.setProperty('--zoom',String((SIZES.find(s=>s[0]===t.size)||SIZES[1])[2]));
-    const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#1a1a1e':'#ffffff'}};
+    const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?hexMix(ac,'#000000',.55):ac}};
 Theme.apply();
 if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>Theme.apply())}catch(e){}
 
@@ -461,7 +491,7 @@ function segBar(c,n){return n?'<div class="sb">'+['ok','def','na','part','new'].
 async function viewProjects(){P=null;E=[];head('Schachtprotokolle',Firm.get().name,false);
   const ps=(await DB.all('projects')).sort((a,b)=>(b.upd||0)-(a.upd||0)||nat(a.name,b.name)),es=await DB.all('entries'),size={};
   for(const b of await DB.all('blobs'))size[b.pid]=(size[b.pid]||0)+(b.blob&&b.blob.size||0);const me=meW();
-  V.innerHTML=`<div class="hero"><img alt="Logo" src="${Firm.logoUrl()}"><div><b>${greet()}${me&&me.name?', '+esc(me.name.split(' ')[0]):''}</b><small>${new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</small></div></div>
+  V.innerHTML=`<div class="band home"><div class="hero"><img alt="Logo" src="${Firm.logoUrl()}"><div><b>${greet()}${me&&me.name?', '+esc(me.name.split(' ')[0]):''}</b><small>${new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</small></div></div></div>
     <button class="big" id="nP">＋ Neues Projekt</button><div class="sec">Projekte</div><div class="card" id="pl"></div><p class="stor" id="stor"></p>
     ${me?'':'<p class="hint" style="text-align:center">Tipp: Unter ☰ → Mitarbeiter deinen Namen und deine Unterschrift erfassen und «Das bin ich» wählen.</p>'}`;
   const pl=$('pl');if(!ps.length)pl.innerHTML='<div class="empty">Noch kein Projekt.<br>Lege zuerst ein Projekt an – am besten mit demselben Namen wie im PC-Tool.</div>';
@@ -502,7 +532,7 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
   if(FLT.pid!==pid)FLT={pid,k:'all'};
   head(P.name,`${n} Schachtprotokoll${n===1?'':'e'}`,true);$('act').hidden=false;$('act').onclick=projectMenu;
   const T=[['all',n,'Schächte',''],['ok',c.ok,'ohne Mängel','ok'],['def',c.def,'mit Mängeln','def'],['part',c.part+c.new+c.na,'offen','part']];
-  V.innerHTML=`<div class="kp">${T.map(([k,v,l,cl])=>`<button class="${cl}" data-k="${k}" aria-pressed="${FLT.k===k}"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
+  V.innerHTML=`<div class="band"></div><div class="kp">${T.map(([k,v,l,cl])=>`<button class="${cl}" data-k="${k}" aria-pressed="${FLT.k===k}"><b>${v}</b><span>${l}</span></button>`).join('')}</div>
     <button class="big" id="nE">＋ Neues Schachtprotokoll</button><div class="flt"><span id="fl"></span><button class="s" id="sts">📊 Statistik</button></div><div class="card" id="el"></div>`;
   V.querySelectorAll('.kp button').forEach(b=>b.onclick=()=>{FLT.k=FLT.k===b.dataset.k?'all':b.dataset.k;if(b.dataset.k==='all')FLT.k='all';draw()});
   const el=$('el');
@@ -522,7 +552,7 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
 
 /* ---------- Statistik je Projekt ---------- */
 async function viewStats(pid){P=await DB.get('projects',pid);if(!P){go('');return}E=await DB.byPid('entries',pid);const{A,c,n}=stats(E);
-  head('Statistik',P.name,true);$('act').hidden=false;$('act').onclick=projectMenu;V.innerHTML='';
+  head('Statistik',P.name,true);$('act').hidden=false;$('act').onclick=projectMenu;V.innerHTML='<div class="band"></div>';
   const pct=x=>n?Math.round(x/n*100)+' %':'–',insp=n-c.new,card2=(t)=>{const cc=card(t);return inner(cc)};
   /* Übersicht */
   let b=card2('Übersicht');
@@ -569,7 +599,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Einstellungen laden/senden, Speicher, Update'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='11.12.2026, 15:41';
+const BUILD='11.12.2026, 15:52';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
