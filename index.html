@@ -330,12 +330,12 @@ function advance(from){clearTimeout(advT);advT=setTimeout(()=>{const i=STEPS.fin
   const nx=STEPS.slice(i+1).find(s=>!s.filled());if(nx)centerOn(nx.el)},230)}
 
 /* ---------- Rohrmaterialien und übliche Nennweiten (DN in mm) im Kanalbau Schweiz ----------
-   Kunststoff (PVC, PP, PE): Aussendurchmesser; Beton, Steinzeug, GFK, Guss, Faserzement: Innendurchmesser */
-const MAT=[['PVC','PVC'],['PP','PP'],['PE','PE'],['B','B (Beton)'],['STZ','STZ (Steinzeug)'],['GG','GG (Guss)'],['GFK','GFK'],['FZ','FZ (Faserzement)']];
+   Kunststoff (PVC, PP, PEH): Aussendurchmesser; Beton, Steinzeug, GFK, Guss, Faserzement: Innendurchmesser */
+const MAT=[['PVC','PVC'],['PP','PP'],['PEH','PEH'],['B','B (Beton)'],['STZ','STZ (Steinzeug)'],['GG','GG (Guss)'],['GFK','GFK'],['FZ','FZ (Faserzement)']];
 const DNS={
   PVC:[110,125,160,200,250,315,400,500,630],
   PP:[110,125,160,200,250,315,400,500,630],
-  PE:[90,110,125,160,200,250,315,400,500,630],
+  PEH:[90,110,125,160,200,250,315,400,500,630],
   B:[100,120,150,200,250,300,400,500,600,700,800,1000,1200,1500],
   STZ:[100,120,150,200,250,300,400,500,600],
   GG:[50,70,80,100,120,150,200,250,300],
@@ -343,7 +343,7 @@ const DNS={
   FZ:[100,120,150,200,250,300,400,500]};
 const DN_ALL=[...new Set(Object.values(DNS).flat())].sort((a,b)=>a-b);
 function matKey(s){s=String(s||'').trim().toLowerCase().replace(/[\s.\-]+/g,'');if(!s)return'';
-  if(/^(pvc|pvcu|kg)/.test(s))return'PVC';if(/^pp/.test(s))return'PP';if(/^(pe|hdpe|pehd)/.test(s))return'PE';
+  if(/^(pvc|pvcu|kg)/.test(s))return'PVC';if(/^pp/.test(s))return'PP';if(/^(pe|hdpe|pehd)/.test(s))return'PEH';
   if(/^(b|beton|zement|zem|bt)$/.test(s)||/^beton/.test(s))return'B';if(/^(stz|steinzeug|stzg|sz)/.test(s))return'STZ';
   if(/^(gg|guss|gusseisen|sml|gga|gj)/.test(s))return'GG';if(/^gfk/.test(s))return'GFK';if(/^(fz|faserzement|eternit|az)/.test(s))return'FZ';return''}
 let openPick=null;
