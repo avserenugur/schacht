@@ -222,6 +222,12 @@ button.d{border-radius:999px}
 .ck input{width:22px;height:22px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--ac)}.ck b{display:block;font-size:15px}.ck small{display:block;color:var(--mu);font-size:12.5px;line-height:1.35}
 .ck input:disabled+span{opacity:.45}
 .sheet .mrow{margin-bottom:8px}
+
+.sw{position:relative;border-radius:16px;overflow:hidden;flex:none}
+.sw .swd{position:absolute;right:0;top:0;bottom:0;width:92px;border:0;border-radius:0;background:var(--er);color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:0;box-shadow:none;opacity:0;transition:opacity .15s}
+.sw .swd span{font-size:12px;font-weight:700}.sw.open .swd,.sw .swc[style*=translate]+.x,.sw:has(.swc[style*=translate]) .swd{opacity:1}
+.sw .swc{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swh{text-align:center;color:var(--mu);font-size:12px;margin:2px 0 6px}
 </style></head><body>
 <header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb xp" id="exp" hidden aria-label="Speichern, Senden, PDF"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
 <main id="V"></main>
@@ -501,12 +507,31 @@ async function route(){await flush();document.querySelectorAll('.bs,.drw').forEa
 /* ---------- Projekte ---------- */
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
 async function showStorage(){const el=$('stor');if(!el||!navigator.storage||!navigator.storage.estimate)return;try{const e=await navigator.storage.estimate();el.textContent='Belegt auf dem Handy: '+mb(e.usage||0)}catch(x){}}
+/* Einzelnes Schachtprotokoll löschen (aus der Liste, nach Rückfrage) */
+async function delEntry(e){if(!confirm('Schachtprotokoll '+(e.nr?'«'+e.nr+'» ':'(ohne Nummer) ')+'mit '+(e.ph||[]).length+' Foto(s) wirklich vom Handy löschen?'+(unsent(e)?'\n\nACHTUNG: Es wurde noch NICHT gesendet und geht verloren!':'\n\nIm PC-Tool bleibt es erhalten.')+'\n\nLöschen kann nicht rückgängig gemacht werden.'))return false;
+  try{await DB.delMany('blobs',(e.ph||[]).map(p=>p.id));await DB.delMany('entries',[e.id])}catch(x){toast('Löschen fehlgeschlagen: '+(x.message||x),5000);return false}
+  toast('Schacht '+(e.nr||'(ohne Nummer)')+' gelöscht.');route();return true}
 /* Projekt mit allen Protokollen und Fotos vom Handy löschen – gibt den Speicher frei */
 async function delProject(p,list,sz){const n=list.filter(unsent).length;
   if(!confirm('Projekt «'+p.name+'» mit '+list.length+' Protokoll(en) und allen Fotos ('+mb(sz)+') vom Handy löschen?'+(n?'\n\nACHTUNG: '+n+' Protokoll(e) wurden noch NICHT gesendet und gehen verloren!':'')+'\n\nIm PC-Tool bereits eingelesene Protokolle bleiben dort erhalten. Löschen kann nicht rückgängig gemacht werden.'))return false;
   if(n&&!confirm('Wirklich löschen? '+n+' Protokoll(e) sind noch nicht am PC.'))return false;
   busyOn('Projekt wird gelöscht …');try{await DB.delProject(p.id);dropUrls()}catch(e){busyOff();toast('Löschen fehlgeschlagen: '+(e.message||e),5000);return false}
   busyOff();toast('Projekt «'+p.name+'» gelöscht – '+mb(sz)+' Speicher frei.',4000);if(!location.hash||location.hash==='#')route();return true}
+/* Nach links wischen → «Löschen» erscheint (Löschen selbst fragt immer nach) */
+let swOpen=null;
+function swipeRow(row,onDel){const w=document.createElement('div');w.className='sw';const del=document.createElement('button');del.type='button';del.className='swd';del.innerHTML='🗑<span>Löschen</span>';
+  w.append(del,row);row.classList.add('swc');const W=92;let x0=0,y0=0,dx=0,mode=0,base=0,moved=false,pid=null;
+  const setX=(x,anim)=>{row.style.transition=anim?'transform .22s ease':'none';row.style.transform=x?'translateX('+x+'px)':'';w.classList.toggle('open',x<0)};
+  const close=()=>{setX(0,true);if(swOpen===close)swOpen=null};
+  row.addEventListener('pointerdown',e=>{if(e.button>0)return;pid=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;mode=0;moved=false;base=w.classList.contains('open')?-W:0;if(swOpen&&swOpen!==close)swOpen()});
+  row.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;mode=Math.abs(mx)>Math.abs(my)*1.2?1:2;moved=true;if(mode===1)try{row.setPointerCapture(pid)}catch(x){}}
+    if(mode!==1)return;dx=Math.max(-W-30,Math.min(0,base+mx));setX(dx,false)});
+  const up=e=>{if(e.pointerId!==pid)return;pid=null;if(mode===1){if(dx<-W/2){setX(-W,true);swOpen=close}else close()}mode=0};
+  row.addEventListener('pointerup',up);row.addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;if(mode===1)close();mode=0}});
+  row.addEventListener('click',e=>{if(moved||w.classList.contains('open')){e.stopImmediatePropagation();e.preventDefault();if(!moved)close();moved=false}},true);
+  del.onclick=async e=>{e.stopPropagation();const ok=await onDel();if(!ok)close()};
+  return w}
 const SI={ok:'✓',def:'!',na:'⊘',part:'…',new:''};
 const greet=()=>{const h=new Date().getHours();return h<11?'Guten Morgen':h<17?'Guten Tag':'Guten Abend'};
 function stats(list){const A=list.map(e=>({e,a:assess(e)})),c={ok:0,def:0,na:0,part:0,new:0};A.forEach(x=>c[x.a.st]++);return{A,c,n:list.length}}
@@ -521,7 +546,8 @@ async function viewProjects(){P=null;E=[];head('Schachtprotokolle',Firm.get().na
   ps.forEach(p=>{const mine=es.filter(e=>e.pid===p.id),n=mine.filter(unsent).length,{c}=stats(mine),it=document.createElement('div');it.className='pj';
     it.innerHTML=`<div class="t"><b>${esc(p.name)}</b>${n?`<span class="sn n">${n} neu</span>`:''}<span class="go" style="opacity:.45;font-size:20px">›</span></div>
       <small>${mine.length} Schächte${c.def?` · <span style="color:var(--er)">${c.def} mit Mängeln</span>`:''}${c.ok?` · ${c.ok} i.O.`:''} · ${mb(size[p.id]||0)}</small>${segBar(c,mine.length)}`;
-    it.onclick=()=>go('p='+p.id);pl.appendChild(it)});
+    it.onclick=()=>go('p='+p.id);pl.appendChild(swipeRow(it,()=>delProject(p,mine,size[p.id]||0)))});
+  if(ps.length)pl.insertAdjacentHTML('afterend','<p class="swh">← Projekt nach links wischen zum Löschen</p>');
   showStorage();
   $('nP').onclick=async()=>{const n=prompt('Name des Projekts (wie im PC-Tool, z. B. «GEP Suhr Frohdörfli»):','');if(!n||!n.trim())return;
     const p={id:uid(),name:n.trim(),created:Date.now(),upd:Date.now(),lastStr:'',lastGem:'Suhr'};await DB.put('projects',p);go('p='+p.id)}}
@@ -577,7 +603,8 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
       const sub=a.st==='def'?`<small class="dx">${a.def.length>1?a.def.length+' Mängel':'1 Mangel'}: ${esc(a.def.map(x=>x[0]+' '+x[1]).join(', '))}</small>`:`<small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'}${a.st==='part'?` · ${a.done}/${a.total} beurteilt`:a.st==='na'?' · nicht zugänglich':''}</small>`;
       it.innerHTML=`<span class="si ${a.st}" title="${ST_TXT[a.st]}">${SI[a.st]}</span><div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b>${sub}</div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${unsent(e)?'<span class="sn n">neu</span>':'<span class="sn">gesendet</span>'}${e.ph.length?`<small style="color:var(--mu);font-size:12px">📷 ${e.ph.length}</small>`:''}</div><span class="go">›</span>`;
-      it.onclick=()=>go('e='+e.id);el.appendChild(it)})};
+      it.onclick=()=>go('e='+e.id);el.appendChild(swipeRow(it,()=>delEntry(e)))});
+    if(L.length)el.insertAdjacentHTML('beforeend','<p class="swh">← Schacht nach links wischen zum Löschen</p>')};
   draw();
   showExp();$('sts').onclick=()=>go('st='+P.id);
   $('nE').onclick=async()=>{const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)}}
@@ -630,7 +657,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 07:59';
+const BUILD='12.12.2026, 08:08';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
