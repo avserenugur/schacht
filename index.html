@@ -47,7 +47,12 @@ textarea{min-height:90px}
 .comp .ex{margin-top:6px;font-size:15px;padding:8px}
 .an{display:grid;grid-template-columns:72px 1fr 64px 64px;gap:6px;align-items:center;margin-bottom:6px}
 .an span{font-size:13px;color:var(--mu)}.an input{padding:9px 6px;font-size:15px}.an.h span{font-size:11px}
-.dg svg{width:100%;max-width:330px;aspect-ratio:1;display:block;margin:0 auto 8px;background:#fff;border:1px solid var(--ln);border-radius:10px;touch-action:none}
+.dg svg{width:100%;max-width:330px;aspect-ratio:1;display:block;margin:0 auto 8px;background:#fff;border:1px solid var(--ln);border-radius:10px;touch-action:pan-y}.dg svg circle[data-i]{touch-action:none}
+
+.ord{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 8px 8px 10px;margin-bottom:8px}.ord i{font-style:normal;font-size:20px;width:38px;height:38px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex:none}
+.ord span{flex:1;min-width:0}.ord b{display:block;font-size:15px}.ord small{display:block;color:var(--mu);font-size:12px}.ord button{min-height:40px;width:44px;padding:0;font-size:15px}.ord button:disabled{opacity:.3}
+#undo{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:90;background:#222;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 24px #0005;transition:.2s}
+#undo span{white-space:nowrap}#undo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#undo button{min-height:36px;padding:4px 12px;background:transparent;color:#6fe3ff;border:0;font-weight:700}
 .dl .r{display:flex;gap:6px;margin-bottom:6px;align-items:center}.dl .r input.lb{flex:1}.dl .r input.cl{width:80px}.dl .r.a input{border-color:var(--ac)}
 .dl .r button{min-height:40px;padding:6px 12px}
 .phg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -625,7 +630,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='11.12.2026, 18:31';
+const BUILD='12.12.2026, 07:59';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -667,6 +672,13 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
   draw();
   }
   if(sec==='design'){c=card('Design');b=inner(c);themeUI(b);
+    {const c2=card('Aufbau des Schachtprotokolls'),b2=inner(c2);
+      const draw=()=>{const o=formOrder(),save_=()=>{LS.set('h_order',o.join(','));draw()};
+        b2.innerHTML='<p class="hint" style="margin-top:0">Reihenfolge der Kästen beim Erfassen – z. B. «Fotos» ganz nach oben, wenn du schon auf dem Weg zum Schacht fotografierst. Das PDF bleibt wie bisher. «Bemerkungen» steht immer am Schluss.</p>';
+        o.forEach((k,i)=>{const r=document.createElement('div');r.className='ord';const N=ORDER_NAMES[k];
+          r.innerHTML='<i>'+N[0]+'</i><span><b>'+(i+1)+'. '+N[1]+'</b><small>'+N[2]+'</small></span><button type="button" class="s" aria-label="nach oben"'+(i?'':' disabled')+'>▲</button><button type="button" class="s" aria-label="nach unten"'+(i<o.length-1?'':' disabled')+'>▼</button>';
+          const[u,dn]=r.querySelectorAll('button');u.onclick=()=>{[o[i-1],o[i]]=[o[i],o[i-1]];save_()};dn.onclick=()=>{[o[i+1],o[i]]=[o[i],o[i+1]];save_()};b2.appendChild(r)});
+        const rs=document.createElement('button');rs.type='button';rs.className='s';rs.style.cssText='width:100%;margin-top:4px';rs.textContent='↺ Standard-Reihenfolge';rs.disabled=o.join()===ORDER_DEF.join();rs.onclick=()=>{LS.set('h_order','');draw()};b2.appendChild(rs)};draw()}
     const p=document.createElement('p');p.className='hint';p.style.margin='12px 0 0';p.textContent='Gilt nur für dieses Handy. Die PDFs bleiben im Firmen-Design.';b.appendChild(p)}
   if(sec==='opt'){c=card('Erfassung');b=inner(c);
     tog(b,'Automatisch weiterspringen','Nach einer Auswahl rollt die App zum nächsten offenen Punkt.','h_adv','1');
@@ -770,10 +782,16 @@ const PRESET={
   'Schlammsammler':{'Schlammeimer':NN},
   'Mineralölabscheider':{'Schlammeimer':NN}};
 
+const ORDER_DEF=['stamm','schaden','diagramm','fotos'];
+const ORDER_NAMES={stamm:['📋','Stammdaten','Datum, Nummer, Strasse, Ort, Schachtart, Lage, Grösse, Abwasser, Visum'],schaden:['🔍','Schadenserfassung','Zustand der Bauteile'],diagramm:['⭕','Anschlüsse & Diagramm','Kanal-Anschlüsse (Material, DN, Tiefe) und Diagramm'],fotos:['📷','Fotos','Kamera und Galerie']};
+function formOrder(){const o=String(LS.get('h_order','')||'').split(',').filter(k=>ORDER_DEF.includes(k));return[...new Set([...o,...ORDER_DEF])]}
 async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');return}cur=d;P=await DB.get('projects',d.pid);E=await DB.byPid('entries',d.pid);
   const ht=()=>head(d.nr?'Schacht '+d.nr:'Neues Schachtprotokoll',P?P.name:'',true);ht();V.innerHTML='';
+  let c,b,anCard=null;STEPS=[];const comps=[];
+  /* Kästen in der eingestellten Reihenfolge (☰ → Design → Aufbau); «Bemerkungen» immer am Schluss */
+  const SEC={stamm:()=>{
   /* Allgemein */
-  let c=card('Allgemein'),b=inner(c);
+  c=card('Allgemein');b=inner(c);
   const iso=s=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s||'');return m?`${m[3]}-${m[2]}-${m[1]}`:''};
   {const l=document.createElement('label');l.className='t';l.textContent='Datum';const i=document.createElement('input');i.type='date';i.value=iso(d.dat);
     i.onchange=()=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(i.value);d.dat=m?`${m[3]}.${m[2]}.${m[1]}`:'';touch()};b.append(l,i)}
@@ -781,7 +799,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const g=document.createElement('div');g.className='g2';b.appendChild(g);
   const gs=document.createElement('div'),gg=document.createElement('div');g.append(gs,gg);
   field(gs,'Strasse',d.str,v=>d.str=v);field(gg,'Ort',d.gem,v=>d.gem=v);
-  STEPS=[];const comps=[];
+  
   /* Typische Merkmale der Schachtart übernehmen; was von der vorherigen Schachtart automatisch gesetzt war, wird zurückgenommen */
   const applyPreset=art=>{const auto=d.auto||{},set=[];
     for(const[n,v]of Object.entries(auto)){const a=d.sel[n];if(a&&a.length===1&&a[0]===v)d.sel[n]=[]}
@@ -795,6 +813,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
     chips(w,ABW,o=>cur_().includes(o),o=>{const a=cur_(),on=!a.includes(o);d.abw=(on?ABW.filter(x=>a.includes(x)||x===o):a.filter(x=>x!==o)).join('/');if(on)advance(w)});regStep(w,()=>!!d.abw)}
   visBox(b,d);
 
+  },schaden:()=>{
   /* Bauteile */
   const allOk=document.createElement('button');allOk.className='s';allOk.style.cssText='min-height:34px;padding:4px 10px;font-size:13px';allOk.textContent='Rest i.o.';
   c=card('Zustand der Bauteile',allOk);
@@ -805,8 +824,9 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   allOk.onclick=()=>{let k=0;const pre=PRE()[d.art]||{};comps.forEach(([n,cols,redraw])=>{const a=d.sel[n]||(d.sel[n]=[]);if(a.length)return;const o=pre[n]||(n==='Schacht'?'nichts zu beanstanden':cols.flat().includes('i.o.')?'i.o.':null);if(o){a.push(o);k++;redraw()}});touch();
     toast(k?`${k} Bauteil(e) ohne Angabe gesetzt (i.o.${Object.keys(pre).length?', typisch für '+d.art:''}).`:'Alle Bauteile haben schon eine Angabe.');if(k)setTimeout(()=>centerOn(anCard),250)};
 
+  },diagramm:()=>{
   /* Kanal-Anschlüsse */
-  c=card('Kanal-Anschlüsse');const anCard=c;regStep(c,()=>false);b=inner(c);
+  c=card('Kanal-Anschlüsse');anCard=c;regStep(c,()=>false);b=inner(c);
   const hd=document.createElement('div');hd.className='an h';hd.innerHTML='<span></span><span>Material</span><span>DN mm</span><span>Tiefe cm</span>';b.appendChild(hd);
   const rows=document.createElement('div'),tail=document.createElement('div');b.append(rows,tail);
   const addRowTo=(box,arr,lab)=>{const r=document.createElement('div');r.className='an';r.innerHTML=`<span>${lab}</span>`;
@@ -836,9 +856,12 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   /* Diagramm */
   c=card('Diagramm (Anschlüsse am Ring)');b=inner(c);dgBox(b,d);
 
+  },fotos:()=>{
   /* Fotos */
   c=card(`Fotos (${d.ph.length})`);b=inner(c);photoBox(b,d,c);
 
+  }};
+  formOrder().forEach(k=>SEC[k]());
   /* Bemerkungen */
   c=card('Bemerkungen');b=inner(c);{const t=document.createElement('textarea');t.value=d.bem||'';t.oninput=()=>{d.bem=t.value;touch()};b.appendChild(t)}
 
@@ -848,6 +871,10 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big s" style="flex:0 0 34%">📄 PDF</button><button class="big">✓ Fertig</button>';bar.children[0].onclick=()=>pdfOut([d]);bar.children[1].onclick=()=>history.back();V.appendChild(bar)}
 
 /* ---------- Diagramm-Editor (wie im PC-Tool) ---------- */
+addEventListener('hashchange',()=>{const u=document.getElementById('undo');if(u)u.classList.remove('on')});let dgScrollT=0;addEventListener('scroll',()=>{dgScrollT=Date.now()},{passive:true,capture:true});
+function undoBar(t,fn){let u=document.getElementById('undo');if(!u){u=document.createElement('div');u.id='undo';document.body.appendChild(u)}
+  u.innerHTML='<span></span><button type="button">Rückgängig</button>';u.firstChild.textContent=t;u.classList.add('on');clearTimeout(undoBar.t);
+  u.querySelector('button').onclick=()=>{u.classList.remove('on');fn()};undoBar.t=setTimeout(()=>u.classList.remove('on'),4500)}
 function dgBox(box,d){if(!Array.isArray(d.dg))d.dg=[];const NS='http://www.w3.org/2000/svg',S0=260,C=130,R=62;
   const wrap=document.createElement('div');wrap.className='dg';box.appendChild(wrap);const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${S0} ${S0}`);wrap.appendChild(svg);
   const list=document.createElement('div');list.className='dl';wrap.appendChild(list);
@@ -870,11 +897,18 @@ function dgBox(box,d){if(!Array.isArray(d.dg))d.dg=[];const NS='http://www.w3.or
       lb.onfocus=cl.onfocus=()=>{dgSel=i;draw()};r.querySelector('button').onclick=()=>{d.dg.splice(i,1);dgSel=-1;touch();draw();rows()};list.appendChild(r)});
     const t=document.createElement('div');t.className='row';t.innerHTML='<button class="s">＋ Anschluss</button><button class="s">Leeren</button>';const[bA,bC]=t.querySelectorAll('button');
     bA.onclick=()=>{d.dg.push([nextLabel(),6]);dgSel=d.dg.length-1;touch();draw();rows()};bC.onclick=()=>{if(d.dg.length&&!confirm('Alle Anschlüsse im Diagramm entfernen?'))return;d.dg=[];dgSel=-1;touch();draw();rows()};list.appendChild(t);
-    const hn=document.createElement('p');hn.className='hint';hn.textContent='Auf den Ring tippen = neuer Anschluss · Punkt ziehen = verschieben · Zahl = Uhrzeit (12 = oben bei A, 3 = rechts, 6 = unten, 9 = links).';list.appendChild(hn)};
+    const hn=document.createElement('p');hn.className='hint';hn.textContent='Kurz auf den Ring tippen = neuer Anschluss (Wischen legt nichts an) · Punkt ziehen = verschieben · Zahl = Uhrzeit (12 = oben bei A, 3 = rechts, 6 = unten, 9 = links).';list.appendChild(hn)};
+  /* Neuer Anschluss nur bei einem echten, kurzen Antippen: Wischen/Scrollen über das Diagramm legt nichts an.
+     Kurz nach dem Scrollen (Antippen zum Anhalten) wird ebenfalls nichts angelegt; jeder neue Anschluss kann sofort rückgängig gemacht werden. */
+  let tap=null;
   svg.addEventListener('pointerdown',ev=>{const i=ev.target.dataset&&ev.target.dataset.i;if(i!=null){drag=+i;dgSel=drag;svg.setPointerCapture(ev.pointerId);draw();rows();ev.preventDefault();return}
-    const c=clockAt(ev);if(c.r<R*0.5||c.r>R+75)return;d.dg.push([nextLabel(),c.t]);dgSel=d.dg.length-1;drag=dgSel;svg.setPointerCapture(ev.pointerId);touch();draw();rows()});
-  svg.addEventListener('pointermove',ev=>{if(drag<0)return;d.dg[drag][1]=clockAt(ev).t;draw();const inp=list.querySelectorAll('input.cl')[drag];if(inp)inp.value=d.dg[drag][1]});
-  const end=()=>{if(drag>=0){drag=-1;touch()}};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);draw();rows()}
+    tap={x:ev.clientX,y:ev.clientY,t:Date.now(),id:ev.pointerId}});
+  svg.addEventListener('pointermove',ev=>{if(tap&&Math.hypot(ev.clientX-tap.x,ev.clientY-tap.y)>8)tap=null;if(drag<0)return;d.dg[drag][1]=clockAt(ev).t;draw();const inp=list.querySelectorAll('input.cl')[drag];if(inp)inp.value=d.dg[drag][1]});
+  svg.addEventListener('pointerup',ev=>{const t=tap;tap=null;if(!t||drag>=0||t.id!==ev.pointerId)return;
+    if(Date.now()-t.t>550||Math.hypot(ev.clientX-t.x,ev.clientY-t.y)>8||Date.now()-dgScrollT<400)return;
+    const c=clockAt(ev);if(c.r<R*0.5||c.r>R+75)return;const lb=nextLabel();d.dg.push([lb,c.t]);dgSel=d.dg.length-1;touch();draw();rows();
+    undoBar(lb+' hinzugefügt',()=>{const k=d.dg.findIndex(x=>x[0]===lb);if(k>=0)d.dg.splice(k,1);dgSel=-1;touch();draw();rows()})});
+  const end=()=>{tap=null;if(drag>=0){drag=-1;touch()}};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);draw();rows()}
 
 /* ---------- Fotos ---------- */
 let photoTarget=null;
