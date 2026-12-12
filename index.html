@@ -449,14 +449,30 @@ function tiefeInput(i){const v=i.value.replace(/[^\d.,]/g,'');i.value=v?'-'+v:''
    Erscheint nur auf Knopfdruck (show3D(d)); nicht im PDF.
    ================================================================================================== */
 const S3D=(()=>{
+  /* Oberteile nach SN EN 1917 / SIA 190 (übliche Schweizer Betonschacht-Elemente, Masse in m):
+     Lichte Weite des Schachts → Konus (h = Höhe) bzw. Abdeckplatte (plate) auf den Einstieg (open, normal 625 für Deckel 600).
+     exz = exzentrisch (Einstieg über der Steigleiter, in der Schweiz üblich). Werte bei Bedarf hier anpassen. */
+  const KONUS_NORM={600:{h:0,open:0.6},800:{h:0.4,open:0.625,exz:true},900:{h:0.5,open:0.625,exz:true},1000:{h:0.6,open:0.625,exz:true},
+    1100:{h:0.6,open:0.625,exz:true},1200:{h:0.6,open:0.625,exz:true},1500:{plate:0.2,open:0.625,exz:true},2000:{plate:0.25,open:0.625,exz:true},2500:{plate:0.3,open:0.625,exz:true}};
+  const WAND={600:0.08,800:0.09,900:0.1,1000:0.1,1100:0.11,1200:0.12,1500:0.15,2000:0.2,2500:0.22};
+  const near=(T,mm)=>{const k=Object.keys(T).map(Number).reduce((a,b)=>Math.abs(b-mm)<Math.abs(a-mm)?b:a);return T[k]};
   const num=s=>{const m=String(s||'').replace(',','.').match(/\d+(\.\d+)?/);return m?+m[0]:0};
   /* Geometrie aus den Angaben ableiten (Meter) */
   function model(d){const gr=String(d.gr||''),rect=/×|x/i.test(gr)&&/eckig|cm/i.test(gr),ns=(gr.match(/\d+/g)||[]).map(Number);
-    let body=0.8,open=0.6,sq=false,w=0;
+    /* «900/1100mm» = lichte Weite / Aussendurchmesser (zweite Zahl grösser); «1000/625mm» = Schacht / Konus-Einstieg (zweite kleiner) */
+    let body=0.8,open=0.6,sq=false,w=0,outer=0,openGiven=0;
     if(rect){w=(ns[0]||50)/100;sq=true;body=w;open=w}
-    else if(ns.length>=2){body=Math.max(ns[0],ns[1])/1000;open=Math.min(ns[0],ns[1])/1000}
-    else if(ns.length===1){body=ns[0]/1000;open=Math.min(body,body>=1?0.625:body)}
-    if(!(body>0.2&&body<4))body=0.8;if(!(open>0.2))open=Math.min(body,0.6);
+    else if(ns.length>=2&&ns[1]>ns[0]){body=ns[0]/1000;outer=ns[1]/1000}
+    else if(ns.length>=2){body=ns[0]/1000;openGiven=ns[1]/1000}
+    else if(ns.length===1)body=ns[0]/1000;
+    if(!(body>0.2&&body<4))body=0.8;
+    const mm=Math.round(body*1000),KN=sq?{h:0,open:body}:near(KONUS_NORM,mm),wall=outer?(outer-body)/2:sq?0.1:near(WAND,mm);
+    /* Deckelgrösse aus dem Protokoll (600 / 800 / andere mit Zusatztext) bestimmt den Einstieg */
+    const dsel=(d.sel&&d.sel['Schachtdeckel Grösse'])||[],dex=num(d.ex&&d.ex['Schachtdeckel Grösse']);
+    const deckel=dsel.includes('600mm')?0.6:dsel.includes('800mm')?0.8:dsel.includes('andere')&&dex>=300&&dex<=1500&&!/×|x/.test(String(d.ex['Schachtdeckel Grösse']))?dex/1000:0;
+    open=sq?body:openGiven||(deckel?(deckel<=0.65?Math.max(KN.open,deckel):deckel):KN.open);if(open>=body-0.04)open=body;
+    let coneH=0,plate=0;if(!sq&&open<body){if(KN.plate)plate=KN.plate;else coneH=KN.h||Math.min(0.6,(body-open)*1.6)}
+    const exz=!sq&&open<body&&KN.exz!==false,ox=exz?-(body-open)/2:0;
     const t=typOf(d.art),kind=(t&&t.dg)||'std',dec=dgDecor(d),assumed=[];
     const dg=(d.dg||[]).map(x=>[String(x[0]||'').trim(),+x[1]||0]);
     const pos=(re,i,def)=>{const f=dg.find(x=>re.test(x[0]));if(f)return f[1];return def};
@@ -474,8 +490,8 @@ const S3D=(()=>{
     if((d.ue||[]).some(Boolean)){const lab=String(anLabel(d,'ue')).startsWith('Not')?'NÜ':'Ü',c=pos(/^(NÜ|Ü|U|E\s*Ü)/i,0,3),dep0=Math.max(...P.map(p=>p.dep),1.6);add(d.ue,lab,c,'ue',200,num(d.ue[2])?0:dep0*0.65)}
     const inv=Math.max(...P.filter(p=>p.kind!=='druck'&&p.kind!=='ue').map(p=>p.dep+0),...P.map(p=>p.dep),0.8);
     const sump=kind==='sammler'||kind==='abscheider'||kind==='fett'?0.8:kind==='pumpe'?0.9:kind==='versick'?0.6:kind==='rost'?0.6:0.08;
-    const H=inv+sump+0.05,cone=open<body-0.05&&!sq?Math.min(0.6,H*0.3):0;
-    return{body,open,sq,H,cone,kind,P,dec,assumed,inv,sump,
+    const neck=open<body?0.15:0,H=Math.max(inv+sump+0.05,coneH+plate+neck+0.6),cone=coneH;
+    return{body,open,sq,H,cone,plate,neck,exz,ox,wall,outer,deckel,kind,P,dec,assumed,inv,sump,
       ladder:!(d.zs&&d.zs['Steigleiter'])&&!((d.sel&&d.sel['Steigleiter'])||[]).some(o=>/fehlt|nicht notwendig/.test(o))&&H>1.2&&body>=0.8,
       tauch:((d.sel&&d.sel['Tauchbogen'])||[]).some(o=>o==='i.o.'||o==='defekt'),eimer:((d.sel&&d.sel['Schlammeimer'])||[]).some(o=>o==='i.o.'||o==='verrostet'||o==='verbeult')}}
 
@@ -493,14 +509,20 @@ const S3D=(()=>{
       face([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],c,{...o,n:[0,0,1]});face([[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]],c,{...o,n:[0,0,-1]});
       face([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],c,{...o,n:[1,0,0]});face([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],c,{...o,n:[-1,0,0]})};
     const disk=(y,r,c,a,n=36)=>{const p=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;p.push([r*Math.cos(t),y,r*Math.sin(t)])}face(p,c,{a,n:[0,1,0],two:true})};
-    const R=m.body/2,ro=m.open/2,H=m.H,n=40,CON=[178,178,172],DK=[90,90,90];
+    const R=m.body/2,ro=m.open/2,H=m.H,n=40,CON=[178,178,172],DK=[90,90,90],ox=m.ox;
+    /* Übergang zwischen zwei waagrechten Kreisen (auch versetzt): für Konus, Platte, Hals */
+    const loft=(x0,y0,r0,x1,y1,r1,c,o={})=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,mid=(i+.5)/n*Math.PI*2;
+      face([[x0+r0*Math.cos(a),y0,r0*Math.sin(a)],[x0+r0*Math.cos(b),y0,r0*Math.sin(b)],[x1+r1*Math.cos(b),y1,r1*Math.sin(b)],[x1+r1*Math.cos(a),y1,r1*Math.sin(a)]],c,{...o,n:o.n||[Math.cos(mid),0,Math.sin(mid)]})}};
     /* Boden (Gelände) als Ring */
-    {const G=[120,150,95],r1=R+0.55,k=36;for(let i=0;i<k;i++){const a=i/k*Math.PI*2,b=(i+1)/k*Math.PI*2;face([[ro*Math.cos(a),0,ro*Math.sin(a)],[r1*Math.cos(a),0,r1*Math.sin(a)],[r1*Math.cos(b),0,r1*Math.sin(b)],[ro*Math.cos(b),0,ro*Math.sin(b)]],G,{a:.35,n:[0,1,0],two:true})}}
+    loft(ox,0,ro+0.08,0,0,R+0.6,[120,150,95],{a:.35,n:[0,1,0],two:true});
     /* Schachtwand: rund (mit Konus) oder eckig – Innenseite sichtbar (Schnittansicht) */
     if(m.sq){const s=R;box(0,-H/2,0,s*2,H,s*2,CON,{wall:true})}
-    else{frustum([0,-H,0],[0,-m.cone,0],R,R,n,CON,{wall:true});if(m.cone)frustum([0,-m.cone,0],[0,0,0],R,ro,n,CON,{wall:true})}
+    else{const top=-(m.cone+m.plate+m.neck);loft(0,-H,R,0,top,R,CON,{wall:true});
+      if(m.cone)loft(0,top,R,ox,-m.neck,ro,CON,{wall:true});
+      if(m.plate){loft(0,top,R,ox,top,ro,[160,160,155],{n:[0,-1,0],two:true,a:.3});loft(ox,top,ro,ox,-m.neck,ro,CON,{wall:true});loft(0,top+m.plate,R,ox,top+m.plate,ro,[150,150,145],{n:[0,1,0],two:true,a:.3});loft(0,top,R,0,top+m.plate,R,CON,{wall:true})}
+      if(m.neck)loft(ox,-m.neck,ro,ox,0,ro,[168,168,160],{wall:true})}
     /* Deckelrahmen */
-    frustum([0,0,0],[0,0.04,0],ro+0.06,ro+0.06,n,DK,{wall:true});
+    loft(ox,0,ro+0.06,ox,0.04,ro+0.06,DK,{wall:true});loft(ox,0.04,ro,ox,0.04,ro+0.06,DK,{n:[0,1,0],two:true});
     /* Sohle / Bankett / Rinne bzw. Schlammraum, Versickerung … */
     const floorY=-H,kind=m.kind,outP=m.P.find(p=>p.kind==='aus'||p.kind==='druck'),inv=-m.inv;
     if(kind==='versick'){disk(floorY+0.02,m.sq?R*0.98:R*0.98,[150,120,80],1);for(let i=0;i<70;i++){const a=i*2.4,r=Math.sqrt((i+.5)/70)*R*0.9;box(r*Math.cos(a),floorY+0.06,r*Math.sin(a),0.05,0.05,0.05,[120,110,100])}}
@@ -532,7 +554,7 @@ const S3D=(()=>{
   /* ---------- Darstellung ---------- */
   function open(d){const m=model(d),F=mesh(m);
     const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:10000;background:#121218;display:flex;flex-direction:column;color:#fff;font:14px Arial,sans-serif;touch-action:none';
-    const t=typOf(d.art),info=[(d.nr?'Schacht '+d.nr:'Schacht'),t?t.n:(d.art||''),m.sq?(m.body*100).toFixed(0)+'×'+(m.body*100).toFixed(0)+' cm':'Ø '+Math.round(m.body*1000)+' mm',(m.cone?'Konus auf Ø '+Math.round(m.open*1000):''),'Tiefe ca. -'+m.H.toFixed(2)+' m'].filter(Boolean).join(' · ');
+    const t=typOf(d.art),info=[(d.nr?'Schacht '+d.nr:'Schacht'),t?t.n:(d.art||''),m.sq?(m.body*100).toFixed(0)+'×'+(m.body*100).toFixed(0)+' cm':'Ø '+Math.round(m.body*1000)+' mm (Wand '+Math.round(m.wall*100)+' cm)',(m.cone?'Konus '+(m.exz?'exzentrisch ':'')+Math.round(m.body*1000)+'/'+Math.round(m.open*1000)+', H '+Math.round(m.cone*100)+' cm':m.plate?'Abdeckplatte mit Einstieg Ø '+Math.round(m.open*1000):''),(m.deckel?'Deckel '+Math.round(m.deckel*1000):''),'Tiefe ca. -'+m.H.toFixed(2)+' m'].filter(Boolean).join(' · ');
     ov.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:12px 14px"><b style="flex:1;font-size:16px">3D-Vorschau</b><button data-r style="background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit">↺ Ansicht</button><button data-x style="background:#fff;color:#222;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:bold">✕ Schliessen</button></div>'+
       '<div style="padding:0 14px 6px;opacity:.85;font-size:13px">'+esc(info)+'</div><canvas style="flex:1;width:100%;min-height:0;touch-action:none;cursor:grab"></canvas>'+
       '<div style="padding:8px 14px 14px;font-size:12px;opacity:.7;line-height:1.4">Schematisch, nicht massstäblich. Ziehen = um die Achsen drehen (mit Schwung) · zwei Finger / Mausrad = zoomen · ↺ = Startansicht.'+(m.assumed.length?' Tiefe angenommen für: '+esc(m.assumed.join(', '))+'.':'')+'<br><span style="color:#6aa0ff">■</span> Einlauf <span style="color:#bbb">■</span> Auslauf'+(m.P.some(p=>p.kind==='druck')?' <span style="color:#e0823e">■</span> Druckleitung':'')+(m.P.some(p=>p.kind==='ue')?' <span style="color:#c070b0">■</span> Überlauf':'')+'</div>';
@@ -558,7 +580,7 @@ const S3D=(()=>{
       g.font='bold 13px Arial';g.textAlign='center';
       for(const p of m.P){if(!p._end)continue;const s=pr(tr(p._end)),txt=p.lab+(p.dn?' DN'+Math.round(p.dn*1000):'')+(p.est?'':' · -'+Math.round(p.dep*100)+' cm');
         const w=g.measureText(txt).width+10,x=Math.max(w/2+4,Math.min(W-w/2-4,s[0])),y=Math.max(14,Math.min(Hh-10,s[1]));g.fillStyle='rgba(0,0,0,.65)';g.fillRect(x-w/2,y-11,w,18);g.fillStyle='#fff';g.fillText(txt,x,y+3)}
-      {const s=pr(tr([0,0.12,0]));g.fillStyle='rgba(255,255,255,.75)';g.font='12px Arial';g.fillText('Deckel',s[0],s[1]-4)}}
+      {const s=pr(tr([m.ox,0.12,0]));g.fillStyle='rgba(255,255,255,.75)';g.font='12px Arial';g.fillText('Deckel',s[0],s[1]-4)}}
     /* Bedienung: ziehen = drehen, Pinch / Rad = Zoom */
     const pts=new Map();let last=null,pd=0,vx=0,vy=0,lt=0,spin=0;
     const coast=()=>{cancelAnimationFrame(spin);const step=()=>{vx*=0.94;vy*=0.9;if(Math.abs(vx)<0.0004&&Math.abs(vy)<0.0004)return;yaw+=vx;pitch=Math.max(-0.2,Math.min(1.45,pitch+vy));draw();spin=requestAnimationFrame(step)};spin=requestAnimationFrame(step)};
@@ -989,7 +1011,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 09:35';
+const BUILD='12.12.2026, 09:42';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
