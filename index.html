@@ -825,7 +825,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 08:51';
+const BUILD='12.12.2026, 09:02';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1007,7 +1007,8 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const sGr=single(b,'Schachtgrösse',GR,'gr',d,'Grösse / Spezialbauwerk',v=>{if(v)advance(sGr)});regStep(sGr,()=>!!d.gr);
   {const w=document.createElement('div');w.className='step';b.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent='Abwasserart';w.appendChild(l);
     const cur_=()=>String(d.abw||'').split('/').map(s=>s.trim()).filter(Boolean);
-    chips(w,ABW,o=>cur_().includes(o),o=>{const a=cur_(),on=!a.includes(o);d.abw=(on?ABW.filter(x=>a.includes(x)||x===o):a.filter(x=>x!==o)).join('/');
+    chips(w,ABW,o=>cur_().includes(o),o=>{/* Ein Schacht hat genau eine Abwasserart: Antippen wählt sie (eine andere wird ersetzt), nochmals Antippen hebt sie auf */
+      const a=cur_(),on=!(a.length===1&&a[0]===o);d.abw=on?o:'';
       /* Voreinstellungen hängen von der Abwasserart ab (z. B. Schlammeimer bei Meteorwasser) */
       const ch=reTyp(d,LS.get('h_preset','1')!=='0');if(ch.length){comps.forEach(x=>x[2]());toast(d.abw+': '+ch.join(' · ')+'.',3800)}if(on)advance(w)});regStep(w,()=>!!d.abw)}
   visBox(b,d);
