@@ -623,17 +623,20 @@ const _tl={};function textLogo(name){if(_tl[name])return _tl[name];try{const c=d
   while(fs>40&&g.measureText(lines.join(' ')).width>840){fs-=6;g.font='bold '+fs+'px Arial'}
   if(g.measureText(name).width>840&&words.length>1){const h=Math.ceil(words.length/2);lines=[words.slice(0,h).join(' '),words.slice(h).join(' ')];fs=110;g.font='bold '+fs+'px Arial';while(fs>36&&Math.max(...lines.map(l=>g.measureText(l).width))>840){fs-=6;g.font='bold '+fs+'px Arial'}}
   g.fillStyle='#222';g.textAlign='center';g.textBaseline='middle';const lh=fs*1.1,y0=130-(lines.length-1)*lh/2;lines.forEach((l,k)=>g.fillText(l,450,y0+k*lh));
-  return _tl[name]=c.toDataURL('image/png')}catch(e){return'data:image/png;base64,'+LOGO_B64}}
+  return _tl[name]=c.toDataURL('image/png')}catch(e){return'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='}}
 const FIRM_DEF={name:'Franz Pfister AG',adr1:'Flughofstrasse 45',adr2:'8153 Rümlang',tel:'044 308 80 40',mail:'info@franzpfister.ch',web:'',logo:''};
 const lsJson=(k,d)=>{try{const v=JSON.parse(LS.get(k,'null'));return v==null?d:v}catch(e){return d}};
 function lsSave(k,v){const s=JSON.stringify(v);try{localStorage.setItem(k,s)}catch(e){throw new Error('Zu wenig Speicher für Logo/Unterschriften – bitte ein kleineres Bild verwenden.')}}
 const kNorm=s=>String(s||'').trim().toLowerCase();
 const Firm={
-  get(){return Object.assign({},FIRM_DEF,lsJson('pf_firm',{}))},
+  get(){const st=lsJson('pf_firm',{}),f=Object.assign({},FIRM_DEF,st);
+    /* Einmalig: eingebautes Logo als «eigenes Logo» der Standard-Firma übernehmen. Wird es entfernt, kommt nie wieder
+       ein fremdes Logo, sondern nur noch das Text-Logo der eingetragenen Firma. */
+    if(!f.logoInit){f.logoInit=1;if(!f.logo&&String(f.name||'').trim()===FIRM_DEF.name)f.logo='data:image/png;base64,'+LOGO_B64;try{lsSave('pf_firm',f)}catch(e){}}
+    return f},
   set(f){lsSave('pf_firm',f)},
-  /* Logo immer passend zur eingetragenen Firma: eigenes Logo, sonst das eingebaute nur für die Standard-Firma,
-     bei jeder anderen Firma ein schlichtes Text-Logo mit ihrem Namen (auch im PDF). */
-  logoUrl(f){f=f||this.get();if(f.logo)return f.logo;const n=String(f.name||'').trim();if(!n||n===FIRM_DEF.name)return'data:image/png;base64,'+LOGO_B64;return textLogo(n)},
+  /* Logo immer passend zur eingetragenen Firma: eigenes Logo, sonst ein schlichtes Text-Logo mit ihrem Namen (auch im PDF). */
+  logoUrl(f){f=f||this.get();return f.logo||textLogo(String(f.name||'').trim()||'Firma')},
   lines(f){f=f||this.get();return[[f.adr1,f.adr2].filter(Boolean).join(', '),f.tel&&'Tel. '+f.tel,f.mail,f.web].filter(Boolean)},
   workers(){return lsJson('pf_workers',[])},
   setWorkers(w){lsSave('pf_workers',w)},
@@ -1037,7 +1040,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 10:09';
+const BUILD='12.12.2026, 10:17';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
