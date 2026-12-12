@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Schachtprotokolle – Franz Pfister AG</title>
+<title>Schachtprotokolle</title>
 <script>try{var t=JSON.parse(localStorage.getItem("pf_theme")||"{}");if(t.mode&&t.mode!=="auto")document.documentElement.dataset.theme=t.mode}catch(e){}</script>
 <style>
 :root{--bg:#f4f4f6;--cd:#fff;--tx:#17171b;--mu:#6d6d78;--ln:#e7e7ec;--ac:#8c2a5a;--ok:#1f8a4c;--wa:#c07a0c;--er:#d13b3b;--ch:#f5ebf0;--sh:0 1px 2px #0000000a,0 8px 28px #0000000f}
@@ -239,7 +239,7 @@ button.d{border-radius:999px}
 .nzc{min-height:34px;padding:4px 12px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--mu) 60%,transparent);background:transparent;color:var(--mu);font-size:13.5px;box-shadow:none;text-align:left}.nzc small{opacity:.8}.nzc.unb{border-style:dotted}
 .an span{line-height:1.1;word-break:break-word}
 </style></head><body>
-<header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb xp" id="exp" hidden aria-label="Speichern, Senden, PDF"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
+<header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS"></small></div><span id="saved"></span><button class="hb xp" id="exp" hidden aria-label="Speichern, Senden, PDF"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
 <main id="V"></main>
 <div id="toast"></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -672,7 +672,7 @@ function sigPad(title){return new Promise(res=>{const w=document.createElement('
 
 /* ---------- Design (gemeinsam): Hell / Dunkel / Automatisch, Akzentfarbe, Schriftgrösse ---------- */
 const THEME_DEF={mode:'auto',accent:'#8c2a5a',size:'m'};
-const ACCENTS=[['#8c2a5a','Pfister-Bordeaux'],['#1f5fa8','Blau'],['#0f6b73','Petrol'],['#2a7a3a','Grün'],['#c0581b','Orange'],['#6a3fa0','Violett'],['#3a3f47','Anthrazit']];
+const ACCENTS=[['#8c2a5a','Bordeaux'],['#1f5fa8','Blau'],['#0f6b73','Petrol'],['#2a7a3a','Grün'],['#c0581b','Orange'],['#6a3fa0','Violett'],['#3a3f47','Anthrazit']];
 const SIZES=[['s','Klein',.92],['m','Normal',1],['l','Gross',1.1],['xl','Sehr gross',1.22]];
 function hexMix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 const Theme={
@@ -907,7 +907,7 @@ const SI={ok:'✓',def:'!',na:'⊘',part:'…',new:''};
 const greet=()=>{const h=new Date().getHours();return h<11?'Guten Morgen':h<17?'Guten Tag':'Guten Abend'};
 function stats(list){const A=list.map(e=>({e,a:assess(e)})),c={ok:0,def:0,na:0,part:0,new:0};A.forEach(x=>c[x.a.st]++);return{A,c,n:list.length}}
 function segBar(c,n){return n?'<div class="sb">'+['ok','def','na','part','new'].map(k=>c[k]?`<i class="c-${k}" style="width:${c[k]/n*100}%"></i>`:'').join('')+'</div>':''}
-async function viewProjects(){P=null;E=[];head('Schachtprotokolle',Firm.get().name,false);
+async function viewProjects(){P=null;E=[];head('Schachtprotokolle','für '+Firm.get().name,false);
   const ps=(await DB.all('projects')).sort((a,b)=>(b.upd||0)-(a.upd||0)||nat(a.name,b.name)),es=await DB.all('entries'),size={};
   for(const b of await DB.all('blobs'))size[b.pid]=(size[b.pid]||0)+(b.blob&&b.blob.size||0);const me=meW();
   V.innerHTML=`<div class="band home"><div class="hero"><img alt="Logo" src="${Firm.logoUrl()}"><div><b>${greet()}${me&&me.name?', '+esc(me.name.split(' ')[0]):''}</b><small>${new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</small></div></div></div>
@@ -1028,7 +1028,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 09:56';
+const BUILD='12.12.2026, 10:06';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1115,7 +1115,7 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
       <li>Projekt anlegen (gleicher Name wie im PC-Tool) und Schächte erfassen. Die App springt nach jeder Auswahl zum nächsten Punkt.</li>
       <li>«📄 PDF» im Protokoll: direkt an den Kunden senden. Projekt → Weitere Aktionen → Projekt-PDF mit Titelblatt.</li>
       <li>«📤 Senden» bzw. «💾 Speichern»: Datei fürs PC-Tool – dort einfach ins Fenster ziehen.</li></ol>`;
-    c=card('Info');b=inner(c);b.innerHTML=`<p class="hint" style="margin:0">Schachtprotokolle – ${esc(f.name)}<br>Stand ${BUILD}<br>Alle Daten bleiben auf diesem Handy, bis du sie sendest oder speicherst.</p><p class="hint" style="margin:12px 0 0"><b>${APP_COPY}</b><br>Entwicklung und Urheberrecht: Ugur Avseren. ${APP_RIGHTS}</p>`}
+    c=card('Info');b=inner(c);b.innerHTML=`<p class="hint" style="margin:0">Schachtprotokolle<br>Eingerichtet für ${esc(f.name)}<br>Stand ${BUILD}<br>Alle Daten bleiben auf diesem Handy, bis du sie sendest oder speicherst.</p><p class="hint" style="margin:12px 0 0"><b>${APP_COPY}</b><br>Entwicklung und Urheberrecht: Ugur Avseren. ${APP_RIGHTS}</p>`}
   const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big">✓ Fertig</button>';bar.firstChild.onclick=()=>history.back();V.appendChild(bar)}
 
 /* ---------- Formular ---------- */
