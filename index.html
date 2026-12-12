@@ -333,8 +333,20 @@ const TYPEN=[
 const TYP_BY_N=Object.fromEntries(TYPEN.map(t=>[t.n.toLowerCase(),t]));
 /* Typ zu einer gespeicherten «Funktion» (Text) – unbekannte/alte Texte = Standard-Verhalten wie bisher */
 function typOf(art){return TYP_BY_N[String(art||'').trim().toLowerCase()]||null}
-/* Bisherige Voreinstellungen je Schachtart (Tauchbogen/Schlammeimer) kommen jetzt aus dem Katalog */
+/* Voreinstellungen hängen auch von der Abwasserart ab (preAbw = {Abwasserart:{Bauteil:Wert}}):
+   Kontroll- und Sonderschächte haben bei Meteor- und Mischwasser oft einen Schlammeimer – «Schlammeimer nicht notwendig»
+   wird deshalb nur bei reinem Schmutzwasser vorausgefüllt (bei unbekannter Abwasserart gar nicht, lieber leer als falsch).
+   Sammler/Abscheider (Kategorie «vor») behalten ihre Voreinstellung. */
+for(const t of TYPEN)if(t.cat!=='vor'&&t.pre&&t.pre['Schlammeimer']===TYP_NN){t.pre={...t.pre};delete t.pre['Schlammeimer'];t.preAbw={'Schmutzwasser':{'Schlammeimer':TYP_NN}}}
+const abwList=d=>String((d&&d.abw)||'').split('/').map(s=>s.trim()).filter(Boolean);
+/* wirksame Voreinstellungen für ein Protokoll (Schachtart + Abwasserart) */
+function typPre(d){const t=typOf(d&&d.art);if(!t)return{};const r={...(t.pre||{})},a=abwList(d);
+  if(t.preAbw&&a.length===1&&t.preAbw[a[0]])Object.assign(r,t.preAbw[a[0]]);return r}
 const TYP_PRESET=Object.fromEntries(TYPEN.filter(t=>t.pre).map(t=>[t.n,t.pre]));
+/* Nach Änderung der Abwasserart: Voreinstellungen neu bewerten (nur automatisch gesetzte Werte, eigene Angaben bleiben).
+   Rückgabe: Liste der Änderungen als Text (leer = nichts geändert) */
+function reTyp(d,pre){if(!typOf(d&&d.art))return[];const before={...(d.auto||{})};applyTyp(d,d.art,pre);const after=d.auto||{},m=[];
+  for(const n of Object.keys(before))if(!(n in after))m.push(n+' nicht mehr vorausgefüllt');for(const[n,v]of Object.entries(after))if(!(n in before))m.push(n+' «'+v+'»');return m}
 
 /* ---------- Zustand eines Bauteils: vorhanden (normal erfassen) | nicht vorhanden | nicht zutreffend | unbekannt ----------
    Gespeichert in d.zs = {Bauteil:'nv'|'nz'|'unb'}; d.zsAuto = vom Schachttyp automatisch gesetzt (wird bei Typwechsel zurückgenommen).
@@ -358,7 +370,7 @@ function applyTyp(d,art,pre){const t=typOf(art),r={nz:[],pre:[],kept:[]};d.sel=d
   for(const[n,v]of Object.entries(d.auto||{})){const a=d.sel[n];if(a&&a.length===1&&a[0]===v)d.sel[n]=[]}d.auto={};
   for(const n of Object.keys(d.zsAuto||{}))if(d.zs[n]==='nz')delete d.zs[n];d.zsAuto={};
   if(!t)return r;
-  if(pre!==false)for(const[n,v]of Object.entries(t.pre||{})){const a=d.sel[n]||(d.sel[n]=[]);if(!a.length&&!d.zs[n]){a.push(v);d.auto[n]=v;r.pre.push(n)}}
+  if(pre!==false)for(const[n,v]of Object.entries(typPre({art,abw:d.abw}))){const a=d.sel[n]||(d.sel[n]=[]);if(!a.length&&!d.zs[n]){a.push(v);d.auto[n]=v;r.pre.push(n)}}
   for(const n of t.hide||[]){const a=d.sel[n]||[];if(a.length||(d.ex&&d.ex[n])||d.zs[n]){if(a.length||(d.ex&&d.ex[n]))r.kept.push(n);continue}d.zs[n]='nz';d.zsAuto[n]=1;r.nz.push(n)}
   return r}
 /* Kanal-Anschlüsse: Bezeichnungen und «nicht zutreffend» je Typ */
@@ -813,7 +825,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 08:43';
+const BUILD='12.12.2026, 08:51';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -995,7 +1007,9 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const sGr=single(b,'Schachtgrösse',GR,'gr',d,'Grösse / Spezialbauwerk',v=>{if(v)advance(sGr)});regStep(sGr,()=>!!d.gr);
   {const w=document.createElement('div');w.className='step';b.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent='Abwasserart';w.appendChild(l);
     const cur_=()=>String(d.abw||'').split('/').map(s=>s.trim()).filter(Boolean);
-    chips(w,ABW,o=>cur_().includes(o),o=>{const a=cur_(),on=!a.includes(o);d.abw=(on?ABW.filter(x=>a.includes(x)||x===o):a.filter(x=>x!==o)).join('/');if(on)advance(w)});regStep(w,()=>!!d.abw)}
+    chips(w,ABW,o=>cur_().includes(o),o=>{const a=cur_(),on=!a.includes(o);d.abw=(on?ABW.filter(x=>a.includes(x)||x===o):a.filter(x=>x!==o)).join('/');
+      /* Voreinstellungen hängen von der Abwasserart ab (z. B. Schlammeimer bei Meteorwasser) */
+      const ch=reTyp(d,LS.get('h_preset','1')!=='0');if(ch.length){comps.forEach(x=>x[2]());toast(d.abw+': '+ch.join(' · ')+'.',3800)}if(on)advance(w)});regStep(w,()=>!!d.abw)}
   visBox(b,d);
 
   },schaden:()=>{
@@ -1017,7 +1031,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
     const x=document.createElement('input');x.className='ex';x.type='text';x.placeholder='Zusatztext (optional)';x.value=(d.ex&&d.ex[n])||'';x.oninput=()=>{d.ex=d.ex||{};d.ex[n]=x.value;touch()};box.appendChild(x);
     comps.push([n,cols,redraw]);regStep(box,()=>!!(d.sel[n]&&d.sel[n].length)||!!zsOf(d,n));c.appendChild(box)});
   if(nzl.children.length){const h=document.createElement('div');h.className='nzh';h.textContent='Nicht zutreffend / nicht vorhanden / unbekannt – antippen zum Ändern';c.append(h,nzl)}
-  allOk.onclick=()=>{let k=0;const pre=PRE()[d.art]||{};comps.forEach(([n,cols,redraw])=>{const a=d.sel[n]||(d.sel[n]=[]);if(a.length)return;const o=pre[n]||(n==='Schacht'?'nichts zu beanstanden':cols.flat().includes('i.o.')?'i.o.':null);if(o){a.push(o);k++;redraw()}});touch();
+  allOk.onclick=()=>{let k=0;const pre=LS.get('h_preset','1')==='0'?{}:typPre(d);comps.forEach(([n,cols,redraw])=>{const a=d.sel[n]||(d.sel[n]=[]);if(a.length)return;const o=pre[n]||(n==='Schacht'?'nichts zu beanstanden':cols.flat().includes('i.o.')?'i.o.':null);if(o){a.push(o);k++;redraw()}});touch();
     toast(k?`${k} Bauteil(e) ohne Angabe gesetzt (i.o.${Object.keys(pre).length?', typisch für '+d.art:''}).`:'Alle Bauteile haben schon eine Angabe.');if(k)setTimeout(()=>centerOn(anCard),250)};
 
   },diagramm:()=>{
