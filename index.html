@@ -71,6 +71,22 @@ main{zoom:var(--zoom,1)}
 .drw .tp{background:var(--ac);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px}.drw .tp img{max-width:170px;max-height:54px;background:#fff;border-radius:8px;padding:5px 8px;display:block;margin-bottom:10px}.drw .tp b{display:block;font-size:17px}.drw .tp small{opacity:.9}
 .drw .mi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:12px 16px;min-height:56px}
 .drw .mi i{font-style:normal;font-size:22px;width:30px;text-align:center}.drw .mi span{flex:1}.drw .mi small{display:block;color:var(--mu);font-size:12px}
+.pinlock{position:fixed;inset:0;z-index:9999;background:var(--bg,#121218);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.pinlock .pb{width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.pinlock img{max-width:200px;max-height:70px;margin:0 auto;background:#fff;border-radius:10px;padding:8px}
+.pinlock h1{margin:4px 0 0;font-size:22px}
+.pinlock p{margin:0;color:var(--mu);font-size:14px;line-height:1.45}
+.pinlock input{font-size:24px;text-align:center;letter-spacing:6px;padding:12px;border-radius:12px;border:1px solid var(--ln,#555);background:var(--cd,#1d1d24);color:inherit}
+.pinlock .spin{width:42px;height:42px;margin:6px auto;border-radius:50%;border:4px solid var(--ln,#444);border-top-color:var(--ac,#8c2a5a);animation:zgs 1s linear infinite}@keyframes zgs{to{transform:rotate(360deg)}}
+.pinlock .s{margin-top:6px}
+.zgh{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ac);margin:14px 0 6px}
+.zgr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--ln,#333)}
+.zgr small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.zga{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.zga button{padding:8px 12px;font-size:14px;width:auto;min-height:0}
+.zgme{font-size:11px;background:var(--ac);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px}
+.pinlock .msg{color:#e05555;min-height:1.2em;font-weight:600}
+.pinlock small{color:var(--mu);font-size:11px;margin-top:8px}
 .drw .ft{margin-top:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));color:var(--mu);font-size:12px}
 .tg{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--ln)}.tg:last-child{border-bottom:0}.tg div{flex:1}.tg small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
 .tg input{width:46px;height:28px;flex:0 0 46px;appearance:none;-webkit-appearance:none;background:var(--ln);border-radius:20px;position:relative;border:0;padding:0;margin-top:2px;transition:background .15s}.tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px #0004}.tg input:checked{background:var(--ac)}.tg input:checked::after{left:21px}
@@ -840,6 +856,7 @@ function drawCoverToc(doc,F,logo,items,starts,cv){const{rgb}=PDFLib,AC=rgb(.55,.
       link(q,ML+4,yy-13,MR-4,yy,doc.getPage(pg));yy-=13}}
   return 1}
 
+const APP_ZG={"url":"https://schacht-zugang.uavseren.workers.dev","pub":{"kty":"EC","crv":"P-256","x":"J2kVkA2t5s58CD8kf2GTjzrCRZmWD51OJYWJ6yoDZ_8","y":"Lsa1WocsoN-CDY4rH7E65pito4JDuat8DFMCZVp-C-k"}};
 const V=$('V');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const r1=x=>Math.round(x*10)/10;
@@ -1040,7 +1057,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 10:17';
+const BUILD='12.12.2026, 10:56';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1123,6 +1140,7 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
     (async()=>{try{const ps=await DB.all('projects'),es=await DB.all('entries'),e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
       $('stInfo').textContent=`${ps.length} Projekt(e), ${es.length} Protokoll(e), davon ${es.filter(unsent).length} noch nicht gesendet.`+(e?' Belegt: '+mb(e.usage||0)+'.':'')}catch(x){}})();
     $('upd').onclick=async()=>{try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update();for(const k of await caches.keys())await caches.delete(k)}catch(x){}toast('App wird neu geladen …');setTimeout(()=>location.reload(),600)}}
+  if(sec==='zugang')zgAdminView();
   if(sec==='info'){c=card('Kurzanleitung');b=inner(c);b.innerHTML=`<ol style="margin:0;padding-left:20px;line-height:1.5"><li>Einmalig: ☰ → Mitarbeiter → eigenen Namen, Kürzel und Unterschrift erfassen, «Das bin ich» antippen.</li>
       <li>Projekt anlegen (gleicher Name wie im PC-Tool) und Schächte erfassen. Die App springt nach jeder Auswahl zum nächsten Punkt.</li>
       <li>«📄 PDF» im Protokoll: direkt an den Kunden senden. Projekt → Weitere Aktionen → Projekt-PDF mit Titelblatt.</li>
@@ -1625,7 +1643,72 @@ async function checkUpdate(){if(!location.protocol.startsWith('http')||document.
     const b=document.createElement('button');b.className='upd';b.innerHTML='✨ Neue Version verfügbar – <b>jetzt aktualisieren</b>';
     b.onclick=async()=>{await flush();b.textContent='Wird aktualisiert …';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();for(const k of await caches.keys())await caches.delete(k)}catch(x){}location.reload()};document.body.appendChild(b)}catch(x){}}
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
-route();
+/* ---------- Zugangssperre mit Freigabe durch Ugur Avseren ----------
+   Neues Handy: Name + PIN -> Zugangs-Server -> Meldung auf Ugurs Handy -> «Freigeben»/«Ablehnen».
+   Freigegeben = signierter Freischalt-Schein (ECDSA), wird offline geprüft (funktioniert auch im Schacht ohne Empfang).
+   Sobald Internet da ist, prüft die App, ob der Zugang inzwischen gesperrt wurde. Nur Ugurs Geräte (Admin-Schlüssel)
+   sehen ☰ → Zugänge. Konfiguration (Server-Adresse, öffentlicher Schlüssel) kommt aus zugang.json über build.js. */
+const zgB64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-x.length%4)%4)),c=>c.charCodeAt(0));
+function zgDev(){let d=localStorage.getItem('pf_zg_dev');if(!/^[a-f0-9]{32}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('pf_zg_dev',d)}return d}
+async function zgVerify(tok,dev){try{const[p,s]=String(tok).split('.');const k=await crypto.subtle.importKey('jwk',Object.assign({ext:true},APP_ZG.pub),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,zgB64(s),new TextEncoder().encode(p)))return null;const o=JSON.parse(new TextDecoder().decode(zgB64(p)));return o.dev===dev?o:null}catch(e){return null}}
+const ZG_ERR={pin:'Falscher PIN.',wait:'Zu viele Fehlversuche – bitte 15 Minuten warten.',name:'Bitte deinen Namen eingeben.',admin:'Admin-Schlüssel ungültig.',dev:'Gerätekennung ungültig.'};
+async function zgApi(p,body,admin){let r;try{r=await fetch(APP_ZG.url+p,{method:body?'POST':'GET',cache:'no-store',headers:Object.assign({'content-type':'application/json'},admin?{authorization:'Bearer '+localStorage.getItem('pf_zg_admin')}:{}),body:body?JSON.stringify(body):undefined})}
+  catch(e){throw new Error('Keine Internetverbindung. Für die Freischaltung braucht es einmal Internet.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(ZG_ERR[j.err]||('Server-Fehler ('+r.status+')'+(j.msg?': '+j.msg:'')));return j}
+const zgIsAdmin=()=>!!localStorage.getItem('pf_zg_admin');
+function zgMenu(){if(zgIsAdmin()&&!MENU.find(x=>x[0]==='zugang'))MENU.splice(MENU.length-1,0,['zugang','🔐','Zugänge','Wer die App nutzen darf – freigeben, sperren'])}
+async function zgRecheck(dev){if(!navigator.onLine||zgIsAdmin())return;try{const r=await zgApi('/status?dev='+dev);
+  if(['no','revoked','none'].includes(r.status)){localStorage.removeItem('pf_zg_tok');localStorage.removeItem('pf_zg_wait');location.reload()}
+  else if(r.status==='ok'&&r.token)localStorage.setItem('pf_zg_tok',r.token)}catch(e){}}
+async function zgGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return go();
+  const hm=location.hash.match(/^#admin=([\w-]{16,})/);if(hm){localStorage.setItem('pf_zg_admin',hm[1]);history.replaceState(null,'',location.pathname+location.search)}
+  const dev=zgDev();zgMenu();
+  if(hm||(zgIsAdmin()&&!localStorage.getItem('pf_zg_tok'))){try{const me=meW(),r=await zgApi('/admin/enroll',{dev,name:(me&&me.name?me.name:'Ugur Avseren')+' (Admin)'},true);
+      if(r.token&&await zgVerify(r.token,dev)){localStorage.setItem('pf_zg_tok',r.token);go();toast(hm?'🔐 Admin-Zugang eingerichtet':'Freigeschaltet');return}}
+    catch(e){if(/Admin/.test(e.message)){localStorage.removeItem('pf_zg_admin');MENU.splice(MENU.findIndex(x=>x[0]==='zugang'),1);toast(e.message)}}}
+  const tok=localStorage.getItem('pf_zg_tok');
+  if(tok&&await zgVerify(tok,dev)){go();zgRecheck(dev);document.addEventListener('visibilitychange',()=>{if(!document.hidden)zgRecheck(dev)});return}
+  zgLock(dev,go)}
+function zgLock(dev,go){const w=document.createElement('div');w.className='pinlock';document.body.appendChild(w);let timer=0;
+  const done=tok=>{localStorage.setItem('pf_zg_tok',tok);localStorage.removeItem('pf_zg_wait');clearInterval(timer);w.remove();go();toast('✓ Freigegeben – willkommen!')};
+  const top=`<img src="${Firm.logoUrl()}" alt=""><h1>Schachtprotokolle</h1>`,foot=`<small>${APP_COPY} · ${APP_RIGHTS}</small>`;
+  const form=msg=>{clearInterval(timer);w.innerHTML=`<div class="pb">${top}<p>Diese App ist geschützt. Gib deinen Namen und den PIN ein. Danach muss Ugur Avseren deinen Zugang freigeben – das ist nur einmal pro Handy nötig.</p>
+      <input class="nm" type="text" autocomplete="name" maxlength="60" placeholder="Vor- und Nachname" aria-label="Name">
+      <input class="pn" type="password" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="PIN" aria-label="PIN">
+      <button class="big">Zugang anfragen</button><p class="msg" role="alert">${esc(msg||'')}</p>${foot}</div>`;
+    const nm=w.querySelector('.nm'),pn=w.querySelector('.pn'),bt=w.querySelector('button'),m=w.querySelector('.msg');nm.value=localStorage.getItem('pf_zg_name')||'';setTimeout(()=>(nm.value?pn:nm).focus(),100);
+    const send=async()=>{const name=nm.value.trim(),pin=pn.value.trim();if(name.length<2){m.textContent='Bitte deinen Namen eingeben.';nm.focus();return}if(!pin){pn.focus();return}
+      bt.disabled=true;m.textContent='Wird gesendet …';localStorage.setItem('pf_zg_name',name);
+      try{const r=await zgApi('/request',{dev,name,pin});if(r.status==='ok'&&r.token&&await zgVerify(r.token,dev))return done(r.token);localStorage.setItem('pf_zg_wait','1');wait()}
+      catch(e){bt.disabled=false;pn.value='';m.textContent=e.message;pn.focus()}};
+    bt.onclick=send;pn.onkeydown=nm.onkeydown=ev=>{if(ev.key==='Enter')send()}};
+  const wait=()=>{w.innerHTML=`<div class="pb">${top}<div class="spin"></div><p><b>Anfrage gesendet.</b><br>Ugur Avseren muss deinen Zugang jetzt freigeben. Du kannst die App offen lassen oder später wieder öffnen.</p><p class="msg" role="status"></p><button class="s">Neue Anfrage stellen</button>${foot}</div>`;
+    w.querySelector('button').onclick=()=>{localStorage.removeItem('pf_zg_wait');form()};const m=w.querySelector('.msg');
+    const poll=async()=>{if(document.hidden)return;try{const r=await zgApi('/status?dev='+dev);m.textContent='';
+        if(r.status==='ok'&&r.token&&await zgVerify(r.token,dev))return done(r.token);
+        if(r.status==='no'||r.status==='revoked'){localStorage.removeItem('pf_zg_wait');form(r.status==='no'?'Deine Anfrage wurde abgelehnt.':'Dein Zugang wurde gesperrt.')}
+        else if(r.status==='none'){localStorage.removeItem('pf_zg_wait');form()}}catch(e){m.textContent='Keine Verbindung – es wird weiter versucht …'}};
+    clearInterval(timer);timer=setInterval(poll,4000);poll()};
+  localStorage.getItem('pf_zg_wait')?wait():form()}
+/* Verwaltung (nur Ugurs Geräte): ☰ → Zugänge */
+async function zgAdminView(){const c=card('Zugänge');const b=inner(c);b.innerHTML='<p class="hint">Wird geladen …</p>';let L;
+  try{L=(await zgApi('/admin/list',null,true)).list}catch(e){b.innerHTML='<p class="hint">'+esc(e.message)+'</p>';return}
+  const me=zgDev(),dt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  const G=[['pending','Offene Anfragen',[['ok','Freigeben','big'],['no','Ablehnen','s']]],['ok','Freigegeben',[['revoked','Sperren','s']]],['revoked','Gesperrt',[['ok','Wieder freigeben','s'],['delete','Löschen','s']]],['no','Abgelehnt',[['ok','Doch freigeben','s'],['delete','Löschen','s']]]];
+  b.innerHTML='<p class="hint" style="margin:0 0 6px">Nur auf deinen Geräten sichtbar. Gesperrte Handys werden beim nächsten Kontakt mit dem Internet gesperrt.</p>';
+  for(const[st,t,acts]of G){const it=L.filter(x=>x.status===st);if(!it.length&&st!=='pending')continue;
+    const h=document.createElement('div');h.className='zgh';h.textContent=t+' ('+it.length+')';b.appendChild(h);
+    if(!it.length){const p=document.createElement('p');p.className='hint';p.style.margin='0 0 8px';p.textContent='Keine offenen Anfragen.';b.appendChild(p)}
+    for(const x of it){const r=document.createElement('div');r.className='zgr';
+      r.innerHTML=`<div><b>${esc(x.name)}</b>${x.dev===me?' <span class="zgme">dieses Gerät</span>':''}${x.admin?' <span class="zgme">Admin</span>':''}<small>${esc(x.device||'')}<br>${st==='pending'?'angefragt '+dt(x.t):dt(x.dt||x.t)}</small></div><span class="zga"></span>`;
+      for(const[ns,lab,cls]of acts){if(x.dev===me&&ns!=='ok')continue;const bt=document.createElement('button');bt.className=cls;bt.textContent=lab;
+        bt.onclick=async()=>{if(ns==='revoked'&&!confirm(x.name+' sperren? Das Handy kann die App dann nicht mehr öffnen.'))return;if(ns==='delete'&&!confirm('Eintrag von '+x.name+' löschen?'))return;
+          bt.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:ns},true);toast(lab+': '+x.name);viewSettings('zugang')}catch(e){bt.disabled=false;toast(e.message)}};
+        r.querySelector('.zga').appendChild(bt)}
+      b.appendChild(r)}}
+  const rf=document.createElement('button');rf.className='s';rf.style.marginTop='10px';rf.textContent='↻ Aktualisieren';rf.onclick=()=>viewSettings('zugang');b.appendChild(rf)}
+zgGate(route);
 window.__h={handover,readHandover,importHandover,unzip,pdfOut,loadPdfLib,DB,zipStore,pack,send,saveSheet,PRESET,centerOn};
 </script>
 </body></html>
