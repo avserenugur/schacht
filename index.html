@@ -1057,7 +1057,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 10:56';
+const BUILD='12.12.2026, 11:09';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1658,9 +1658,12 @@ async function zgApi(p,body,admin){let r;try{r=await fetch(APP_ZG.url+p,{method:
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(ZG_ERR[j.err]||('Server-Fehler ('+r.status+')'+(j.msg?': '+j.msg:'')));return j}
 const zgIsAdmin=()=>!!localStorage.getItem('pf_zg_admin');
 function zgMenu(){if(zgIsAdmin()&&!MENU.find(x=>x[0]==='zugang'))MENU.splice(MENU.length-1,0,['zugang','🔐','Zugänge','Wer die App nutzen darf – freigeben, sperren'])}
-async function zgRecheck(dev){if(!navigator.onLine||zgIsAdmin())return;try{const r=await zgApi('/status?dev='+dev);
+async function zgRecheck(dev){if(!navigator.onLine)return;
+  /* Admin-Schlüssel noch gültig? (nach «Gerät verloren» wird er ungültig -> Gerät verliert Admin-Rechte und wird normal geprüft) */
+  if(zgIsAdmin()){try{await zgApi('/admin/list',null,true);return}catch(e){if(!/Admin/.test(e.message))return;localStorage.removeItem('pf_zg_admin');const i=MENU.findIndex(x=>x[0]==='zugang');if(i>=0)MENU.splice(i,1)}}
+  try{const r=await zgApi('/status?dev='+dev);
   if(['no','revoked','none'].includes(r.status)){localStorage.removeItem('pf_zg_tok');localStorage.removeItem('pf_zg_wait');location.reload()}
-  else if(r.status==='ok'&&r.token)localStorage.setItem('pf_zg_tok',r.token)}catch(e){}}
+  else if(r.status==='ok'&&r.token){localStorage.setItem('pf_zg_tok',r.token);if(r.admin){localStorage.setItem('pf_zg_admin',r.admin);zgMenu();toast('🔐 Du bist jetzt Admin – ☰ → Zugänge')}}}catch(e){}}
 async function zgGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return go();
   const hm=location.hash.match(/^#admin=([\w-]{16,})/);if(hm){localStorage.setItem('pf_zg_admin',hm[1]);history.replaceState(null,'',location.pathname+location.search)}
   const dev=zgDev();zgMenu();
@@ -1693,9 +1696,9 @@ function zgLock(dev,go){const w=document.createElement('div');w.className='pinlo
   localStorage.getItem('pf_zg_wait')?wait():form()}
 /* Verwaltung (nur Ugurs Geräte): ☰ → Zugänge */
 async function zgAdminView(){const c=card('Zugänge');const b=inner(c);b.innerHTML='<p class="hint">Wird geladen …</p>';let L;
-  try{L=(await zgApi('/admin/list',null,true)).list}catch(e){b.innerHTML='<p class="hint">'+esc(e.message)+'</p>';return}
+  let zgTopic='';try{const j=await zgApi('/admin/list',null,true);L=j.list;zgTopic=j.topic||''}catch(e){b.innerHTML='<p class="hint">'+esc(e.message)+'</p>';return}
   const me=zgDev(),dt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-  const G=[['pending','Offene Anfragen',[['ok','Freigeben','big'],['no','Ablehnen','s']]],['ok','Freigegeben',[['revoked','Sperren','s']]],['revoked','Gesperrt',[['ok','Wieder freigeben','s'],['delete','Löschen','s']]],['no','Abgelehnt',[['ok','Doch freigeben','s'],['delete','Löschen','s']]]];
+  const G=[['pending','Offene Anfragen',[['ok','Freigeben','big'],['no','Ablehnen','s']]],['ok','Freigegeben',[['admin','Zum Admin machen','s'],['revoked','Sperren','s']]],['revoked','Gesperrt',[['ok','Wieder freigeben','s'],['delete','Löschen','s']]],['no','Abgelehnt',[['ok','Doch freigeben','s'],['delete','Löschen','s']]]];
   b.innerHTML='<p class="hint" style="margin:0 0 6px">Nur auf deinen Geräten sichtbar. Gesperrte Handys werden beim nächsten Kontakt mit dem Internet gesperrt.</p>';
   for(const[st,t,acts]of G){const it=L.filter(x=>x.status===st);if(!it.length&&st!=='pending')continue;
     const h=document.createElement('div');h.className='zgh';h.textContent=t+' ('+it.length+')';b.appendChild(h);
@@ -1703,10 +1706,12 @@ async function zgAdminView(){const c=card('Zugänge');const b=inner(c);b.innerHT
     for(const x of it){const r=document.createElement('div');r.className='zgr';
       r.innerHTML=`<div><b>${esc(x.name)}</b>${x.dev===me?' <span class="zgme">dieses Gerät</span>':''}${x.admin?' <span class="zgme">Admin</span>':''}<small>${esc(x.device||'')}<br>${st==='pending'?'angefragt '+dt(x.t):dt(x.dt||x.t)}</small></div><span class="zga"></span>`;
       for(const[ns,lab,cls]of acts){if(x.dev===me&&ns!=='ok')continue;const bt=document.createElement('button');bt.className=cls;bt.textContent=lab;
-        bt.onclick=async()=>{if(ns==='revoked'&&!confirm(x.name+' sperren? Das Handy kann die App dann nicht mehr öffnen.'))return;if(ns==='delete'&&!confirm('Eintrag von '+x.name+' löschen?'))return;
+        bt.onclick=async()=>{if(ns==='admin'&&!confirm(x.name+' zum Admin machen? Dieses Gerät kann dann selbst Zugänge freigeben und sperren. Nur für deine eigenen Geräte verwenden!'))return;if(ns==='revoked'&&!confirm(x.name+' sperren? Das Handy kann die App dann nicht mehr öffnen.'))return;if(ns==='delete'&&!confirm('Eintrag von '+x.name+' löschen?'))return;
           bt.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:ns},true);toast(lab+': '+x.name);viewSettings('zugang')}catch(e){bt.disabled=false;toast(e.message)}};
         r.querySelector('.zga').appendChild(bt)}
       b.appendChild(r)}}
+  if(L&&zgTopic){const nt=document.createElement('div');nt.className='zgh';nt.textContent='Meldungen auf diesem Gerät';b.appendChild(nt);const p=document.createElement('p');p.className='hint';p.style.margin='0 0 6px';p.innerHTML='App «ntfy» installieren und dann hier tippen, um die Zugangs-Meldungen auf diesem Handy zu erhalten:';b.appendChild(p);
+    const a=document.createElement('button');a.className='s';a.textContent='📣 In ntfy abonnieren';a.onclick=()=>{location.href='ntfy://ntfy.sh/'+zgTopic};b.appendChild(a)}
   const rf=document.createElement('button');rf.className='s';rf.style.marginTop='10px';rf.textContent='↻ Aktualisieren';rf.onclick=()=>viewSettings('zugang');b.appendChild(rf)}
 zgGate(route);
 window.__h={handover,readHandover,importHandover,unzip,pdfOut,loadPdfLib,DB,zipStore,pack,send,saveSheet,PRESET,centerOn};
