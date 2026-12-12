@@ -426,7 +426,7 @@ function setDeckel(d,v){const n='Schachtdeckel Grösse';d.sel=d.sel||{};d.ex=d.e
    Schachtgrössen: Schnellauswahl (600 / 800 zuerst) + «Weitere Grössen» nach gängigen Schweizer Formaten
    (Betonschächte SN EN 1917 / SIA 190, Liegenschaftsentwässerung SN 592 000). Gespeichert wird der Text wie bisher.
    ================================================================================================== */
-const GR_MAIN=['600mm','800mm','1000mm','1200mm','500mm','Sonderbauwerk'];
+const GR_MAIN=['600mm','800mm','1000mm','900/1100mm','500mm','Sonderbauwerk'];
 const GR_EXT=[
   ['Rund – Normschächte (Beton, SN EN 1917)',[['600mm','Sammler, kleine Kontrollschächte'],['800mm','Kontrollschacht'],['1000mm','Normschacht, begehbar'],['1200mm','tiefe Schächte'],['1500mm','grosse Schächte, Sonderbauwerke'],['2000mm','Sonderbauwerk'],['2500mm','Sonderbauwerk']]],
   ['Rund – klein (Hof-/Kunststoffschächte)',[['300mm','Kunststoff-Kontrollschacht'],['400mm','Kunststoff-/Hofschacht'],['450mm','Strassen-/Hofsammler'],['500mm','Sammler']]],
@@ -850,7 +850,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 09:18';
+const BUILD='12.12.2026, 09:24';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
