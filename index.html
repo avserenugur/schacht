@@ -436,6 +436,12 @@ const GR_EXT=[
   ['Sonderbauwerk',[['Sonderbauwerk','Masse unter Bemerkungen angeben']]]];
 const GR_ALL=[...new Set([...GR_MAIN,...GR_EXT.flatMap(g=>g[1].map(x=>x[0]))])];
 
+/* Tiefen (Kanal-Anschlüsse) werden von oben gemessen und immer negativ dargestellt: «185» → «-185».
+   Das Minus muss man nicht eingeben; alte Werte ohne Minus werden beim Anzeigen/Drucken ergänzt. */
+function tiefeTxt(v){v=String(v==null?'':v).trim();if(!v)return'';const x=v.replace(/^[-−–]\s*/,'');return/^\d/.test(x)?'-'+x:v}
+/* Beim Tippen: alles ausser Ziffern/Komma/Punkt entfernen, Minus voranstellen */
+function tiefeInput(i){const v=i.value.replace(/[^\d.,]/g,'');i.value=v?'-'+v:'';return i.value}
+
 /* ==================================================================================================
    3D-Vorschau eines Schachts (schematisch) – ohne Bibliothek, läuft offline in Handy-App und PC-Tool.
    Aus den erfassten Angaben: Schachtgrösse (Ø / eckig / Konus), Anschlüsse (DN, Tiefe, Lage aus dem Diagramm),
@@ -526,7 +532,7 @@ const S3D=(()=>{
   /* ---------- Darstellung ---------- */
   function open(d){const m=model(d),F=mesh(m);
     const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:10000;background:#121218;display:flex;flex-direction:column;color:#fff;font:14px Arial,sans-serif;touch-action:none';
-    const t=typOf(d.art),info=[(d.nr?'Schacht '+d.nr:'Schacht'),t?t.n:(d.art||''),m.sq?(m.body*100).toFixed(0)+'×'+(m.body*100).toFixed(0)+' cm':'Ø '+Math.round(m.body*1000)+' mm',(m.cone?'Konus auf Ø '+Math.round(m.open*1000):''),'Tiefe ca. '+m.H.toFixed(2)+' m'].filter(Boolean).join(' · ');
+    const t=typOf(d.art),info=[(d.nr?'Schacht '+d.nr:'Schacht'),t?t.n:(d.art||''),m.sq?(m.body*100).toFixed(0)+'×'+(m.body*100).toFixed(0)+' cm':'Ø '+Math.round(m.body*1000)+' mm',(m.cone?'Konus auf Ø '+Math.round(m.open*1000):''),'Tiefe ca. -'+m.H.toFixed(2)+' m'].filter(Boolean).join(' · ');
     ov.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:12px 14px"><b style="flex:1;font-size:16px">3D-Vorschau</b><button data-r style="background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit">↺ Ansicht</button><button data-x style="background:#fff;color:#222;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:bold">✕ Schliessen</button></div>'+
       '<div style="padding:0 14px 6px;opacity:.85;font-size:13px">'+esc(info)+'</div><canvas style="flex:1;width:100%;min-height:0;touch-action:none;cursor:grab"></canvas>'+
       '<div style="padding:8px 14px 14px;font-size:12px;opacity:.7;line-height:1.4">Schematisch, nicht massstäblich. Ziehen = um die Achsen drehen (mit Schwung) · zwei Finger / Mausrad = zoomen · ↺ = Startansicht.'+(m.assumed.length?' Tiefe angenommen für: '+esc(m.assumed.join(', '))+'.':'')+'<br><span style="color:#6aa0ff">■</span> Einlauf <span style="color:#bbb">■</span> Auslauf'+(m.P.some(p=>p.kind==='druck')?' <span style="color:#e0823e">■</span> Druckleitung':'')+(m.P.some(p=>p.kind==='ue')?' <span style="color:#c070b0">■</span> Überlauf':'')+'</div>';
@@ -550,7 +556,7 @@ const S3D=(()=>{
         g.fillStyle=`rgba(${it.col[0]},${it.col[1]},${it.col[2]},${it.a})`;g.fill();if(it.wall&&it.facing){g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=.6;g.stroke()}}
       /* Beschriftungen */
       g.font='bold 13px Arial';g.textAlign='center';
-      for(const p of m.P){if(!p._end)continue;const s=pr(tr(p._end)),txt=p.lab+(p.dn?' DN'+Math.round(p.dn*1000):'')+(p.est?'':' · '+Math.round(p.dep*100)+' cm');
+      for(const p of m.P){if(!p._end)continue;const s=pr(tr(p._end)),txt=p.lab+(p.dn?' DN'+Math.round(p.dn*1000):'')+(p.est?'':' · -'+Math.round(p.dep*100)+' cm');
         const w=g.measureText(txt).width+10,x=Math.max(w/2+4,Math.min(W-w/2-4,s[0])),y=Math.max(14,Math.min(Hh-10,s[1]));g.fillStyle='rgba(0,0,0,.65)';g.fillRect(x-w/2,y-11,w,18);g.fillStyle='#fff';g.fillText(txt,x,y+3)}
       {const s=pr(tr([0,0.12,0]));g.fillStyle='rgba(255,255,255,.75)';g.font='12px Arial';g.fillText('Deckel',s[0],s[1]-4)}}
     /* Bedienung: ziehen = drehen, Pinch / Rad = Zoom */
@@ -705,7 +711,8 @@ function drawProtocol(doc,F,logo,d,sig){const{rgb}=PDFLib,p=doc.addPage([PW,PH])
   y-=4;sec('Kanal-Anschlüsse');const hd=['Punkt','Material','DN [mm]','Tiefe [cm]'],xs=[ML,ML+60,ML+135,ML+190],x0=ML+262,x2=[x0,x0+55,x0+125,x0+180];
   const tbl=(X,we,rows)=>{g.Re(X[0],y-11,we-X[0],11,LG);hd.forEach((h,i)=>g.T(h,X[i]+3,y-8,7.5));let yy=y-11;
     rows.forEach(r=>{g.Ln(X[0],yy,we,yy,.4);r.forEach((t,i)=>{const w=(i<3?X[i+1]:we)-X[i]-5;g.T(t,X[i]+3,yy-9,7.8,i?F.B:F.R,0,w)});yy-=11.5});g.Ln(X[0],yy,we,yy,.4);[...X,we].forEach(x=>g.Ln(x,y,x,yy,.4));return yy};
-  const e1=tbl(xs,ML+245,[0,1,2,3,4,5].map(i=>['Einlauf '+(i+1),...(d.ein[i]||['','',''])]));const TY=typeof anLabel==='function';tbl(x2,x0+235,[[TY?anLabel(d,'aus'):'Auslauf 1',...(TY&&ausNz(d)?['nicht zutreffend','','']:d.aus)],[TY?anLabel(d,'ue'):'Überlauf 1',...d.ue]]);
+  const TT=typeof tiefeTxt==='function'?tiefeTxt:v=>v,tr=a=>[a[0]||'',a[1]||'',TT(a[2])];
+  const e1=tbl(xs,ML+245,[0,1,2,3,4,5].map(i=>['Einlauf '+(i+1),...tr(d.ein[i]||['','',''])]));const TY=typeof anLabel==='function';tbl(x2,x0+235,[[TY?anLabel(d,'aus'):'Auslauf 1',...(TY&&ausNz(d)?['nicht zutreffend','','']:tr(d.aus))],[TY?anLabel(d,'ue'):'Überlauf 1',...tr(d.ue)]]);
   y=e1-6;sec('Bemerkungen');g.wrap(d.bem||'',F.R,8,CW-130).slice(0,5).forEach((l,i)=>g.T(l,ML+5,y-11-i*10,8));
   {const cx=MR-82,cy=y-56,R=24,r2=19.8,rad=t=>t*Math.PI/6;p.drawCircle({x:cx,y:cy,size:R,borderWidth:.9,borderColor:K});p.drawCircle({x:cx,y:cy,size:r2,borderWidth:.9,borderColor:K});
    /* Ablauf, Rinne und Zusatz-Elemente je Schachttyp (typen.js) – ohne Typ wie bisher */
@@ -982,7 +989,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 09:30';
+const BUILD='12.12.2026, 09:35';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1210,7 +1217,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const addRowTo=(box,arr,lab)=>{const r=document.createElement('div');r.className='an';r.innerHTML=`<span>${lab}</span>`;
     /* Material und DN: ohne Tastatur (Auswahl darunter); «⌨ eintippen» schaltet die Tastatur für eigene Werte ein */
     const KB=['text','decimal','decimal'];
-    const inp=[0,1,2].map(j=>{const i=document.createElement('input');i.type='text';i.value=arr[j]||'';i.autocomplete='off';if(j===0)i.autocapitalize='characters';i.inputMode=j<2?'none':KB[j];if(j<2)i.addEventListener('blur',()=>{i.inputMode='none'});i.oninput=()=>{arr[j]=i.value.trim();touch();if(dgRedraw)dgRedraw();if(j===0&&pk.dataset.k==='dn')showPick('dn')};r.appendChild(i);return i});
+    const inp=[0,1,2].map(j=>{const i=document.createElement('input');i.type='text';i.value=j===2?tiefeTxt(arr[j]):(arr[j]||'');i.autocomplete='off';if(j===2)i.placeholder='-';if(j===0)i.autocapitalize='characters';i.inputMode=j<2?'none':KB[j];if(j<2)i.addEventListener('blur',()=>{i.inputMode='none'});i.oninput=()=>{if(j===2)tiefeInput(i);arr[j]=i.value.trim();touch();if(dgRedraw)dgRedraw();if(j===0&&pk.dataset.k==='dn')showPick('dn')};r.appendChild(i);return i});
     /* Auswahl unter der Zeile: Material → passende DN-Grössen → weiter zur Tiefe */
     const pk=document.createElement('div');pk.className='pick';pk.hidden=true;
     const set=(j,v)=>{inp[j].value=v;arr[j]=v;touch()};
