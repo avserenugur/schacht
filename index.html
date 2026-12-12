@@ -229,6 +229,7 @@ button.d{border-radius:999px}
 .sw .swc{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swh{text-align:center;color:var(--mu);font-size:12px;margin:2px 0 6px}
 
+.extsel[hidden]{display:none}
 .extrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.extsel{background:var(--ac);color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px}
 .extb{min-height:38px;font-size:14px;padding:6px 14px}
 .comp .ch{display:flex;align-items:center;gap:8px}.comp .ch b{flex:1}.zsb{min-height:30px;min-width:38px;padding:0 8px;background:transparent;border:1px solid var(--ln);color:var(--mu);border-radius:999px;font-size:15px;margin:0 0 6px;box-shadow:none}
@@ -410,6 +411,21 @@ function dgSvg(el,dec,C,R,col){col=col||'#555';const X=x=>C+x*R,Pt=(t,r)=>[C+r*M
     else if(p.k==='o'){const[a,b]=Pt(p.t,R+1),[c,e]=Pt(p.t,R+30),[h1,h2]=Pt(p.t,R+19),px=Math.cos(p.t*Math.PI/6),py=Math.sin(p.t*Math.PI/6);
       el('line',{x1:a,y1:b,x2:c,y2:e,stroke:'#000','stroke-width':2,style:'pointer-events:none'});el('path',{d:`M${h1+px*6},${h2+py*6} L${c},${e} L${h1-px*6},${h2-py*6}`,fill:'none',stroke:'#000','stroke-width':2,style:'pointer-events:none'});
       const[lx,ly]=Pt(p.t,R+44),t=el('text',{x:lx,y:ly+5,'text-anchor':'middle','font-size':14,'font-family':'Arial',style:'pointer-events:none'});t.textContent=p.s}}}
+
+/* ==================================================================================================
+   Schachtgrössen: Schnellauswahl (600 / 800 zuerst) + erweiterte Auswahl nach gängigen Schweizer Formaten
+   (Betonschächte nach SN EN 1917 / SIA 190, Liegenschaftsentwässerung SN 592 000, Abdeckungen SN EN 124).
+   Gespeichert wird der Text (wie bisher, z. B. «800mm») – alte Werte bleiben gültig.
+   ================================================================================================== */
+const GR_MAIN=['600mm','800mm','1000mm','1200mm','500mm'];
+const GR_EXT=[
+  ['Rund – Normschächte (Beton, SN EN 1917)',[['600mm','Sammler, kleine Kontrollschächte'],['800mm','Kontrollschacht bis ca. 2.5 m Tiefe'],['1000mm','Normschacht, begehbar'],['1200mm','tiefe Schächte'],['1500mm','grosse Schächte, Sonderbauwerke'],['2000mm','Sonderbauwerk'],['2500mm','Sonderbauwerk']]],
+  ['Rund – klein (Hof-/Kunststoffschächte)',[['300mm','Kunststoff-Kontrollschacht'],['400mm','Kunststoff-/Hofschacht'],['450mm','Strassen-/Hofsammler'],['500mm','Sammler']]],
+  ['Rund mit Konus / Übergang',[['1000/625mm','Konus auf Einstieg 625'],['1000/600mm','Übergang auf 600'],['1200/625mm','Konus'],['1500/625mm','Konus / Abdeckplatte'],['600/800mm','bisheriges Formular'],['900/1100mm','bisheriges Formular'],['1200/1500mm','bisheriges Formular']]],
+  ['Eckig – Strassen- und Hofsammler (gerillt)',[['40×40cm eckig gerillt','Strassen-/Hofsammler'],['45×45cm eckig gerillt','Strassensammler'],['50×50cm eckig gerillt','Strassensammler'],['60×60cm eckig gerillt','Strassensammler gross']]],
+  ['Eckig – Schächte',[['40×40cm eckig',''],['50×50cm eckig',''],['60×60cm eckig',''],['60×80cm eckig',''],['80×80cm eckig',''],['80×100cm eckig',''],['100×100cm eckig',''],['100×150cm eckig','Sonderbauwerk'],['120×120cm eckig','Sonderbauwerk']]],
+  ['Sonderbauwerk',[['Sonderbauwerk','Masse unter Bemerkungen angeben']]]];
+const GR_ALL=[...new Set([...GR_MAIN,...GR_EXT.flatMap(g=>g[1].map(x=>x[0]))])];
 
 /* ---------- Firmendaten, Logo und Mitarbeiter (mit Unterschrift) ----------
    Gemeinsam für PC-Tool und Handy-App (wird von build.js in beide eingefügt). Gespeichert im Browser (localStorage).
@@ -825,7 +841,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 09:02';
+const BUILD='12.12.2026, 09:07';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -925,7 +941,7 @@ function chips(box,list,isOn,toggle){const w=document.createElement('div');w.cla
 /* Einfachauswahl mit «andere»-Feld; onSet(neu,alt) nach einer Auswahl. Gibt den Block (für das Weiterspringen) zurück */
 function single(box,label,list,k,d,other,onSet){const w=document.createElement('div');w.className='step';box.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent=label;w.appendChild(l);let inp=null;
   const redraw=chips(w,list,o=>d[k]===o,o=>{const old=d[k];d[k]=d[k]===o?'':o;if(inp)inp.value='';if(onSet)onSet(d[k],old)});
-  if(other){inp=document.createElement('input');inp.type='text';inp.placeholder='andere: '+other;inp.style.marginTop='6px';inp.value=list.includes(d[k])||(k==='art'&&typOf(d[k]))?'':d[k];inp.oninput=()=>{d[k]=inp.value;touch();redraw()};w.appendChild(inp)}
+  if(other){inp=document.createElement('input');inp.type='text';inp.placeholder='andere: '+other;inp.style.marginTop='6px';inp.value=list.includes(d[k])||(k==='art'&&typOf(d[k]))||(k==='gr'&&GR_ALL.includes(d[k]))?'':d[k];inp.oninput=()=>{d[k]=inp.value;touch();redraw()};w.appendChild(inp)}
   w._redraw=redraw;return w}
 
 /* ---------- Weiterspringen: nach einer Auswahl sanft zum nächsten offenen Punkt (in die Bildschirmmitte) ---------- */
@@ -1004,7 +1020,14 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
       sheetMenu('Erweiterte Schachtauswahl','Alle Schacht- und Sonderbauwerkstypen. Passende Bauteile, Anschlüsse und das Diagramm werden automatisch eingestellt – alles bleibt änderbar.',items)};
     const oi=sArt.querySelector('input');sArt.insertBefore(ext,oi)}
   const sLage=single(b,'Lage',LAGE,'lage',d,null,v=>{if(v)advance(sLage)});regStep(sLage,()=>!!d.lage);
-  const sGr=single(b,'Schachtgrösse',GR,'gr',d,'Grösse / Spezialbauwerk',v=>{if(v)advance(sGr)});regStep(sGr,()=>!!d.gr);
+  let grPill=()=>{};
+  const sGr=single(b,'Schachtgrösse',GR_MAIN,'gr',d,'Grösse / Spezialbauwerk',v=>{grPill();if(v)advance(sGr)});regStep(sGr,()=>!!d.gr);
+  /* Erweiterte Grössenauswahl (rund, Konus, eckig/gerillt, Sonderbauwerk); 600/800 bleiben die erste Wahl oben */
+  {const ext=document.createElement('div');ext.className='extrow';const pill=document.createElement('span');pill.className='extsel';const bt=document.createElement('button');bt.type='button';bt.className='s extb';bt.textContent='☰ Weitere Grössen';ext.append(pill,bt);
+    grPill=()=>{const on=d.gr&&!GR_MAIN.includes(d.gr)&&GR_ALL.includes(d.gr);pill.hidden=!on;pill.textContent=on?'✓ '+d.gr:''};grPill();
+    bt.onclick=()=>{const items=[];for(const[g,l]of GR_EXT){items.push({g});l.forEach(([v,h])=>items.push({i:d.gr===v?'✓':'',t:v,h,now:true,on:()=>{d.gr=d.gr===v?'':v;touch();const oi=sGr.querySelector('input');if(oi)oi.value='';sGr.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.textContent.replace('✓','').trim()===d.gr?'true':'false'));grPill();if(d.gr)advance(sGr)}}))}
+      sheetMenu('Schachtgrösse','Gängige Formate in der Schweiz (SN EN 1917, SN 592 000). Nicht dabei? Unten im Feld «andere» eintippen.',items)};
+    sGr.insertBefore(ext,sGr.querySelector('input'))}
   {const w=document.createElement('div');w.className='step';b.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent='Abwasserart';w.appendChild(l);
     const cur_=()=>String(d.abw||'').split('/').map(s=>s.trim()).filter(Boolean);
     chips(w,ABW,o=>cur_().includes(o),o=>{/* Ein Schacht hat genau eine Abwasserart: Antippen wählt sie (eine andere wird ersetzt), nochmals Antippen hebt sie auf */
