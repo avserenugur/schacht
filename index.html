@@ -436,6 +436,138 @@ const GR_EXT=[
   ['Sonderbauwerk',[['Sonderbauwerk','Masse unter Bemerkungen angeben']]]];
 const GR_ALL=[...new Set([...GR_MAIN,...GR_EXT.flatMap(g=>g[1].map(x=>x[0]))])];
 
+/* ==================================================================================================
+   3D-Vorschau eines Schachts (schematisch) – ohne Bibliothek, läuft offline in Handy-App und PC-Tool.
+   Aus den erfassten Angaben: Schachtgrösse (Ø / eckig / Konus), Anschlüsse (DN, Tiefe, Lage aus dem Diagramm),
+   Schachttyp (Schlammraum, Versickerung, Pumpen, Drossel, Schwelle …). Fehlende Masse werden sinnvoll angenommen.
+   Erscheint nur auf Knopfdruck (show3D(d)); nicht im PDF.
+   ================================================================================================== */
+const S3D=(()=>{
+  const num=s=>{const m=String(s||'').replace(',','.').match(/\d+(\.\d+)?/);return m?+m[0]:0};
+  /* Geometrie aus den Angaben ableiten (Meter) */
+  function model(d){const gr=String(d.gr||''),rect=/×|x/i.test(gr)&&/eckig|cm/i.test(gr),ns=(gr.match(/\d+/g)||[]).map(Number);
+    let body=0.8,open=0.6,sq=false,w=0;
+    if(rect){w=(ns[0]||50)/100;sq=true;body=w;open=w}
+    else if(ns.length>=2){body=Math.max(ns[0],ns[1])/1000;open=Math.min(ns[0],ns[1])/1000}
+    else if(ns.length===1){body=ns[0]/1000;open=Math.min(body,body>=1?0.625:body)}
+    if(!(body>0.2&&body<4))body=0.8;if(!(open>0.2))open=Math.min(body,0.6);
+    const t=typOf(d.art),kind=(t&&t.dg)||'std',dec=dgDecor(d),assumed=[];
+    const dg=(d.dg||[]).map(x=>[String(x[0]||'').trim(),+x[1]||0]);
+    const pos=(re,i,def)=>{const f=dg.find(x=>re.test(x[0]));if(f)return f[1];return def};
+    const P=[];
+    const add=(row,lab,clock,kindP,defDN,defDepth)=>{const dn=num(row&&row[1])||defDN,dep=num(row&&row[2]);if(!dep)assumed.push(lab);P.push({lab,clock,dn:dn/1000,dep:dep?dep/100:defDepth,mat:(row&&row[0])||'',kind:kindP,est:!dep})};
+    const ausDep=num(d.aus&&d.aus[2])/100;
+    const ein=(d.ein||[]).filter(r=>r&&r.some(Boolean));
+    const used=new Set();
+    ein.forEach((r,i)=>{const re=new RegExp('^E?\\s*'+(i+1)+'$','i');let c=pos(re,i,null);
+      if(c==null){const free=dg.filter(x=>!/^(A|Ü|NÜ|U|DL)/i.test(x[0])&&!used.has(x));if(free[0]){c=free[0][1];used.add(free[0])}}
+      if(c==null)c=[6,9,3,7.5,4.5,10.5][i%6];add(r,'E'+(i+1),c,'ein',150,ausDep?ausDep-0.03:1.6)});
+    if(!ein.length)add(null,'E1',pos(/^E?\s*1$/i,0,6),'ein',150,ausDep?ausDep-0.03:1.6);
+    const hasAus=(d.aus||[]).some(Boolean);
+    if(dec.out||hasAus){const dep0=Math.max(...P.map(p=>p.dep),1.6);add(d.aus,dec.out==='DL'?'DL':'A',0,kind==='pumpe'?'druck':'aus',kind==='pumpe'?90:200,kind==='pumpe'?Math.min(1.2,dep0*0.6):dep0+0.03)}
+    if((d.ue||[]).some(Boolean)){const lab=String(anLabel(d,'ue')).startsWith('Not')?'NÜ':'Ü',c=pos(/^(NÜ|Ü|U|E\s*Ü)/i,0,3),dep0=Math.max(...P.map(p=>p.dep),1.6);add(d.ue,lab,c,'ue',200,num(d.ue[2])?0:dep0*0.65)}
+    const inv=Math.max(...P.filter(p=>p.kind!=='druck'&&p.kind!=='ue').map(p=>p.dep+0),...P.map(p=>p.dep),0.8);
+    const sump=kind==='sammler'||kind==='abscheider'||kind==='fett'?0.8:kind==='pumpe'?0.9:kind==='versick'?0.6:kind==='rost'?0.6:0.08;
+    const H=inv+sump+0.05,cone=open<body-0.05&&!sq?Math.min(0.6,H*0.3):0;
+    return{body,open,sq,H,cone,kind,P,dec,assumed,inv,sump,
+      ladder:!(d.zs&&d.zs['Steigleiter'])&&!((d.sel&&d.sel['Steigleiter'])||[]).some(o=>/fehlt|nicht notwendig/.test(o))&&H>1.2&&body>=0.8,
+      tauch:((d.sel&&d.sel['Tauchbogen'])||[]).some(o=>o==='i.o.'||o==='defekt'),eimer:((d.sel&&d.sel['Schlammeimer'])||[]).some(o=>o==='i.o.'||o==='verrostet'||o==='verbeult')}}
+
+  /* ---------- Mesh: Flächen {p:[[x,y,z]…], c:[r,g,b], a:alpha, wall:bool, n:[…]} ---------- */
+  function mesh(m){const F=[],V=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+      N=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},face=(p,c,o={})=>F.push({p,c,a:o.a==null?1:o.a,wall:!!o.wall,two:!!o.two,n:o.n||N(X(V(p[1],p[0]),V(p[2],p[0])))});
+    const dirOf=t=>{const a=t*Math.PI/6;return[Math.sin(a),0,-Math.cos(a)]};
+    /* Kegelstumpf entlang einer Achse */
+    const frustum=(A,B,r0,r1,n,c,o={})=>{const ax=N(V(B,A)),u=N(Math.abs(ax[1])<.9?X(ax,[0,1,0]):X(ax,[1,0,0])),v=X(ax,u),pt=(C,r,i)=>{const a=i/n*Math.PI*2;return[C[0]+r*(Math.cos(a)*u[0]+Math.sin(a)*v[0]),C[1]+r*(Math.cos(a)*u[1]+Math.sin(a)*v[1]),C[2]+r*(Math.cos(a)*u[2]+Math.sin(a)*v[2])]};
+      for(let i=0;i<n;i++){const p=[pt(A,r0,i),pt(A,r0,i+1),pt(B,r1,i+1),pt(B,r1,i)],mid=(i+.5)/n*Math.PI*2;face(p,c,{...o,n:N([Math.cos(mid)*u[0]+Math.sin(mid)*v[0],Math.cos(mid)*u[1]+Math.sin(mid)*v[1],Math.cos(mid)*u[2]+Math.sin(mid)*v[2]])})}
+      if(o.capA){const p=[];for(let i=n;i>0;i--)p.push(pt(A,r0,i));face(p,o.capC||c,{n:ax.map(x=>-x),a:o.capAa==null?1:o.capAa,two:o.capTwo})}
+      if(o.capB){const p=[];for(let i=0;i<n;i++)p.push(pt(B,r1,i));face(p,o.capC||c,{n:ax,a:o.capBa==null?1:o.capBa,two:o.capTwo})}};
+    const box=(cx,cy,cz,sx,sy,sz,c,o={})=>{const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+      face([[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]],c,{...o,n:[0,1,0]});face([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],c,{...o,n:[0,-1,0]});
+      face([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],c,{...o,n:[0,0,1]});face([[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]],c,{...o,n:[0,0,-1]});
+      face([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],c,{...o,n:[1,0,0]});face([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],c,{...o,n:[-1,0,0]})};
+    const disk=(y,r,c,a,n=36)=>{const p=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;p.push([r*Math.cos(t),y,r*Math.sin(t)])}face(p,c,{a,n:[0,1,0],two:true})};
+    const R=m.body/2,ro=m.open/2,H=m.H,n=40,CON=[178,178,172],DK=[90,90,90];
+    /* Boden (Gelände) als Ring */
+    {const G=[120,150,95],r1=R+0.55,k=36;for(let i=0;i<k;i++){const a=i/k*Math.PI*2,b=(i+1)/k*Math.PI*2;face([[ro*Math.cos(a),0,ro*Math.sin(a)],[r1*Math.cos(a),0,r1*Math.sin(a)],[r1*Math.cos(b),0,r1*Math.sin(b)],[ro*Math.cos(b),0,ro*Math.sin(b)]],G,{a:.35,n:[0,1,0],two:true})}}
+    /* Schachtwand: rund (mit Konus) oder eckig – Innenseite sichtbar (Schnittansicht) */
+    if(m.sq){const s=R;box(0,-H/2,0,s*2,H,s*2,CON,{wall:true})}
+    else{frustum([0,-H,0],[0,-m.cone,0],R,R,n,CON,{wall:true});if(m.cone)frustum([0,-m.cone,0],[0,0,0],R,ro,n,CON,{wall:true})}
+    /* Deckelrahmen */
+    frustum([0,0,0],[0,0.04,0],ro+0.06,ro+0.06,n,DK,{wall:true});
+    /* Sohle / Bankett / Rinne bzw. Schlammraum, Versickerung … */
+    const floorY=-H,kind=m.kind,outP=m.P.find(p=>p.kind==='aus'||p.kind==='druck'),inv=-m.inv;
+    if(kind==='versick'){disk(floorY+0.02,m.sq?R*0.98:R*0.98,[150,120,80],1);for(let i=0;i<70;i++){const a=i*2.4,r=Math.sqrt((i+.5)/70)*R*0.9;box(r*Math.cos(a),floorY+0.06,r*Math.sin(a),0.05,0.05,0.05,[120,110,100])}}
+    else{disk(floorY+0.01,R*0.98,[150,150,145],1);
+      if(m.sump>0.3){disk(inv-0.05,R*0.97,[70,120,190],0.28);if(kind!=='pumpe')disk(floorY+0.18,R*0.97,[115,90,60],0.85)}
+      else{/* Bankett + Durchlaufrinne */
+        disk(floorY+0.06,R*0.97,[165,165,160],1);
+        if(m.dec.rinne!==false){const rw=Math.max(...m.P.filter(p=>p.kind==='ein'||p.kind==='aus').map(p=>p.dn),0.15)/2,y=floorY+0.075;
+          for(const p of m.P.filter(p=>p.kind==='ein'||p.kind==='aus')){const d=dirOf(p.clock),L=R*0.97,px=-d[2],pz=d[0];
+            face([[px*rw,y,pz*rw],[d[0]*L+px*rw,y,d[2]*L+pz*rw],[d[0]*L-px*rw,y,d[2]*L-pz*rw],[-px*rw,y,-pz*rw]],[60,110,180],{n:[0,1,0],two:true})}}}}
+    /* Anschlussrohre (horizontal aus der Wand nach aussen) */
+    const COL={ein:[40,90,170],aus:[30,30,30],druck:[200,90,30],ue:[150,60,140]};
+    for(const p of m.P){const d=dirOf(p.clock),r=Math.max(p.dn/2,0.04),y=-p.dep+r,w=m.sq?R/Math.max(Math.abs(d[0]),Math.abs(d[2]))*0.995:R*0.995,L=w+0.75;
+      frustum([d[0]*w,y,d[2]*w],[d[0]*L,y,d[2]*L],r,r,16,COL[p.kind]||COL.ein,{capB:true,capC:[60,60,60]});p._end=[d[0]*(L+0.12),y,d[2]*(L+0.12)];
+      if(p.kind==='druck'){/* Druckleitung: vom Pumpensumpf hoch zur Wand */frustum([d[0]*R*0.3,floorY+0.3,d[2]*R*0.3],[d[0]*R*0.3,y,d[2]*R*0.3],r,r,12,COL.druck);frustum([d[0]*R*0.3,y,d[2]*R*0.3],[d[0]*w,y,d[2]*w],r,r,12,COL.druck)}}
+    /* Einbauten je Typ */
+    const oc=outP?dirOf(outP.clock):[0,0,-1],ow=R*0.75;
+    if(kind==='pumpe'){box(-R*0.3,floorY+0.2,R*0.15,0.22,0.4,0.22,[60,90,140]);box(R*0.3,floorY+0.2,R*0.15,0.22,0.4,0.22,[60,90,140])}
+    if(kind==='drossel'&&outP){const y=-outP.dep+outP.dn/2;box(oc[0]*ow,y,oc[2]*ow,0.18,Math.max(outP.dn+0.12,0.25),0.18,[210,150,40])}
+    if((kind==='klappe'||kind==='schieber')&&outP){const y=-outP.dep+outP.dn/2;box(oc[0]*ow,y,oc[2]*ow,kind==='klappe'?0.06:0.03,outP.dn+0.1,Math.max(outP.dn+0.1,.2),[200,70,60])}
+    if(kind==='ueberlauf'){const ue=m.P.find(p=>p.kind==='ue'),top=ue?-ue.dep:inv+0.5;box(0,(floorY+top)/2,R*0.1,m.sq?R*1.9:R*1.85,top-floorY,0.06,[150,150,150])}
+    if(kind==='abscheider'||kind==='fett'){box(0,(floorY+inv+0.25)/2,-R*0.25,R*1.7,inv+0.25-floorY,0.05,[150,150,150])}
+    if(m.tauch&&outP){const y=-outP.dep+outP.dn/2;frustum([oc[0]*R*0.9,y,oc[2]*R*0.9],[oc[0]*R*0.7,y,oc[2]*R*0.7],outP.dn/2,outP.dn/2,12,[90,90,90]);frustum([oc[0]*R*0.7,y,oc[2]*R*0.7],[oc[0]*R*0.7,y-0.3,oc[2]*R*0.7],outP.dn/2,outP.dn/2,12,[90,90,90])}
+    if(m.eimer)frustum([0,floorY+0.02,0],[0,floorY+0.45,0],0.17,0.2,18,[110,110,120],{capA:true});
+    /* Steigleiter (bei 9 Uhr an der Innenwand) */
+    if(m.ladder){const d=dirOf(9),w=(m.sq?R:R)*0.9,top=-0.35,bot=floorY+0.3;for(let y=top;y>bot;y-=0.28)box(d[0]*w,y,d[2]*w-0.0,0.04,0.025,0.34,[200,160,40])}
+    return F}
+
+  /* ---------- Darstellung ---------- */
+  function open(d){const m=model(d),F=mesh(m);
+    const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:10000;background:#121218;display:flex;flex-direction:column;color:#fff;font:14px Arial,sans-serif;touch-action:none';
+    const t=typOf(d.art),info=[(d.nr?'Schacht '+d.nr:'Schacht'),t?t.n:(d.art||''),m.sq?(m.body*100).toFixed(0)+'×'+(m.body*100).toFixed(0)+' cm':'Ø '+Math.round(m.body*1000)+' mm',(m.cone?'Konus auf Ø '+Math.round(m.open*1000):''),'Tiefe ca. '+m.H.toFixed(2)+' m'].filter(Boolean).join(' · ');
+    ov.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:12px 14px"><b style="flex:1;font-size:16px">3D-Vorschau</b><button data-r style="background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit">↺ Ansicht</button><button data-x style="background:#fff;color:#222;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:bold">✕ Schliessen</button></div>'+
+      '<div style="padding:0 14px 6px;opacity:.85;font-size:13px">'+esc(info)+'</div><canvas style="flex:1;width:100%;min-height:0;touch-action:none;cursor:grab"></canvas>'+
+      '<div style="padding:8px 14px 14px;font-size:12px;opacity:.7;line-height:1.4">Schematisch, nicht massstäblich. Ziehen = um die Achsen drehen (mit Schwung) · zwei Finger / Mausrad = zoomen · ↺ = Startansicht.'+(m.assumed.length?' Tiefe angenommen für: '+esc(m.assumed.join(', '))+'.':'')+'<br><span style="color:#6aa0ff">■</span> Einlauf <span style="color:#bbb">■</span> Auslauf'+(m.P.some(p=>p.kind==='druck')?' <span style="color:#e0823e">■</span> Druckleitung':'')+(m.P.some(p=>p.kind==='ue')?' <span style="color:#c070b0">■</span> Überlauf':'')+'</div>';
+    document.body.appendChild(ov);const cv=ov.querySelector('canvas'),g=cv.getContext('2d');
+    let yaw=-0.55,pitch=0.42,zoom=1;const reset=()=>{yaw=-0.55;pitch=0.42;zoom=1;draw()};
+    const L=(()=>{const v=[0.4,0.85,0.35],l=Math.hypot(...v);return v.map(x=>x/l)})();
+    const cy=-m.H/2,size=Math.max(m.body+1.6,m.H+0.4);
+    function draw(){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
+      const cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch),dist=size*2.4,f=Math.min(W,Hh*0.9)/size*1.12*zoom;
+      const tr=p=>{const x=p[0],y=p[1]-cy,z=p[2],x1=x*cY-z*sY,z1=x*sY+z*cY,y2=y*cP-z1*sP,z2=y*sP+z1*cP;return[x1,y2,z2]};
+      const pr=q=>{const s=f*dist/(dist+q[2]);return[W/2+q[0]*s,Hh/2-q[1]*s]};
+      const rn=n=>{const x1=n[0]*cY-n[2]*sY,z1=n[0]*sY+n[2]*cY;return[x1,n[1]*cP-z1*sP,n[1]*sP+z1*cP]};
+      const list=[];for(const fc of F){const q=fc.p.map(tr),nn=rn(fc.n);const cz=q.reduce((s,v)=>s+v[2],0)/q.length,cxp=q.reduce((s,v)=>s+v[0],0)/q.length,cyp=q.reduce((s,v)=>s+v[1],0)/q.length;
+        const toCam=[-cxp,-cyp,-dist-cz],facing=nn[0]*toCam[0]+nn[1]*toCam[1]+nn[2]*toCam[2]>0;
+        let a=fc.a,shade;
+        if(fc.wall){if(facing)a=0.10;shade=facing?0.9:0.55+0.45*Math.max(0,-(fc.n[0]*L[0]+fc.n[1]*L[1]+fc.n[2]*L[2]))}
+        else{if(!facing&&!fc.two)continue;shade=0.5+0.5*Math.abs(fc.n[0]*L[0]+fc.n[1]*L[1]+fc.n[2]*L[2])}
+        list.push({q,z:cz,a,col:fc.c.map(v=>Math.round(Math.min(255,v*shade))),wall:fc.wall,facing})}
+      list.sort((A,B)=>B.z-A.z);
+      for(const it of list){g.beginPath();it.q.forEach((v,i)=>{const s=pr(v);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])});g.closePath();
+        g.fillStyle=`rgba(${it.col[0]},${it.col[1]},${it.col[2]},${it.a})`;g.fill();if(it.wall&&it.facing){g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=.6;g.stroke()}}
+      /* Beschriftungen */
+      g.font='bold 13px Arial';g.textAlign='center';
+      for(const p of m.P){if(!p._end)continue;const s=pr(tr(p._end)),txt=p.lab+(p.dn?' DN'+Math.round(p.dn*1000):'')+(p.est?'':' · '+Math.round(p.dep*100)+' cm');
+        const w=g.measureText(txt).width+10,x=Math.max(w/2+4,Math.min(W-w/2-4,s[0])),y=Math.max(14,Math.min(Hh-10,s[1]));g.fillStyle='rgba(0,0,0,.65)';g.fillRect(x-w/2,y-11,w,18);g.fillStyle='#fff';g.fillText(txt,x,y+3)}
+      {const s=pr(tr([0,0.12,0]));g.fillStyle='rgba(255,255,255,.75)';g.font='12px Arial';g.fillText('Deckel',s[0],s[1]-4)}}
+    /* Bedienung: ziehen = drehen, Pinch / Rad = Zoom */
+    const pts=new Map();let last=null,pd=0,vx=0,vy=0,lt=0,spin=0;
+    const coast=()=>{cancelAnimationFrame(spin);const step=()=>{vx*=0.94;vy*=0.9;if(Math.abs(vx)<0.0004&&Math.abs(vy)<0.0004)return;yaw+=vx;pitch=Math.max(-0.2,Math.min(1.45,pitch+vy));draw();spin=requestAnimationFrame(step)};spin=requestAnimationFrame(step)};
+    cv.addEventListener('pointerdown',e=>{cancelAnimationFrame(spin);vx=vy=0;lt=performance.now();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY];if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+    cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+      if(pts.size===2){const[a,b]=[...pts.values()],dd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom=Math.max(.4,Math.min(4,zoom*dd/pd));pd=dd;draw();return}
+      if(!last)return;const dx=(e.clientX-last[0])*0.01,dy=(e.clientY-last[1])*0.008;yaw+=dx;pitch=Math.max(-0.2,Math.min(1.45,pitch+dy));vx=dx;vy=dy;lt=performance.now();last=[e.clientX,e.clientY];draw()});
+    const up=e=>{pts.delete(e.pointerId);last=pts.size?[...pts.values()][0]:null;pd=0;if(!pts.size&&performance.now()-lt<80)coast()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(4,zoom*(e.deltaY<0?1.1:0.9)));draw()},{passive:false});
+    const close=()=>{cancelAnimationFrame(spin);ov.remove();removeEventListener('resize',draw);removeEventListener('keydown',kd);if(ov._back)ov._back()};const kd=e=>{if(e.key==='Escape')close()};
+    ov.querySelector('[data-x]').onclick=close;ov.querySelector('[data-r]').onclick=reset;addEventListener('resize',draw);addEventListener('keydown',kd);
+    requestAnimationFrame(draw);setTimeout(()=>{draw();yaw-=0.9;vx=0.045;coast()},60);return{close,ov,model:m,faces:F.length}}
+  return{open,model}})();
+function show3D(d){return S3D.open(d)}
+
 /* ---------- Firmendaten, Logo und Mitarbeiter (mit Unterschrift) ----------
    Gemeinsam für PC-Tool und Handy-App (wird von build.js in beide eingefügt). Gespeichert im Browser (localStorage).
    Übertragung zwischen Geräten: «Einstellungen exportieren» (JSON) bzw. automatisch: Handy-Dateien enthalten
@@ -850,7 +982,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 09:24';
+const BUILD='12.12.2026, 09:30';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1105,6 +1237,8 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
 
   /* Diagramm */
   c=card('Diagramm (Anschlüsse am Ring)');b=inner(c);dgBox(b,d);
+  {const b3=document.createElement('button');b3.type='button';b3.className='s';b3.style.cssText='width:100%;margin-top:10px';b3.textContent='🧊 3D-Vorschau';
+    b3.onclick=async()=>{await flush();const v=show3D(d);history.pushState({v3d:1},'');const pop=()=>{removeEventListener('popstate',pop);v.ov._back=null;v.close()};addEventListener('popstate',pop);v.ov._back=()=>{removeEventListener('popstate',pop);if(history.state&&history.state.v3d)history.back()}};b.appendChild(b3)}
 
   },fotos:()=>{
   /* Fotos */
