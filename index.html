@@ -422,6 +422,9 @@ const DECKEL_EXT=[
 /* Deckelgrösse aus der erweiterten Liste übernehmen */
 function setDeckel(d,v){const n='Schachtdeckel Grösse';d.sel=d.sel||{};d.ex=d.ex||{};d.sel[n]=['andere'];d.ex[n]=v;if(d.auto)delete d.auto[n];if(d.zs)delete d.zs[n]}
 
+/* Schachtgrösse: bisherige Liste (GR aus dem Formular) + «Sonderbauwerk» */
+const GR_MAIN=[...GR,'Sonderbauwerk'];
+
 /* ---------- Firmendaten, Logo und Mitarbeiter (mit Unterschrift) ----------
    Gemeinsam für PC-Tool und Handy-App (wird von build.js in beide eingefügt). Gespeichert im Browser (localStorage).
    Übertragung zwischen Geräten: «Einstellungen exportieren» (JSON) bzw. automatisch: Handy-Dateien enthalten
@@ -836,7 +839,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 09:15';
+const BUILD='12.12.2026, 09:16';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1015,7 +1018,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
       sheetMenu('Erweiterte Schachtauswahl','Alle Schacht- und Sonderbauwerkstypen. Passende Bauteile, Anschlüsse und das Diagramm werden automatisch eingestellt – alles bleibt änderbar.',items)};
     const oi=sArt.querySelector('input');sArt.insertBefore(ext,oi)}
   const sLage=single(b,'Lage',LAGE,'lage',d,null,v=>{if(v)advance(sLage)});regStep(sLage,()=>!!d.lage);
-  const sGr=single(b,'Schachtgrösse',GR,'gr',d,'Grösse / Spezialbauwerk',v=>{if(v)advance(sGr)});regStep(sGr,()=>!!d.gr);
+  const sGr=single(b,'Schachtgrösse',GR_MAIN,'gr',d,'Grösse / Spezialbauwerk',v=>{if(v)advance(sGr)});regStep(sGr,()=>!!d.gr);
   {const w=document.createElement('div');w.className='step';b.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent='Abwasserart';w.appendChild(l);
     const cur_=()=>String(d.abw||'').split('/').map(s=>s.trim()).filter(Boolean);
     chips(w,ABW,o=>cur_().includes(o),o=>{/* Ein Schacht hat genau eine Abwasserart: Antippen wählt sie (eine andere wird ersetzt), nochmals Antippen hebt sie auf */
