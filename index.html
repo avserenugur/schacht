@@ -1,5 +1,7 @@
 <!DOCTYPE html>
+<!-- Schachtprotokolle – © 2026 Ugur Avseren. Alle Rechte vorbehalten. -->
 <html lang="de"><head><meta charset="utf-8">
+<meta name="author" content="Ugur Avseren"><meta name="copyright" content="© 2026 Ugur Avseren">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#8c2a5a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -259,6 +261,8 @@ const LAGE=["Strasse","Wiese/Feld","Bord/Wald","Privatgelände"];
 const GR=["500mm","600mm","800mm","1000mm","600/800mm","900/1100mm","1200/1500mm"];
 const ABW=["Mischwasser","Schmutzwasser","Meteorwasser"];
 const ALLOWED={};COMP.forEach(([n,c])=>ALLOWED[n]=c.flat());
+/* © 2026 Ugur Avseren. Alle Rechte vorbehalten. */
+const APP_COPY='© 2026 Ugur Avseren',APP_RIGHTS='Alle Rechte vorbehalten.';
 /* ==================================================================================================
    Schachttypen – zentrale, erweiterbare Konfiguration (gemeinsam für PC-Tool, Handy-App und PDF).
    Die bisherige Auswahl (ART) bleibt Standard; «Erweiterte Schachtauswahl» bietet den ganzen Katalog.
@@ -907,7 +911,7 @@ async function viewProjects(){P=null;E=[];head('Schachtprotokolle',Firm.get().na
   const ps=(await DB.all('projects')).sort((a,b)=>(b.upd||0)-(a.upd||0)||nat(a.name,b.name)),es=await DB.all('entries'),size={};
   for(const b of await DB.all('blobs'))size[b.pid]=(size[b.pid]||0)+(b.blob&&b.blob.size||0);const me=meW();
   V.innerHTML=`<div class="band home"><div class="hero"><img alt="Logo" src="${Firm.logoUrl()}"><div><b>${greet()}${me&&me.name?', '+esc(me.name.split(' ')[0]):''}</b><small>${new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</small></div></div></div>
-    <button class="big" id="nP">＋ Neues Projekt</button><div class="sec">Projekte</div><div class="card" id="pl"></div><p class="stor" id="stor"></p>
+    <button class="big" id="nP">＋ Neues Projekt</button><div class="sec">Projekte</div><div class="card" id="pl"></div><p class="stor" id="stor"></p><p class="stor copy">${APP_COPY}</p>
     ${me?'':'<p class="hint" style="text-align:center">Tipp: Unter ☰ → Mitarbeiter deinen Namen und deine Unterschrift erfassen und «Das bin ich» wählen.</p>'}`;
   const pl=$('pl');if(!ps.length)pl.innerHTML='<div class="empty">Noch kein Projekt.<br>Lege zuerst ein Projekt an – am besten mit demselben Namen wie im PC-Tool.</div>';
   ps.forEach(p=>{const mine=es.filter(e=>e.pid===p.id),n=mine.filter(unsent).length,{c}=stats(mine),it=document.createElement('div');it.className='pj';
@@ -1024,12 +1028,12 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 09:51';
+const BUILD='12.12.2026, 09:56';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
     <button class="mi" data-k=""><i>🏠</i><span>Projekte</span></button>${MENU.map(([k,ic,t,h])=>`<button class="mi" data-k="s=${k}"><i>${ic}</i><span>${t}<small>${h}</small></span></button>`).join('')}
-    <div class="ft">Schachtprotokolle · Stand ${BUILD}</div></div>`;
+    <div class="ft">Schachtprotokolle · Stand ${BUILD}<br>${APP_COPY} · ${APP_RIGHTS}</div></div>`;
   const close=()=>{w.classList.remove('on');setTimeout(()=>w.remove(),230)};
   w.onclick=e=>{if(e.target===w)close()};w.querySelectorAll('.mi').forEach(b=>b.onclick=()=>{close();const k=b.dataset.k;if(location.hash.slice(1)!==k)go(k)});
   document.body.appendChild(w);requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')))}
@@ -1111,7 +1115,7 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
       <li>Projekt anlegen (gleicher Name wie im PC-Tool) und Schächte erfassen. Die App springt nach jeder Auswahl zum nächsten Punkt.</li>
       <li>«📄 PDF» im Protokoll: direkt an den Kunden senden. Projekt → Weitere Aktionen → Projekt-PDF mit Titelblatt.</li>
       <li>«📤 Senden» bzw. «💾 Speichern»: Datei fürs PC-Tool – dort einfach ins Fenster ziehen.</li></ol>`;
-    c=card('Info');b=inner(c);b.innerHTML=`<p class="hint" style="margin:0">Schachtprotokolle – ${esc(f.name)}<br>Stand ${BUILD}<br>Alle Daten bleiben auf diesem Handy, bis du sie sendest oder speicherst.</p>`}
+    c=card('Info');b=inner(c);b.innerHTML=`<p class="hint" style="margin:0">Schachtprotokolle – ${esc(f.name)}<br>Stand ${BUILD}<br>Alle Daten bleiben auf diesem Handy, bis du sie sendest oder speicherst.</p><p class="hint" style="margin:12px 0 0"><b>${APP_COPY}</b><br>Entwicklung und Urheberrecht: Ugur Avseren. ${APP_RIGHTS}</p>`}
   const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big">✓ Fertig</button>';bar.firstChild.onclick=()=>history.back();V.appendChild(bar)}
 
 /* ---------- Formular ---------- */
