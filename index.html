@@ -617,6 +617,13 @@ function show3D(d){return S3D.open(d)}
    Gemeinsam für PC-Tool und Handy-App (wird von build.js in beide eingefügt). Gespeichert im Browser (localStorage).
    Übertragung zwischen Geräten: «Einstellungen exportieren» (JSON) bzw. automatisch: Handy-Dateien enthalten
    die Mitarbeiter (mit Unterschrift), die in den gesendeten Protokollen als Visum vorkommen. */
+/* Text-Logo (PNG) aus dem Firmennamen – für Firmen ohne eigenes Logo */
+const _tl={};function textLogo(name){if(_tl[name])return _tl[name];try{const c=document.createElement('canvas');c.width=900;c.height=260;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,260);
+  const words=name.split(/\s+/);let lines=[name],fs=120;g.font='bold '+fs+'px Arial';
+  while(fs>40&&g.measureText(lines.join(' ')).width>840){fs-=6;g.font='bold '+fs+'px Arial'}
+  if(g.measureText(name).width>840&&words.length>1){const h=Math.ceil(words.length/2);lines=[words.slice(0,h).join(' '),words.slice(h).join(' ')];fs=110;g.font='bold '+fs+'px Arial';while(fs>36&&Math.max(...lines.map(l=>g.measureText(l).width))>840){fs-=6;g.font='bold '+fs+'px Arial'}}
+  g.fillStyle='#222';g.textAlign='center';g.textBaseline='middle';const lh=fs*1.1,y0=130-(lines.length-1)*lh/2;lines.forEach((l,k)=>g.fillText(l,450,y0+k*lh));
+  return _tl[name]=c.toDataURL('image/png')}catch(e){return'data:image/png;base64,'+LOGO_B64}}
 const FIRM_DEF={name:'Franz Pfister AG',adr1:'Flughofstrasse 45',adr2:'8153 Rümlang',tel:'044 308 80 40',mail:'info@franzpfister.ch',web:'',logo:''};
 const lsJson=(k,d)=>{try{const v=JSON.parse(LS.get(k,'null'));return v==null?d:v}catch(e){return d}};
 function lsSave(k,v){const s=JSON.stringify(v);try{localStorage.setItem(k,s)}catch(e){throw new Error('Zu wenig Speicher für Logo/Unterschriften – bitte ein kleineres Bild verwenden.')}}
@@ -624,7 +631,9 @@ const kNorm=s=>String(s||'').trim().toLowerCase();
 const Firm={
   get(){return Object.assign({},FIRM_DEF,lsJson('pf_firm',{}))},
   set(f){lsSave('pf_firm',f)},
-  logoUrl(f){f=f||this.get();return f.logo||'data:image/png;base64,'+LOGO_B64},
+  /* Logo immer passend zur eingetragenen Firma: eigenes Logo, sonst das eingebaute nur für die Standard-Firma,
+     bei jeder anderen Firma ein schlichtes Text-Logo mit ihrem Namen (auch im PDF). */
+  logoUrl(f){f=f||this.get();if(f.logo)return f.logo;const n=String(f.name||'').trim();if(!n||n===FIRM_DEF.name)return'data:image/png;base64,'+LOGO_B64;return textLogo(n)},
   lines(f){f=f||this.get();return[[f.adr1,f.adr2].filter(Boolean).join(', '),f.tel&&'Tel. '+f.tel,f.mail,f.web].filter(Boolean)},
   workers(){return lsJson('pf_workers',[])},
   setWorkers(w){lsSave('pf_workers',w)},
@@ -1028,7 +1037,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 10:06';
+const BUILD='12.12.2026, 10:09';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1045,7 +1054,7 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
   if(sec==='firma'){c=card('Firma (erscheint auf dem PDF)');b=inner(c);
   [['name','Firmenname'],['adr1','Strasse / Nr.'],['adr2','PLZ / Ort'],['tel','Telefon'],['mail','E-Mail'],['web','Webseite']].forEach(([k,l])=>field(b,l,f[k],v=>{const x=Firm.get();x[k]=v.trim();safe(()=>Firm.set(x))}));
   {const l=document.createElement('label');l.className='t';l.textContent='Logo';const im=document.createElement('img');im.className='logo';im.style.margin='0 0 8px';im.src=Firm.logoUrl();
-    const r=document.createElement('div');r.className='row';r.innerHTML='<button class="s">Logo laden …</button><button class="s">Standard-Logo</button>';const[bl,bd]=r.children;
+    const r=document.createElement('div');r.className='row';r.innerHTML='<button class="s">Logo laden …</button><button class="s">Eigenes Logo entfernen</button>';const[bl,bd]=r.children;
     bl.onclick=async()=>{const fl=await pickImage();if(!fl)return;try{const u=await fileToPng(fl,900,360),x=Firm.get();x.logo=u;if(safe(()=>Firm.set(x)))im.src=u}catch(e){toast(e.message,5000)}};
     bd.onclick=()=>{const x=Firm.get();x.logo='';if(safe(()=>Firm.set(x)))im.src=Firm.logoUrl()};b.append(l,im,r)}
   }
