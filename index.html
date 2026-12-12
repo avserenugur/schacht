@@ -228,6 +228,13 @@ button.d{border-radius:999px}
 .sw .swd span{font-size:12px;font-weight:700}.sw.open .swd,.sw .swc[style*=translate]+.x,.sw:has(.swc[style*=translate]) .swd{opacity:1}
 .sw .swc{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swh{text-align:center;color:var(--mu);font-size:12px;margin:2px 0 6px}
+
+.extrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.extsel{background:var(--ac);color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px}
+.extb{min-height:38px;font-size:14px;padding:6px 14px}
+.comp .ch{display:flex;align-items:center;gap:8px}.comp .ch b{flex:1}.zsb{min-height:30px;min-width:38px;padding:0 8px;background:transparent;border:1px solid var(--ln);color:var(--mu);border-radius:999px;font-size:15px;margin:0 0 6px;box-shadow:none}
+.nzh{padding:12px 16px 4px;font-size:12px;color:var(--mu)}.nzl{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 14px}
+.nzc{min-height:34px;padding:4px 12px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--mu) 60%,transparent);background:transparent;color:var(--mu);font-size:13.5px;box-shadow:none;text-align:left}.nzc small{opacity:.8}.nzc.unb{border-style:dotted}
+.an span{line-height:1.1;word-break:break-word}
 </style></head><body>
 <header><button class="hb" id="back" hidden aria-label="Zurück">‹</button><div class="ttl"><b id="hT">Schachtprotokolle</b><small id="hS">Franz Pfister AG</small></div><span id="saved"></span><button class="hb xp" id="exp" hidden aria-label="Speichern, Senden, PDF"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button><button class="hb" id="act" hidden aria-label="Projektmenü" style="font-size:26px">⋯</button><button class="hb" id="mnu" aria-label="Menü" style="font-size:24px">☰</button></header>
 <main id="V"></main>
@@ -251,6 +258,147 @@ const LAGE=["Strasse","Wiese/Feld","Bord/Wald","Privatgelände"];
 const GR=["500mm","600mm","800mm","1000mm","600/800mm","900/1100mm","1200/1500mm"];
 const ABW=["Mischwasser","Schmutzwasser","Meteorwasser"];
 const ALLOWED={};COMP.forEach(([n,c])=>ALLOWED[n]=c.flat());
+/* ==================================================================================================
+   Schachttypen – zentrale, erweiterbare Konfiguration (gemeinsam für PC-Tool, Handy-App und PDF).
+   Die bisherige Auswahl (ART) bleibt Standard; «Erweiterte Schachtauswahl» bietet den ganzen Katalog.
+
+   Ein Typ (Eintrag in TYPEN):
+     id    Typ-ID (fest, nie ändern)          n    Bezeichnung (wird als «Funktion» gespeichert/gedruckt)
+     cat   Kategorie (TYP_CATS)
+     hide  Bauteile, die für diesen Typ «nicht zutreffend» sind (werden ausgeblendet, bleiben änderbar)
+     pre   Standardwerte für bestehende Bauteile, z. B. {'Tauchbogen':'nicht notwendig'}
+     dg    Diagramm-Bauart: std | sammler | rost | abscheider | fett | versick | pumpe | drossel |
+           ueberlauf | kammer | klappe | schieber | mess | dueker
+     aus   Kanal-Anschluss «Auslauf»: 'nz' = nicht zutreffend (z. B. Versickerung) oder eigene Bezeichnung
+     ue    Bezeichnung für die Zeile «Überlauf» (z. B. «Entlastung», «Notüberlauf»)
+     lb    Kurztext im Diagramm (bei kammer/mess)
+   Neue Typen: einfach einen Eintrag ergänzen – sonst ist nichts zu ändern.
+   ================================================================================================== */
+const TYP_CATS=[['std','Standard- und Kontrollschächte'],['vor','Sammler und Vorbehandlungsanlagen'],['vers','Versickerungs- und Rückhalteanlagen'],
+  ['hyd','Hydraulische Sonderbauwerke'],['sond','Weitere Sonderbauwerke']];
+const TYP_NN='nicht notwendig',TYP_KR=['Durchlaufrinne','Bankett'];
+const TYPEN=[
+  /* Standard- und Kontrollschächte: Eingabemaske wie bisher */
+  {id:'kontroll',n:'Kontrollschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'einstieg',n:'Einstiegsschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'verbindung',n:'Verbindungsschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'vereinigung',n:'Vereinigungsschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'abzweig',n:'Abzweigschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'absturz',n:'Absturzschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'uebergabe',n:'Übergabeschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'revision',n:'Revisionsschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'gsa',n:'Grundstücksanschlussschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'einlauf',n:'Einlaufschacht',cat:'std'},
+  /* Sammler und Vorbehandlung: keine klassische Durchlaufrinne, kein Kanalbankett */
+  {id:'ss',n:'Schlammsammler',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
+  {id:'ss_gv',n:'Schlammsammler mit Geruchsverschluss',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
+  {id:'ss_ogv',n:'Schlammsammler ohne Geruchsverschluss',cat:'vor',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'sammler'},
+  {id:'hof',n:'Hofsammler',cat:'vor',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN},dg:'rost'},
+  {id:'strasse',n:'Strassensammler',cat:'vor',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN},dg:'rost'},
+  {id:'dach',n:'Dachwassersammler',cat:'vor',hide:TYP_KR,dg:'sammler'},
+  {id:'moa',n:'Mineralölabscheider',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'abscheider'},
+  {id:'lfa',n:'Leichtflüssigkeitsabscheider',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'abscheider'},
+  {id:'fett',n:'Fettabscheider',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'fett'},
+  {id:'schlammfang',n:'Schlammfang',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
+  {id:'neutral',n:'Neutralisationsschacht',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'kammer',lb:'Neutralisation'},
+  {id:'rwb',n:'Regenwasserbehandlungsschacht',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'kammer',lb:'Behandlung'},
+  {id:'filter',n:'Filterschacht',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'kammer',lb:'Filter'},
+  /* Versickerung und Rückhaltung */
+  {id:'versick',n:'Versickerungsschacht',cat:'vers',hide:[...TYP_KR,'Auslauf'],pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'versick',aus:'nz',ue:'Notüberlauf'},
+  {id:'sicker',n:'Sickerschacht',cat:'vers',hide:[...TYP_KR,'Auslauf'],pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'versick',aus:'nz',ue:'Notüberlauf'},
+  {id:'retention',n:'Retentionsschacht',cat:'vers',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'drossel',aus:'Drosselablauf',ue:'Notüberlauf'},
+  {id:'rueckhalte',n:'Rückhalteschacht',cat:'vers',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'drossel',aus:'Drosselablauf',ue:'Notüberlauf'},
+  {id:'vers_ks',n:'Versickerungsanlage mit Kontrollschacht',cat:'vers',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},aus:'Zur Versickerung',ue:'Notüberlauf'},
+  /* Hydraulische Sonderbauwerke */
+  {id:'pumpe',n:'Pumpenschacht',cat:'hyd',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'pumpe',aus:'Druckleitung'},
+  {id:'pumpwerk',n:'Pumpwerk',cat:'hyd',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'pumpe',aus:'Druckleitung'},
+  {id:'drossel',n:'Drosselschacht',cat:'hyd',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'drossel',aus:'Drosselablauf'},
+  {id:'rue',n:'Regenüberlaufschacht',cat:'hyd',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'ueberlauf',ue:'Entlastung'},
+  {id:'entlastung',n:'Entlastungsschacht',cat:'hyd',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'ueberlauf',ue:'Entlastung'},
+  {id:'mess',n:'Messschacht',cat:'hyd',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'mess',lb:'Messung'},
+  {id:'probe',n:'Probenahmeschacht',cat:'hyd',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'mess',lb:'Probenahme'},
+  {id:'verteiler',n:'Verteilerschacht',cat:'hyd',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'entlueft',n:'Entlüftungsschacht',cat:'hyd',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'kammer',lb:'Entlüftung'},
+  {id:'spuel',n:'Spülschacht',cat:'hyd',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'dueker',n:'Düker- / Siphonschacht',cat:'hyd',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'dueker'},
+  {id:'ueberlauf',n:'Überlaufschacht',cat:'hyd',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'ueberlauf',ue:'Überlauf'},
+  /* Weitere Sonderbauwerke */
+  {id:'rsv',n:'Schacht mit Rückstauverschluss',cat:'sond',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'klappe'},
+  {id:'schieber',n:'Schacht mit Schieber',cat:'sond',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'schieber'},
+  {id:'rsk',n:'Schacht mit Rückstauklappe',cat:'sond',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'klappe'},
+  {id:'absturzbw',n:'Schacht mit Absturzbauwerk',cat:'sond',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'sondergerinne',n:'Schacht mit Sondergerinne',cat:'sond',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
+  {id:'individuell',n:'Individuelles Sonderbauwerk',cat:'sond'},
+  {id:'sonst',n:'Sonstiger Schachttyp',cat:'sond'}];
+const TYP_BY_N=Object.fromEntries(TYPEN.map(t=>[t.n.toLowerCase(),t]));
+/* Typ zu einer gespeicherten «Funktion» (Text) – unbekannte/alte Texte = Standard-Verhalten wie bisher */
+function typOf(art){return TYP_BY_N[String(art||'').trim().toLowerCase()]||null}
+/* Bisherige Voreinstellungen je Schachtart (Tauchbogen/Schlammeimer) kommen jetzt aus dem Katalog */
+const TYP_PRESET=Object.fromEntries(TYPEN.filter(t=>t.pre).map(t=>[t.n,t.pre]));
+
+/* ---------- Zustand eines Bauteils: vorhanden (normal erfassen) | nicht vorhanden | nicht zutreffend | unbekannt ----------
+   Gespeichert in d.zs = {Bauteil:'nv'|'nz'|'unb'}; d.zsAuto = vom Schachttyp automatisch gesetzt (wird bei Typwechsel zurückgenommen).
+   «Nicht vorhanden» nutzt, wo es das Formular hat, die bestehende Option (fehlt / kein Einlauf …), damit das PDF gleich bleibt. */
+const ZS_TXT={nv:'nicht vorhanden',nz:'nicht zutreffend',unb:'unbekannt (nicht kontrollierbar)'};
+const ZS_ABSENT={'Tauchbogen':'fehlt','Deckelrahmen':'fehlt','Schlammeimer':'fehlt','Steigleiter':'fehlt','Einstiegshilfe':'fehlt','Bankett':'fehlt','Durchlaufrinne':'fehlt / nicht ausgebildet','Einlauf':'kein Einlauf'};
+const zsOf=(d,n)=>(d&&d.zs&&d.zs[n])||'';
+/* Text fürs PDF/die Übersicht (in der Zusatztext-Spalte) */
+function zsText(d,n){const z=zsOf(d,n);return z==='nz'?'nicht zutreffend':z==='unb'?'unbekannt – nicht kontrollierbar':z==='nv'?'nicht vorhanden':''}
+/* Zustand setzen (aus der Bedienung) */
+/* Bisherige Angaben werden dabei nicht weggeworfen, sondern in d.zsArch archiviert und bei «vorhanden» zurückgeholt. */
+function setZs(d,n,z){d.zs=d.zs||{};d.sel=d.sel||{};if(d.zsAuto)delete d.zsAuto[n];if(d.auto)delete d.auto[n];
+  const cur=d.sel[n]||[],arch=()=>{if(cur.length&&!(cur.length===1&&cur[0]===ZS_ABSENT[n])){d.zsArch=d.zsArch||{};d.zsArch[n]=cur.slice()}};
+  if(!z){delete d.zs[n];if(cur.length===1&&cur[0]===ZS_ABSENT[n])d.sel[n]=[];if(!(d.sel[n]||[]).length&&d.zsArch&&d.zsArch[n]){d.sel[n]=d.zsArch[n];delete d.zsArch[n]}return}
+  arch();if(z==='nv'&&ZS_ABSENT[n]){d.sel[n]=[ZS_ABSENT[n]];delete d.zs[n];return}
+  d.zs[n]=z;d.sel[n]=[]}
+/* Schachttyp anwenden: Voreinstellungen + «nicht zutreffend» setzen; was der vorige Typ automatisch gesetzt hatte, zurücknehmen.
+   Bauteile mit eigenen Angaben werden NIE ausgeblendet oder überschrieben (keine stillen Datenverluste).
+   pre: Voreinstellungen anwenden (Einstellung «Typische Merkmale»). Rückgabe: {nz:[…], pre:[…], kept:[…]} */
+function applyTyp(d,art,pre){const t=typOf(art),r={nz:[],pre:[],kept:[]};d.sel=d.sel||{};d.zs=d.zs||{};
+  for(const[n,v]of Object.entries(d.auto||{})){const a=d.sel[n];if(a&&a.length===1&&a[0]===v)d.sel[n]=[]}d.auto={};
+  for(const n of Object.keys(d.zsAuto||{}))if(d.zs[n]==='nz')delete d.zs[n];d.zsAuto={};
+  if(!t)return r;
+  if(pre!==false)for(const[n,v]of Object.entries(t.pre||{})){const a=d.sel[n]||(d.sel[n]=[]);if(!a.length&&!d.zs[n]){a.push(v);d.auto[n]=v;r.pre.push(n)}}
+  for(const n of t.hide||[]){const a=d.sel[n]||[];if(a.length||(d.ex&&d.ex[n])||d.zs[n]){if(a.length||(d.ex&&d.ex[n]))r.kept.push(n);continue}d.zs[n]='nz';d.zsAuto[n]=1;r.nz.push(n)}
+  return r}
+/* Kanal-Anschlüsse: Bezeichnungen und «nicht zutreffend» je Typ */
+function anLabel(d,k){const t=typOf(d&&d.art);if(k==='aus')return t&&t.aus&&t.aus!=='nz'?t.aus:'Auslauf';return t&&t.ue?t.ue:'Überlauf'}
+const ausNz=d=>{const t=typOf(d&&d.art);return!!(t&&t.aus==='nz'&&!(d.aus||[]).some(Boolean))};
+
+/* ---------- Diagramm: Zusatz-Elemente je Bauart (Einheit = Ringradius, Mitte 0/0, y nach unten) ----------
+   Rückgabe {rinne, out, prims}: rinne = Durchlaufrinne (Linie durch den Schacht), out = Beschriftung des Ablaufs oben (null = kein Ablauf),
+   prims = Liste aus {k:'l',a:[x1,y1,x2,y2],dash} · {k:'c',a:[x,y,r],dash} · {k:'t',a:[x,y],s,z} · {k:'o',t:Uhrzeit,s} (Abgang nach aussen) */
+function dgDecor(d){const t=typOf(d&&d.art),kind=(t&&t.dg)||'std',P=[],L=(x1,y1,x2,y2,dash)=>P.push({k:'l',a:[x1,y1,x2,y2],dash}),
+    C=(x,y,r,dash)=>P.push({k:'c',a:[x,y,r],dash}),T=(x,y,s,z)=>P.push({k:'t',a:[x,y],s,z:z||.19}),O=(tt,s)=>{if(!(d.dg||[]).some(x=>String(x[0]||'').toUpperCase()===s.toUpperCase()))P.push({k:'o',t:tt,s})};
+  const hasAus=(d.aus||[]).some(Boolean),hasUe=(d.ue||[]).some(Boolean),rz=zsOf(d,'Durchlaufrinne'),selR=(d.sel&&d.sel['Durchlaufrinne'])||[];
+  /* Rinne nur zeichnen, wo sie zum Typ gehört bzw. erfasst ist – und nicht, wenn sie als «nicht zutreffend/fehlt» erfasst ist */
+  let rinne=!(t&&(t.hide||[]).includes('Durchlaufrinne'))||selR.length>0;if(rz==='nz'||rz==='nv'||selR.includes('fehlt / nicht ausgebildet'))rinne=false;
+  let out=t&&t.aus==='nz'?(hasAus?'A':null):kind==='pumpe'?'DL':'A';
+  if(zsOf(d,'Auslauf')==='nz'&&!hasAus)out=null;
+  if(kind==='sammler'){C(0,.12,.5,1);T(0,.08,'Schlamm-',.17);T(0,.3,'raum',.17)}
+  else if(kind==='rost'){for(let i=-2;i<=2;i++)L(i*.16,-.42,i*.16,.42);L(-.4,-.42,.4,-.42);L(-.4,.42,.4,.42);T(0,.66,'Rost',.15)}
+  else if(kind==='abscheider'||kind==='fett'){L(-.78,.12,.78,.12,1);T(0,-.22,kind==='fett'?'Fettabscheider':'Abscheider',.15);T(0,.48,'Schlammfang',.15)}
+  else if(kind==='versick'){for(const[x,y]of[[-.4,-.38],[0,-.5],[.4,-.38],[-.5,-.05],[0,-.15],[.5,-.05],[-.25,.2],[.25,.2]])C(x,y,.035);T(0,.52,'Versickerung',.14);if(hasUe)O(0,'NÜ')}
+  else if(kind==='pumpe'){C(-.3,.18,.2);T(-.3,.25,'P',.18);C(.3,.18,.2);T(.3,.25,'P',.18);T(0,.62,'Pumpensumpf',.13)}
+  else if(kind==='drossel'){const y=-.6;L(0,-.82,0,y-.13);L(-.14,y-.12,.14,y+.12);L(-.14,y+.12,.14,y-.12);L(-.14,y-.12,-.14,y+.12);L(.14,y-.12,.14,y+.12);T(0,y+.42,'Drossel',.15);if(hasUe)O(3,(t&&t.ue)==='Notüberlauf'?'NÜ':'Ü')}
+  else if(kind==='ueberlauf'){L(-.62,-.05,.62,-.05);for(let i=-3;i<=3;i++)L(i*.18,-.05,i*.18-.09,.07);T(0,.32,'Schwelle',.14);O(3,'Ü')}
+  else if(kind==='kammer'||kind==='mess'){T(0,.36,(t&&t.lb)||'',.15)}
+  else if(kind==='klappe'){const y=-.6;L(0,-.82,0,y-.12);C(0,y,.12);L(-.12,y,.12,y);T(0,y+.4,'Rückstau',.14)}
+  else if(kind==='schieber'){const y=-.6;L(-.2,y,.2,y);L(-.2,y-.07,.2,y-.07);T(.38,y+.34,'Schieber',.14)}
+  else if(kind==='dueker'){L(-.35,.3,-.35,.55);L(-.35,.55,.35,.55);L(.35,.55,.35,.3);T(0,.8,'Düker',.14)}
+  return{rinne,out,prims:P,kind}}
+/* Kurzbeschreibung eines Typs (für die Auswahlliste) */
+function typHint(t){return[(t.hide||[]).filter(n=>n!=='Auslauf').length?'ohne '+(t.hide||[]).filter(n=>n!=='Auslauf').join('/'):'',t.aus==='nz'?'kein Ablauf':t.aus?'Ablauf: '+t.aus:'',t.ue?'Überlauf: '+t.ue:''].filter(Boolean).join(' · ')||'Eingabe wie Kontrollschacht'}
+/* Diagramm-Zusätze als SVG zeichnen (Handy-App und PC-Tool); el(name,attr) legt ein SVG-Element an, C = Mitte, R = Ringradius in px */
+function dgSvg(el,dec,C,R,col){col=col||'#555';const X=x=>C+x*R,Pt=(t,r)=>[C+r*Math.sin(t*Math.PI/6),C-r*Math.cos(t*Math.PI/6)];
+  for(const p of dec.prims){const dash=p.dash?{'stroke-dasharray':'4 3'}:{};
+    if(p.k==='l')el('line',{x1:X(p.a[0]),y1:X(p.a[1]),x2:X(p.a[2]),y2:X(p.a[3]),stroke:col,'stroke-width':1.6,...dash,style:'pointer-events:none'});
+    else if(p.k==='c')el('circle',{cx:X(p.a[0]),cy:X(p.a[1]),r:p.a[2]*R,fill:p.a[2]<.06?col:'none',stroke:col,'stroke-width':1.4,...dash,style:'pointer-events:none'});
+    else if(p.k==='t'){const t=el('text',{x:X(p.a[0]),y:X(p.a[1]),'text-anchor':'middle','font-size':Math.max(9,p.z*R),'font-family':'Arial',fill:col,stroke:'#fff','stroke-width':3,'paint-order':'stroke',style:'pointer-events:none'});t.textContent=p.s}
+    else if(p.k==='o'){const[a,b]=Pt(p.t,R+1),[c,e]=Pt(p.t,R+30),[h1,h2]=Pt(p.t,R+19),px=Math.cos(p.t*Math.PI/6),py=Math.sin(p.t*Math.PI/6);
+      el('line',{x1:a,y1:b,x2:c,y2:e,stroke:'#000','stroke-width':2,style:'pointer-events:none'});el('path',{d:`M${h1+px*6},${h2+py*6} L${c},${e} L${h1-px*6},${h2-py*6}`,fill:'none',stroke:'#000','stroke-width':2,style:'pointer-events:none'});
+      const[lx,ly]=Pt(p.t,R+44),t=el('text',{x:lx,y:ly+5,'text-anchor':'middle','font-size':14,'font-family':'Arial',style:'pointer-events:none'});t.textContent=p.s}}}
+
 /* ---------- Firmendaten, Logo und Mitarbeiter (mit Unterschrift) ----------
    Gemeinsam für PC-Tool und Handy-App (wird von build.js in beide eingefügt). Gespeichert im Browser (localStorage).
    Übertragung zwischen Geräten: «Einstellungen exportieren» (JSON) bzw. automatisch: Handy-Dateien enthalten
@@ -355,7 +503,7 @@ const OK_OPTS=new Set(['i.o.','nichts zu beanstanden','nicht notwendig','nicht n
 const NO_ACCESS=new Set(['kann nicht geöffnet werden','kann nicht gefunden werden','überdeckt']);
 const ST_TXT={ok:'ohne Mängel',def:'mit Mängeln',na:'nicht zugänglich',part:'unvollständig',new:'nicht beurteilt'};
 function assess(d){const sel=(d&&d.sel)||{},def=[];let done=0,na=false;
-  for(const[n]of COMP){const a=sel[n]||[];if(a.length)done++;for(const o of a){if(NO_ACCESS.has(o))na=true;else if(!OK_OPTS.has(o))def.push([n,o])}}
+  for(const[n]of COMP){const a=sel[n]||[];if(d&&d.zs&&d.zs[n]&&!a.length){done++;continue}if(a.length)done++;for(const o of a){if(NO_ACCESS.has(o))na=true;else if(!OK_OPTS.has(o))def.push([n,o])}}
   return{st:na?'na':def.length?'def':done===COMP.length?'ok':done?'part':'new',def,done,total:COMP.length}}
 
 /* PDF-Erzeugung – gemeinsam für PC-Tool und Handy-App (build.js fügt diese Datei in beide ein). Braucht PDFLib, Firm, COMP. */
@@ -383,15 +531,23 @@ function drawProtocol(doc,F,logo,d,sig){const{rgb}=PDFLib,p=doc.addPage([PW,PH])
     g.T(n==='Schachtdeckel Grösse'?'Deckelgrösse':n,ML+4,y-ls,7.8,F.B);
     cols.forEach((c,ci)=>c.forEach((o,oi)=>{const x=[c1,c2,c3][ci]+3,ty=y-ls*(oi+1)+1.2;p.drawRectangle({x,y:ty-.4,width:5.6,height:5.6,borderWidth:.6,borderColor:K});
       if(s.includes(o)){g.Ln(x+1.2,ty+.8,x+4.4,ty+4.2,1.3);g.Ln(x+1.2,ty+4.2,x+4.4,ty+.8,1.3)}g.T(o,x+9,ty,7.6)}));
-    if(d.ex[n]){const free=cols[2].length<m,x=free?c3+12:c3+80,ln=free?cols[2].length+1:1;g.T(d.ex[n],x,y-ls*ln+1.2,7.6,F.I,0,MR-x-4)}
+    {const zt=typeof zsText==='function'?zsText(d,n):'',xt=[zt,d.ex[n]].filter(Boolean).join(' · ');if(xt){const free=cols[2].length<m,x=free?c3+12:c3+80,ln=free?cols[2].length+1:1;g.T(xt,x,y-ls*ln+1.2,7.6,zt?F.B:F.I,0,MR-x-4)}}
     y=yy}
   y-=4;sec('Kanal-Anschlüsse');const hd=['Punkt','Material','DN [mm]','Tiefe [cm]'],xs=[ML,ML+60,ML+135,ML+190],x0=ML+262,x2=[x0,x0+55,x0+125,x0+180];
   const tbl=(X,we,rows)=>{g.Re(X[0],y-11,we-X[0],11,LG);hd.forEach((h,i)=>g.T(h,X[i]+3,y-8,7.5));let yy=y-11;
     rows.forEach(r=>{g.Ln(X[0],yy,we,yy,.4);r.forEach((t,i)=>{const w=(i<3?X[i+1]:we)-X[i]-5;g.T(t,X[i]+3,yy-9,7.8,i?F.B:F.R,0,w)});yy-=11.5});g.Ln(X[0],yy,we,yy,.4);[...X,we].forEach(x=>g.Ln(x,y,x,yy,.4));return yy};
-  const e1=tbl(xs,ML+245,[0,1,2,3,4,5].map(i=>['Einlauf '+(i+1),...(d.ein[i]||['','',''])]));tbl(x2,x0+235,[['Auslauf 1',...d.aus],['Überlauf 1',...d.ue]]);
+  const e1=tbl(xs,ML+245,[0,1,2,3,4,5].map(i=>['Einlauf '+(i+1),...(d.ein[i]||['','',''])]));const TY=typeof anLabel==='function';tbl(x2,x0+235,[[TY?anLabel(d,'aus'):'Auslauf 1',...(TY&&ausNz(d)?['nicht zutreffend','','']:d.aus)],[TY?anLabel(d,'ue'):'Überlauf 1',...d.ue]]);
   y=e1-6;sec('Bemerkungen');g.wrap(d.bem||'',F.R,8,CW-130).slice(0,5).forEach((l,i)=>g.T(l,ML+5,y-11-i*10,8));
   {const cx=MR-82,cy=y-56,R=24,r2=19.8,rad=t=>t*Math.PI/6;p.drawCircle({x:cx,y:cy,size:R,borderWidth:.9,borderColor:K});p.drawCircle({x:cx,y:cy,size:r2,borderWidth:.9,borderColor:K});
-   g.Ln(cx,cy-16,cx,cy+R+13,1);g.Ln(cx,cy+R+13,cx-3,cy+R+8,1);g.Ln(cx,cy+R+13,cx+3,cy+R+8,1);g.T('A',cx,cy+R+15,9,F.R,1);
+   /* Ablauf, Rinne und Zusatz-Elemente je Schachttyp (typen.js) – ohne Typ wie bisher */
+   const dec=typeof dgDecor==='function'?dgDecor(d):{rinne:true,out:'A',prims:[]},X=v=>cx+v*R,Y=v=>cy-v*R;
+   if(dec.out){g.Ln(cx,dec.rinne?cy-16:cy+R,cx,cy+R+13,1);g.Ln(cx,cy+R+13,cx-3,cy+R+8,1);g.Ln(cx,cy+R+13,cx+3,cy+R+8,1);g.T(dec.out,cx,cy+R+15,9,F.R,1)}else if(dec.rinne)g.Ln(cx,cy-16,cx,cy+16,1);
+   for(const q of dec.prims){const GY=rgb(.35,.35,.35);
+     if(q.k==='l')p.drawLine({start:{x:X(q.a[0]),y:Y(q.a[1])},end:{x:X(q.a[2]),y:Y(q.a[3])},thickness:.6,color:GY,dashArray:q.dash?[2,1.5]:undefined});
+     else if(q.k==='c')p.drawCircle({x:X(q.a[0]),y:Y(q.a[1]),size:q.a[2]*R,borderWidth:.6,borderColor:GY,color:q.a[2]<.06?GY:undefined,borderDashArray:q.dash?[2,1.5]:undefined});
+     else if(q.k==='t')g.T(q.s,X(q.a[0]),Y(q.a[1])-1.5,Math.max(4.2,q.z*R*.95),F.R,1);
+     else if(q.k==='o'){const a=q.t*Math.PI/6,sx=Math.sin(a),cs=Math.cos(a),P=rr=>[cx+rr*sx,cy+rr*cs],p1=P(R+.5),p0=P(R+13),h=P(R+8.5),px=-cs,py=sx;
+       g.Ln(p1[0],p1[1],p0[0],p0[1],1);g.Ln(p0[0],p0[1],h[0]+px*3,h[1]+py*3,1);g.Ln(p0[0],p0[1],h[0]-px*3,h[1]-py*3,1);const lq=P(R+20);g.T(q.s,lq[0],lq[1]-2.6,7.5,F.R,1)}}
    const arr=(d.dg||[]).slice().sort((a,b)=>a[1]-b[1]);
    arr.forEach(([lb,t],i)=>{const a=rad(t),sx=Math.sin(a),cs=Math.cos(a),P=(rr)=>[cx+rr*sx,cy+rr*cs],p1=P(R+0.5),p0=P(R+13),px=-cs,py=sx;
      g.Ln(p0[0],p0[1],p1[0],p1[1],1);const h=[P(R+5.5)];g.Ln(p1[0],p1[1],h[0][0]+px*3,h[0][1]+py*3,1);g.Ln(p1[0],p1[1],h[0][0]-px*3,h[0][1]-py*3,1);
@@ -657,7 +813,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 08:08';
+const BUILD='12.12.2026, 08:43';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -757,7 +913,7 @@ function chips(box,list,isOn,toggle){const w=document.createElement('div');w.cla
 /* Einfachauswahl mit «andere»-Feld; onSet(neu,alt) nach einer Auswahl. Gibt den Block (für das Weiterspringen) zurück */
 function single(box,label,list,k,d,other,onSet){const w=document.createElement('div');w.className='step';box.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent=label;w.appendChild(l);let inp=null;
   const redraw=chips(w,list,o=>d[k]===o,o=>{const old=d[k];d[k]=d[k]===o?'':o;if(inp)inp.value='';if(onSet)onSet(d[k],old)});
-  if(other){inp=document.createElement('input');inp.type='text';inp.placeholder='andere: '+other;inp.style.marginTop='6px';inp.value=list.includes(d[k])?'':d[k];inp.oninput=()=>{d[k]=inp.value;touch();redraw()};w.appendChild(inp)}
+  if(other){inp=document.createElement('input');inp.type='text';inp.placeholder='andere: '+other;inp.style.marginTop='6px';inp.value=list.includes(d[k])||(k==='art'&&typOf(d[k]))?'':d[k];inp.oninput=()=>{d[k]=inp.value;touch();redraw()};w.appendChild(inp)}
   w._redraw=redraw;return w}
 
 /* ---------- Weiterspringen: nach einer Auswahl sanft zum nächsten offenen Punkt (in die Bildschirmmitte) ---------- */
@@ -801,13 +957,7 @@ let openPick=null;
 /* ---------- Typische Merkmale je Schachtart (werden bei der Wahl der Schachtart und bei «Rest i.o.» vorgeschlagen) ---------- */
 const NN='nicht notwendig';
 const PRE=()=>LS.get('h_preset','1')==='0'?{}:PRESET;
-const PRESET={
-  'Kontrollschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
-  'Absturzschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
-  'Vereinigungsschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
-  'Pumpenschacht':{'Tauchbogen':NN,'Schlammeimer':NN},
-  'Schlammsammler':{'Schlammeimer':NN},
-  'Mineralölabscheider':{'Schlammeimer':NN}};
+const PRESET=TYP_PRESET;   /* Voreinstellungen je Schachtart: zentral in typen.js */
 
 const ORDER_DEF=['stamm','schaden','diagramm','fotos'];
 const ORDER_NAMES={stamm:['📋','Stammdaten','Datum, Nummer, Strasse, Ort, Schachtart, Lage, Grösse, Abwasser, Visum'],schaden:['🔍','Schadenserfassung','Zustand der Bauteile'],diagramm:['⭕','Anschlüsse & Diagramm','Kanal-Anschlüsse (Material, DN, Tiefe) und Diagramm'],fotos:['📷','Fotos','Kamera und Galerie']};
@@ -815,6 +965,7 @@ function formOrder(){const o=String(LS.get('h_order','')||'').split(',').filter(
 async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');return}cur=d;P=await DB.get('projects',d.pid);E=await DB.byPid('entries',d.pid);
   const ht=()=>head(d.nr?'Schacht '+d.nr:'Neues Schachtprotokoll',P?P.name:'',true);ht();V.innerHTML='';
   let c,b,anCard=null;STEPS=[];const comps=[];
+  const rer=async()=>{touch();await flush();const y=scrollY;await viewForm(d.id);scrollTo(0,y)};
   /* Kästen in der eingestellten Reihenfolge (☰ → Design → Aufbau); «Bemerkungen» immer am Schluss */
   const SEC={stamm:()=>{
   /* Allgemein */
@@ -828,11 +979,18 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   field(gs,'Strasse',d.str,v=>d.str=v);field(gg,'Ort',d.gem,v=>d.gem=v);
   
   /* Typische Merkmale der Schachtart übernehmen; was von der vorherigen Schachtart automatisch gesetzt war, wird zurückgenommen */
-  const applyPreset=art=>{const auto=d.auto||{},set=[];
-    for(const[n,v]of Object.entries(auto)){const a=d.sel[n];if(a&&a.length===1&&a[0]===v)d.sel[n]=[]}
-    d.auto={};for(const[n,v]of Object.entries(PRE()[art]||{})){const a=d.sel[n]||(d.sel[n]=[]);if(!a.length){a.push(v);d.auto[n]=v;set.push(n)}}
-    comps.forEach(x=>x[2]());if(set.length)toast(`${art}: ${set.join(' und ')} «${NN}» gesetzt.`,3200)};
-  const sArt=single(b,'Schachtart (Funktion)',ART,'art',d,'Schachtart',(v,old)=>{if(v!==old)applyPreset(v);if(v)advance(sArt)});regStep(sArt,()=>!!d.art);
+  /* Schachttyp: Voreinstellungen, «nicht zutreffend» und Diagramm je Typ (typen.js); vorher automatisch Gesetztes wird zurückgenommen */
+  const applyPreset=async art=>{const r=applyTyp(d,art,LS.get('h_preset','1')!=='0'),m=[];
+    if(r.pre.length)m.push(r.pre.join(' und ')+' «'+NN+'»');if(r.nz.length)m.push(r.nz.join(', ')+' «nicht zutreffend»');if(r.kept.length)m.push(r.kept.join(', ')+' hat Angaben und bleibt');
+    if(m.length)toast((art||'Schachtart')+': '+m.join(' · ')+'.',4500);await rer();
+    if(art&&LS.get('h_adv','1')!=='0'){const nx=STEPS.find((x,i)=>i>0&&!x.filled());if(nx)setTimeout(()=>centerOn(nx.el),150)}};
+  const sArt=single(b,'Schachtart (Funktion)',ART,'art',d,'Schachtart',(v,old)=>{if(v!==old)applyPreset(v)});regStep(sArt,()=>!!d.art);
+  /* Erweiterte Schachtauswahl: ganzer Katalog – die bisherige Auswahl oben bleibt Standard */
+  {const ext=document.createElement('div');ext.className='extrow';const t=typOf(d.art),isExt=!!(t&&!ART.includes(t.n));
+    ext.innerHTML=(isExt?'<span class="extsel">✓ '+esc(t.n)+'</span>':'')+'<button type="button" class="s extb">☰ Erweiterte Schachtauswahl</button>';
+    ext.querySelector('.extb').onclick=()=>{const items=[];for(const[cid,cn]of TYP_CATS){items.push({g:cn});TYPEN.filter(x=>x.cat===cid).forEach(x=>items.push({i:d.art===x.n?'✓':'',t:x.n,h:typHint(x),on:()=>{if(d.art===x.n)return;d.art=x.n;applyPreset(x.n)},now:true}))}
+      sheetMenu('Erweiterte Schachtauswahl','Alle Schacht- und Sonderbauwerkstypen. Passende Bauteile, Anschlüsse und das Diagramm werden automatisch eingestellt – alles bleibt änderbar.',items)};
+    const oi=sArt.querySelector('input');sArt.insertBefore(ext,oi)}
   const sLage=single(b,'Lage',LAGE,'lage',d,null,v=>{if(v)advance(sLage)});regStep(sLage,()=>!!d.lage);
   const sGr=single(b,'Schachtgrösse',GR,'gr',d,'Grösse / Spezialbauwerk',v=>{if(v)advance(sGr)});regStep(sGr,()=>!!d.gr);
   {const w=document.createElement('div');w.className='step';b.appendChild(w);const l=document.createElement('label');l.className='t';l.textContent='Abwasserart';w.appendChild(l);
@@ -844,10 +1002,21 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   /* Bauteile */
   const allOk=document.createElement('button');allOk.className='s';allOk.style.cssText='min-height:34px;padding:4px 10px;font-size:13px';allOk.textContent='Rest i.o.';
   c=card('Zustand der Bauteile',allOk);
-  COMP.forEach(([n,cols])=>{const box=document.createElement('div');box.className='comp';box.innerHTML=`<b>${esc(n==='Schachtdeckel Grösse'?'Deckelgrösse':n)}</b>`;
+  /* Zustand je Bauteil: vorhanden / nicht vorhanden / nicht zutreffend / unbekannt. Nicht zutreffende stehen kompakt am Schluss und bleiben änderbar. */
+  const nzl=document.createElement('div');nzl.className='nzl';
+  const zsMenu=n=>{const t=typOf(d.art),lab=n==='Schachtdeckel Grösse'?'Deckelgrösse':n,typ=t&&(t.hide||[]).includes(n);
+    sheetMenu(lab,typ?'Für «'+t.n+'» normalerweise nicht zutreffend – hier anpassbar.':'Zustand des Bauteils',[
+      {i:'✓',t:'Vorhanden – normal erfassen',h:'Auswahl wie gewohnt',on:()=>{setZs(d,n,'');rer()},now:true},
+      {i:'∅',t:'Nicht vorhanden',h:ZS_ABSENT[n]?'setzt «'+ZS_ABSENT[n]+'»':'Bauteil fehlt',on:()=>{setZs(d,n,'nv');rer()},now:true},
+      {i:'—',t:'Nicht zutreffend',h:'Gehört bei diesem Schacht nicht dazu',on:()=>{setZs(d,n,'nz');rer()},now:true},
+      {i:'?',t:'Unbekannt',h:'Nicht kontrollierbar',on:()=>{setZs(d,n,'unb');rer()},now:true}])};
+  COMP.forEach(([n,cols])=>{const z=zsOf(d,n),lab=n==='Schachtdeckel Grösse'?'Deckelgrösse':n;
+    if(z){const nb=document.createElement('button');nb.type='button';nb.className='nzc'+(z==='unb'?' unb':'');nb.innerHTML=esc(lab)+' <small>'+({nz:'n. z.',nv:'nicht vorh.',unb:'unbekannt'}[z])+'</small>';nb.onclick=()=>zsMenu(n);nzl.appendChild(nb);return}
+    const box=document.createElement('div');box.className='comp';box.innerHTML=`<div class="ch"><b>${esc(lab)}</b><button type="button" class="zsb" aria-label="Zustand ändern" title="vorhanden / nicht vorhanden / nicht zutreffend / unbekannt">⋯</button></div>`;box.querySelector('.zsb').onclick=()=>zsMenu(n);
     const s=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>s().includes(o),o=>{const a=s();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);advance(box)}});
     const x=document.createElement('input');x.className='ex';x.type='text';x.placeholder='Zusatztext (optional)';x.value=(d.ex&&d.ex[n])||'';x.oninput=()=>{d.ex=d.ex||{};d.ex[n]=x.value;touch()};box.appendChild(x);
-    comps.push([n,cols,redraw]);regStep(box,()=>!!(d.sel[n]&&d.sel[n].length));c.appendChild(box)});
+    comps.push([n,cols,redraw]);regStep(box,()=>!!(d.sel[n]&&d.sel[n].length)||!!zsOf(d,n));c.appendChild(box)});
+  if(nzl.children.length){const h=document.createElement('div');h.className='nzh';h.textContent='Nicht zutreffend / nicht vorhanden / unbekannt – antippen zum Ändern';c.append(h,nzl)}
   allOk.onclick=()=>{let k=0;const pre=PRE()[d.art]||{};comps.forEach(([n,cols,redraw])=>{const a=d.sel[n]||(d.sel[n]=[]);if(a.length)return;const o=pre[n]||(n==='Schacht'?'nichts zu beanstanden':cols.flat().includes('i.o.')?'i.o.':null);if(o){a.push(o);k++;redraw()}});touch();
     toast(k?`${k} Bauteil(e) ohne Angabe gesetzt (i.o.${Object.keys(pre).length?', typisch für '+d.art:''}).`:'Alle Bauteile haben schon eine Angabe.');if(k)setTimeout(()=>centerOn(anCard),250)};
 
@@ -859,7 +1028,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   const addRowTo=(box,arr,lab)=>{const r=document.createElement('div');r.className='an';r.innerHTML=`<span>${lab}</span>`;
     /* Material und DN: ohne Tastatur (Auswahl darunter); «⌨ eintippen» schaltet die Tastatur für eigene Werte ein */
     const KB=['text','decimal','decimal'];
-    const inp=[0,1,2].map(j=>{const i=document.createElement('input');i.type='text';i.value=arr[j]||'';i.autocomplete='off';if(j===0)i.autocapitalize='characters';i.inputMode=j<2?'none':KB[j];if(j<2)i.addEventListener('blur',()=>{i.inputMode='none'});i.oninput=()=>{arr[j]=i.value.trim();touch();if(j===0&&pk.dataset.k==='dn')showPick('dn')};r.appendChild(i);return i});
+    const inp=[0,1,2].map(j=>{const i=document.createElement('input');i.type='text';i.value=arr[j]||'';i.autocomplete='off';if(j===0)i.autocapitalize='characters';i.inputMode=j<2?'none':KB[j];if(j<2)i.addEventListener('blur',()=>{i.inputMode='none'});i.oninput=()=>{arr[j]=i.value.trim();touch();if(dgRedraw)dgRedraw();if(j===0&&pk.dataset.k==='dn')showPick('dn')};r.appendChild(i);return i});
     /* Auswahl unter der Zeile: Material → passende DN-Grössen → weiter zur Tiefe */
     const pk=document.createElement('div');pk.className='pick';pk.hidden=true;
     const set=(j,v)=>{inp[j].value=v;arr[j]=v;touch()};
@@ -878,7 +1047,11 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   if(!Array.isArray(d.aus))d.aus=['','',''];if(!Array.isArray(d.ue))d.ue=['','',''];
   const more=document.createElement('button');more.className='s';more.style.cssText='width:100%;margin:2px 0 10px';more.textContent='＋ weiterer Einlauf';
   const updMore=()=>{more.hidden=d.ein.length>=6};updMore();more.onclick=()=>{d.ein.push(['','','']);addRow(d.ein[d.ein.length-1],'Einlauf '+d.ein.length);touch();updMore()};
-  tail.appendChild(more);ar(d.aus,'Auslauf');ar(d.ue,'Überlauf');
+  tail.appendChild(more);
+  {const ab=document.createElement('div');tail.appendChild(ab);
+    if(ausNz(d)){const nb=document.createElement('button');nb.type='button';nb.className='nzc';nb.style.margin='2px 0 8px';nb.innerHTML='Auslauf <small>nicht zutreffend ('+esc(typOf(d.art).n)+') – antippen, falls doch vorhanden</small>';nb.onclick=()=>{nb.remove();addRowTo(ab,d.aus,'Auslauf')};ab.appendChild(nb)}
+    else addRowTo(ab,d.aus,anLabel(d,'aus'))}
+  ar(d.ue,anLabel(d,'ue'));
 
   /* Diagramm */
   c=card('Diagramm (Anschlüsse am Ring)');b=inner(c);dgBox(b,d);
@@ -902,6 +1075,7 @@ addEventListener('hashchange',()=>{const u=document.getElementById('undo');if(u)
 function undoBar(t,fn){let u=document.getElementById('undo');if(!u){u=document.createElement('div');u.id='undo';document.body.appendChild(u)}
   u.innerHTML='<span></span><button type="button">Rückgängig</button>';u.firstChild.textContent=t;u.classList.add('on');clearTimeout(undoBar.t);
   u.querySelector('button').onclick=()=>{u.classList.remove('on');fn()};undoBar.t=setTimeout(()=>u.classList.remove('on'),4500)}
+let dgRedraw=null;
 function dgBox(box,d){if(!Array.isArray(d.dg))d.dg=[];const NS='http://www.w3.org/2000/svg',S0=260,C=130,R=62;
   const wrap=document.createElement('div');wrap.className='dg';box.appendChild(wrap);const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${S0} ${S0}`);wrap.appendChild(svg);
   const list=document.createElement('div');list.className='dl';wrap.appendChild(list);
@@ -911,8 +1085,10 @@ function dgBox(box,d){if(!Array.isArray(d.dg))d.dg=[];const NS='http://www.w3.or
   let drag=-1;
   const draw=()=>{svg.innerHTML='';for(let h=0;h<12;h++){const[a,b]=Pt(h,R+40),[c,e]=Pt(h,R+46);el('line',{x1:a,y1:b,x2:c,y2:e,stroke:'#bbb','stroke-width':1})}
     el('circle',{cx:C,cy:C,r:R,fill:'none',stroke:'#000','stroke-width':2});el('circle',{cx:C,cy:C,r:R*0.82,fill:'none',stroke:'#000','stroke-width':2});
-    el('line',{x1:C,y1:C+R*0.66,x2:C,y2:C-R-30,stroke:'#000','stroke-width':2});el('path',{d:`M${C-7},${C-R-18} L${C},${C-R-30} L${C+7},${C-R-18}`,fill:'none',stroke:'#000','stroke-width':2});
-    const ta=el('text',{x:C,y:C-R-35,'text-anchor':'middle','font-size':16,'font-family':'Arial'});ta.textContent='A';
+    /* Ablauf oben (A), Rinne und Zusatz-Elemente je Schachttyp (typen.js) */
+    const dec=dgDecor(d);if(dec.out){el('line',{x1:C,y1:dec.rinne?C+R*0.66:C-R,x2:C,y2:C-R-30,stroke:'#000','stroke-width':2});el('path',{d:`M${C-7},${C-R-18} L${C},${C-R-30} L${C+7},${C-R-18}`,fill:'none',stroke:'#000','stroke-width':2});
+      const ta=el('text',{x:C,y:C-R-35,'text-anchor':'middle','font-size':16,'font-family':'Arial'});ta.textContent=dec.out}else if(dec.rinne)el('line',{x1:C,y1:C+R*0.66,x2:C,y2:C-R*.66,stroke:'#000','stroke-width':2});
+    dgSvg(el,dec,C,R,'#666');
     d.dg.forEach(([lb,t],i)=>{const[x1,y1]=Pt(t,R+1),[x2,y2]=Pt(t,R+32),col=i===dgSel?'#8c2a5a':'#1a4fa0';el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':3});
       const[hx,hy]=Pt(t,R+9),[px,py]=[-Math.cos(t*Math.PI/6),-Math.sin(t*Math.PI/6)];el('path',{d:`M${hx+px*6},${hy+py*6} L${x1},${y1} L${hx-px*6},${hy-py*6}`,fill:'none',stroke:col,'stroke-width':2.5});
       const hd=el('circle',{cx:x2,cy:y2,r:12,fill:col,stroke:'#fff','stroke-width':2});hd.dataset.i=i;
@@ -935,6 +1111,7 @@ function dgBox(box,d){if(!Array.isArray(d.dg))d.dg=[];const NS='http://www.w3.or
     if(Date.now()-t.t>550||Math.hypot(ev.clientX-t.x,ev.clientY-t.y)>8||Date.now()-dgScrollT<400)return;
     const c=clockAt(ev);if(c.r<R*0.5||c.r>R+75)return;const lb=nextLabel();d.dg.push([lb,c.t]);dgSel=d.dg.length-1;touch();draw();rows();
     undoBar(lb+' hinzugefügt',()=>{const k=d.dg.findIndex(x=>x[0]===lb);if(k>=0)d.dg.splice(k,1);dgSel=-1;touch();draw();rows()})});
+  dgRedraw=draw;
   const end=()=>{tap=null;if(drag>=0){drag=-1;touch()}};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);draw();rows()}
 
 /* ---------- Fotos ---------- */
@@ -1033,7 +1210,7 @@ function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[],n=new Date(
 function pack(e){const unsure=[];if(!e.nr)unsure.push('Schachtnummer fehlt (auf dem Handy nicht eingetragen)');
   return{id:e.id,src:'manual',fname:'Handy',pageNo:0,hash:'',img:null,cv:null,dg:e.dg||[],dgAuto:null,ph:e.ph.map(p=>({id:p.id,name:p.name,h:p.h})),order:e.order,
     gem:e.gem,str:e.str,nr:e.nr,art:e.art,lage:e.lage,gr:e.gr,abw:e.abw,sel:e.sel||{},ex:Object.fromEntries(Object.entries(e.ex||{}).filter(([k,v])=>v&&v.trim())),
-    ein:(e.ein||[]).filter(r=>r.some(x=>x)),aus:e.aus,ue:e.ue,bem:e.bem,dat:e.dat,vis:e.vis||defVis(),unsure,st:unsure.length?'u':'k',err:'',note:'Auf dem Handy erfasst',created:e.created,upd:e.upd}}
+    ein:(e.ein||[]).filter(r=>r.some(x=>x)),aus:e.aus,ue:e.ue,zs:e.zs||{},zsAuto:e.zsAuto||{},zsArch:e.zsArch||{},bem:e.bem,dat:e.dat,vis:e.vis||defVis(),unsure,st:unsure.length?'u':'k',err:'',note:'Auf dem Handy erfasst',created:e.created,upd:e.upd}}
 const ANDROID=/Android/i.test(navigator.userAgent);   /* Chrome auf Android teilt keine ZIP-Dateien (Permission denied) */
 async function tryShare(f,extra){try{await navigator.share({files:[f,...(extra||[])],title:f.name});return'ok'}catch(x){return x.name||'Error'}}
 function shareButton(f,extra){return new Promise(res=>{const w=document.createElement('div');w.className='busy';w.style.flexDirection='column';w.style.gap='14px';
