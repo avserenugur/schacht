@@ -370,7 +370,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 12:36<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 12:46<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -386,7 +386,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 12:36. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 12:46. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw ck">
@@ -4501,6 +4501,58 @@ const Theme={
 Theme.apply();
 if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>Theme.apply())}catch(e){}
 
+/* Cockpit-Farbschemas und Hintergrund-Effekte (Einstellungen → Design). Änderungen sind zuerst Vorschau, «Übernehmen» speichert. */
+const CK_PALS={navy:['Marineblau','#0b1220','#111b30','#1d2a44','#9fb0cf','#3b82f6','#2563eb','#0e172a','#3b82f6','#8b5cf6','#7cc4ff'],
+  graphit:['Graphit','#111214','#1a1c20','#2a2d33','#a3a8b3','#64748b','#475569','#16181b','#94a3b8','#64748b','#cbd5e1'],
+  bordeaux:['Bordeaux','#140a10','#1f1018','#3a1c2b','#c4a3b4','#b8336a','#8c2a5a','#1a0d14','#b8336a','#f59e0b','#f0a6c6'],
+  petrol:['Petrol','#071416','#0d2024','#173539','#9cc3c4','#0d9488','#0f766e','#0a1a1d','#14b8a6','#3b82f6','#5eead4'],
+  violett:['Violett','#0f0b1c','#181230','#2a2150','#b4a8d6','#7c3aed','#6d28d9','#130e25','#8b5cf6','#ec4899','#c4b5fd'],
+  wald:['Waldgrün','#0a130e','#112018','#1d3527','#a3c4ae','#16a34a','#15803d','#0d1912','#22c55e','#14b8a6','#86efac']};
+const CK_FX=[['aurora','Aurora'],['raster','Raster'],['verlauf','Verlauf'],['ohne','Ohne Effekt']];
+THEME_DEF.pal='navy';THEME_DEF.fx='aurora';THEME_DEF.pc='#3b82f6';
+function ckPal(t){if(t.pal==='eigen'&&/^#[0-9a-f]{6}$/i.test(t.pc||'')){const c=t.pc;return['Eigene Farbe',hexMix(c,'#05070a',.9),hexMix(c,'#0b0e14',.82),hexMix(c,'#0b0e14',.68),hexMix(hexMix(c,'#808080',.6),'#ffffff',.45),c,hexMix(c,'#000000',.22),hexMix(c,'#05070a',.86),c,hexMix(c,'#ffffff',.35),hexMix(c,'#ffffff',.55)]}return CK_PALS[t.pal]||CK_PALS.navy}
+function ckApply(){const t=Theme.get(),p=ckPal(t),r=document.documentElement;['bg','cd','ln','mu','ac','ac2','hd','g1','g2','lt'].forEach((k,i)=>r.style.setProperty('--p-'+k,p[i+1]));
+  r.dataset.fx=CK_FX.some(f=>f[0]===t.fx)?t.fx:'aurora';if(r.dataset.theme==='dark'){r.style.removeProperty('--ac');r.style.removeProperty('--ch');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=p[7]}}
+{const os=Theme.set;Theme.set=function(t){os.call(Theme,t);if(CK_SNAP!==null)try{ckMsg()}catch(e){}}}
+{const oa=Theme.apply;Theme.apply=function(){oa.call(Theme);try{ckApply()}catch(e){}}}
+const CK={box:null,save:null,redraw:null};let CK_SNAP=null;const ckRaw=()=>localStorage.getItem('pf_theme')||'';
+function ckSnap(){CK_SNAP=ckRaw();ckMsg()}
+function ckRevert(){if(CK_SNAP!==null&&ckRaw()!==CK_SNAP){if(CK_SNAP)localStorage.setItem('pf_theme',CK_SNAP);else localStorage.removeItem('pf_theme');Theme.apply();try{if(CK.redraw)CK.redraw()}catch(e){}}CK_SNAP=null}
+function ckMsg(ok){const b=CK.save;if(!b)return;const dirty=CK_SNAP!==null&&ckRaw()!==CK_SNAP;b.innerHTML='';const bt=document.createElement('button');bt.type='button';bt.className='ckok';bt.textContent='✓ Übernehmen';bt.disabled=!dirty;
+  bt.onclick=()=>{CK_SNAP=ckRaw();ckMsg(true)};const s=document.createElement('span');s.textContent=ok?'Übernommen – das Design ist gespeichert.':dirty?'Vorschau – mit «Übernehmen» speichern. Ohne Übernehmen wird beim Verlassen alles zurückgesetzt.':'Farbe, Hintergrund und Darstellung wählen – die Änderung ist zuerst nur eine Vorschau.';b.append(bt,s)}
+function ckUI(){const box=CK.box;if(!box)return;const t=Theme.get(),up=(k,v)=>{const x=Theme.get();x[k]=v;Theme.set(x);ckUI();ckMsg()};box.innerHTML='';const w=document.createElement('div');w.className='thm';box.appendChild(w);
+  const h1=document.createElement('h4');h1.textContent='Farbschema (dunkles Design)';const sw=document.createElement('div');sw.className='ckpal';
+  for(const[k,p]of Object.entries(CK_PALS)){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(t.pal===k));b.innerHTML='<i style="background:linear-gradient(135deg,'+p[8]+','+p[9]+'),'+p[1]+'"></i>'+p[0];b.onclick=()=>up('pal',k);sw.appendChild(b)}
+  const own=document.createElement('label');own.className='ckown'+(t.pal==='eigen'?' on':'');const ci=document.createElement('input');ci.type='color';ci.value=/^#[0-9a-f]{6}$/i.test(t.pc||'')?t.pc:'#3b82f6';ci.oninput=()=>{const x=Theme.get();x.pal='eigen';x.pc=ci.value;Theme.set(x);own.classList.add('on');sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));ckMsg()};
+  own.append(ci,document.createTextNode(' Eigene Farbe'));sw.appendChild(own);
+  const h2=document.createElement('h4');h2.textContent='Hintergrund-Effekt';const sg=document.createElement('div');sg.className='seg';
+  for(const[k,l]of CK_FX){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String((t.fx||'aurora')===k));b.onclick=()=>up('fx',k);sg.appendChild(b)}
+  w.append(h1,sw,h2,sg);if(document.documentElement.dataset.theme!=='dark'){const n=document.createElement('p');n.style.cssText='margin:8px 0 0;font-size:12.5px;color:var(--mu)';n.textContent='Farbschema und Effekt gelten im dunklen Design (unten «Dunkel» wählen); die Startseite zeigt sie immer.';w.appendChild(n)}}
+ckApply();
+/* Design-Auswahl: Stile (beide Apps) */
+{const s=document.createElement('style');s.textContent='.ckpal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.ckpal button,.ckown{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit;font-weight:500;cursor:pointer;min-height:44px;text-align:left;box-shadow:none}'+
+ '.ckpal i{width:26px;height:26px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px #ffffff30}.ckpal button[aria-pressed=true],.ckown.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.ckown input{width:30px;height:26px;padding:0;border:0;background:none;cursor:pointer;min-height:0}'+
+ '.cksave{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 0;background:var(--bg);border-top:1px solid var(--ln);flex-wrap:wrap}.cksave span{color:var(--mu);font-size:13px;flex:1;min-width:180px}'+
+ '.cksave .ckok{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:0 20px;min-height:44px;font-weight:700;cursor:pointer}.cksave .ckok:disabled{opacity:.4;cursor:default}'+
+ ':root[data-theme=dark] .thm .sws,:root[data-theme=dark] .thm h4:has(+ .sws){display:none}'+
+ '.flogo{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;object-fit:contain}'+
+ ':root[data-theme=dark] .flogo,.ck .flogo,.drw .tp .flogo{filter:drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 10px #ffffff38)}';document.head.appendChild(s)}
+/* Firmenlogo ohne «Fenster»: weissen Hintergrund (vom Rand her) entfernen und knapp zuschneiden – das Logo selbst bleibt unverändert */
+const LOGO_CL={},LOGO_OK={};
+function logoClean(src){if(!src)return Promise.resolve(src);if(LOGO_CL[src])return LOGO_CL[src];
+  return LOGO_CL[src]=new Promise(res=>{const im=new Image();im.onload=()=>{try{const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h||w*h>6e6)return res(src);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h),p=d.data,N=w*h,seen=new Uint8Array(N),st=[];
+    const bg=i=>p[i+3]<24||Math.min(p[i],p[i+1],p[i+2])>=226;
+    const push=k=>{if(seen[k])return;seen[k]=1;if(bg(k*4))st.push(k)};
+    for(let X=0;X<w;X++){push(X);push((h-1)*w+X)}for(let Y=0;Y<h;Y++){push(Y*w);push(Y*w+w-1)}
+    while(st.length){const k=st.pop(),X=k%w;p[k*4+3]=0;if(X>0)push(k-1);if(X<w-1)push(k+1);if(k>=w)push(k-w);if(k<N-w)push(k+w)}
+    for(let k=0;k<N;k++){const i=k*4;if(!p[i+3])continue;const m=Math.min(p[i],p[i+1],p[i+2]);if(m<=180)continue;const X=k%w;
+      if((X>0&&!p[i-1])||(X<w-1&&!p[i+7])||(k>=w&&!p[i-w*4+3])||(k<N-w&&!p[i+w*4+3]))p[i+3]=Math.min(p[i+3],Math.round(255*(255-m)/75))}
+    let x0=w,y0=h,x1=-1,y1=-1;for(let k=0;k<N;k++)if(p[k*4+3]>10){const X=k%w,Y=(k-X)/w;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+    if(x1<0)return res(src);x.putImageData(d,0,0);const c2=document.createElement('canvas');c2.width=x1-x0+1;c2.height=y1-y0+1;c2.getContext('2d').drawImage(c,x0,y0,c2.width,c2.height,0,0,c2.width,c2.height);
+    res(c2.toDataURL('image/png'))}catch(e){res(src)}};im.onerror=()=>res(src);im.src=src})}
+function logoFit(img,src){if(!img)return;img.classList.add('flogo');if(LOGO_OK[src]){if(img.src!==LOGO_OK[src])img.src=LOGO_OK[src];return}
+  if(!img.getAttribute('src'))img.style.visibility='hidden';logoClean(src).then(u=>{LOGO_OK[src]=u;img.src=u;img.style.visibility=''})}
 /* Bedienfeld «Design» – in beiden Apps gleich */
 function themeUI(box){if(!document.getElementById('thmCss')){const s=document.createElement('style');s.id='thmCss';s.textContent=
   '.thm h4{margin:14px 0 6px;font-size:13px;color:var(--mu);font-weight:normal}.thm h4:first-child{margin-top:0}'+
@@ -4646,32 +4698,6 @@ const APP_ZG={"url":"https://schacht-zugang.uavseren.workers.dev","pub":{"kty":"
 THEME_DEF.mode='dark';
 /* Einmalig (Cockpit-Design, 14.12.2026): auch PCs mit gespeichertem «Hell»/«Automatisch» auf «Dunkel» umstellen – danach frei wählbar */
 window.addEventListener('pagehide',()=>{try{ckRevert()}catch(e){}});
-/* Cockpit-Farbschemas und Hintergrund-Effekte (Einstellungen → Design). Änderungen sind zuerst Vorschau, «Übernehmen» speichert. */
-const CK_PALS={navy:['Marineblau','#0b1220','#111b30','#1d2a44','#9fb0cf','#3b82f6','#2563eb','#0e172a','#3b82f6','#8b5cf6','#7cc4ff'],
-  graphit:['Graphit','#111214','#1a1c20','#2a2d33','#a3a8b3','#64748b','#475569','#16181b','#94a3b8','#64748b','#cbd5e1'],
-  bordeaux:['Bordeaux','#140a10','#1f1018','#3a1c2b','#c4a3b4','#b8336a','#8c2a5a','#1a0d14','#b8336a','#f59e0b','#f0a6c6'],
-  petrol:['Petrol','#071416','#0d2024','#173539','#9cc3c4','#0d9488','#0f766e','#0a1a1d','#14b8a6','#3b82f6','#5eead4'],
-  violett:['Violett','#0f0b1c','#181230','#2a2150','#b4a8d6','#7c3aed','#6d28d9','#130e25','#8b5cf6','#ec4899','#c4b5fd'],
-  wald:['Waldgrün','#0a130e','#112018','#1d3527','#a3c4ae','#16a34a','#15803d','#0d1912','#22c55e','#14b8a6','#86efac']};
-const CK_FX=[['aurora','Aurora'],['raster','Technik-Raster'],['verlauf','Verlauf'],['ohne','Ohne Effekt']];
-THEME_DEF.pal='navy';THEME_DEF.fx='aurora';THEME_DEF.pc='#3b82f6';
-function ckPal(t){if(t.pal==='eigen'&&/^#[0-9a-f]{6}$/i.test(t.pc||'')){const c=t.pc;return['Eigene Farbe',hexMix(c,'#05070a',.9),hexMix(c,'#0b0e14',.82),hexMix(c,'#0b0e14',.68),hexMix(hexMix(c,'#808080',.6),'#ffffff',.45),c,hexMix(c,'#000000',.22),hexMix(c,'#05070a',.86),c,hexMix(c,'#ffffff',.35),hexMix(c,'#ffffff',.55)]}return CK_PALS[t.pal]||CK_PALS.navy}
-function ckApply(){const t=Theme.get(),p=ckPal(t),r=document.documentElement;['bg','cd','ln','mu','ac','ac2','hd','g1','g2','lt'].forEach((k,i)=>r.style.setProperty('--p-'+k,p[i+1]));
-  r.dataset.fx=CK_FX.some(f=>f[0]===t.fx)?t.fx:'aurora';if(r.dataset.theme==='dark'){r.style.removeProperty('--ac');r.style.removeProperty('--ch')}}
-{const oa=Theme.apply;Theme.apply=function(){oa.call(Theme);try{ckApply()}catch(e){}}}
-let CK_SNAP=null;const ckRaw=()=>localStorage.getItem('pf_theme')||'';
-function ckSnap(){CK_SNAP=ckRaw();ckMsg()}
-function ckRevert(){if(CK_SNAP!==null&&ckRaw()!==CK_SNAP){if(CK_SNAP)localStorage.setItem('pf_theme',CK_SNAP);else localStorage.removeItem('pf_theme');Theme.apply();try{themeUI($('themeBox'));ckUI()}catch(e){}}CK_SNAP=null}
-function ckMsg(ok){const b=$('ckSave');if(!b)return;const dirty=CK_SNAP!==null&&ckRaw()!==CK_SNAP;b.innerHTML='';const bt=document.createElement('button');bt.type='button';bt.className='ckok';bt.textContent='✓ Übernehmen';bt.disabled=!dirty;
-  bt.onclick=()=>{CK_SNAP=ckRaw();ckMsg(true)};const s=document.createElement('span');s.textContent=ok?'Übernommen – das Design ist gespeichert.':dirty?'Vorschau – mit «Übernehmen» speichern. Ohne Übernehmen wird beim Schliessen alles zurückgesetzt.':'Farbe, Hintergrund und Darstellung wählen – die Änderung ist zuerst nur eine Vorschau.';b.append(bt,s)}
-function ckUI(){const box=$('ckBox');if(!box)return;const t=Theme.get(),up=(k,v)=>{const x=Theme.get();x[k]=v;Theme.set(x);ckUI();ckMsg()};box.innerHTML='';const w=document.createElement('div');w.className='thm';box.appendChild(w);
-  const h1=document.createElement('h4');h1.textContent='Farbschema (dunkles Design)';const sw=document.createElement('div');sw.className='ckpal';
-  for(const[k,p]of Object.entries(CK_PALS)){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(t.pal===k));b.innerHTML='<i style="background:linear-gradient(135deg,'+p[8]+','+p[9]+'),'+p[1]+'"></i>'+p[0];b.onclick=()=>up('pal',k);sw.appendChild(b)}
-  const own=document.createElement('label');own.className='ckown'+(t.pal==='eigen'?' on':'');const ci=document.createElement('input');ci.type='color';ci.value=/^#[0-9a-f]{6}$/i.test(t.pc||'')?t.pc:'#3b82f6';ci.oninput=()=>{const x=Theme.get();x.pal='eigen';x.pc=ci.value;Theme.set(x);own.classList.add('on');sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));ckMsg()};
-  own.append(ci,document.createTextNode(' Eigene Farbe'));sw.appendChild(own);
-  const h2=document.createElement('h4');h2.textContent='Hintergrund-Effekt';const sg=document.createElement('div');sg.className='seg';
-  for(const[k,l]of CK_FX){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String((t.fx||'aurora')===k));b.onclick=()=>up('fx',k);sg.appendChild(b)}
-  w.append(h1,sw,h2,sg);if(document.documentElement.dataset.theme!=='dark'){const n=document.createElement('p');n.style.cssText='margin:8px 0 0;font-size:12.5px;color:var(--mu)';n.textContent='Farbschema und Effekt gelten im dunklen Design (unten «Dunkel» wählen); die Startseite zeigt sie immer.';w.appendChild(n)}}
 try{if(localStorage.getItem('pf_ck1')!=='1'){const t=Theme.get();if(t.mode!=='dark'){t.mode='dark';lsSave('pf_theme',t)}localStorage.setItem('pf_ck1','1')}}catch(e){}
 Theme.apply();
 /* ======================================================================
@@ -4813,7 +4839,7 @@ const saveSettings=()=>{LS.set('pf_model',$('model').value);LS.set('pf_par',$('p
 ['key','model','par','photoMode','rem'].forEach(i=>$(i).addEventListener('change',saveSettings));
 /* Menü (☰): Firma & Mitarbeiter, Design, PDF, Handschrift, Daten, Info */
 function setTab(t){if(t!=='design'&&localStorage.getItem('pf_menu')==='design')ckRevert();if(t==='design'&&CK_SNAP===null&&!$('set').hidden)ckSnap();document.querySelectorAll('#set .mn button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('#set .mb>div[data-p]').forEach(d=>d.classList.toggle('on',d.dataset.p===t));try{localStorage.setItem('pf_menu',t)}catch(e){}}
-async function openSet(t){$('set').hidden=false;setTab(t||localStorage.getItem('pf_menu')||'firma');themeUI($('themeBox'));ckUI();if(CK_SNAP===null)ckSnap();else ckMsg();
+async function openSet(t){$('set').hidden=false;setTab(t||localStorage.getItem('pf_menu')||'firma');CK.box=$('ckBox');CK.save=$('ckSave');CK.redraw=()=>{themeUI($('themeBox'));ckUI()};themeUI($('themeBox'));ckUI();if(CK_SNAP===null)ckSnap();else ckMsg();
   if(navigator.storage&&navigator.storage.estimate){try{const e=await navigator.storage.estimate();$('stor').textContent=`Belegt im Browser: ${(e.usage/1048576).toFixed(0)} MB von ca. ${(e.quota/1073741824).toFixed(1)} GB.`}catch(x){}}}
 const closeSet=()=>{ckRevert();$('set').hidden=true};
 $('bSet').onclick=()=>$('set').hidden?openSet():closeSet();$('setX').onclick=closeSet;
@@ -4897,7 +4923,7 @@ function navSync(){const q=n=>document.querySelector('#tNav [data-n='+n+']');if(
 function topBar(){const f=Firm.get();try{navSync()}catch(e){}if(HOME||!PRJ)$('hTitle').innerHTML=appLogo(24);else $('hTitle').textContent=PRJ.name;$('hSub').textContent=HOME||!PRJ?APP_TAG+' · für '+f.name:'Projekt · für '+f.name;$('hBack').hidden=HOME;document.title=(HOME||!PRJ?APP_NAME+' – '+APP_TAG:PRJ.name+' – Schachtprotokoll-Tool')}
 async function showHome(on){if(on)await flushSave();HOME=on;document.body.classList.toggle('home',on);$('home').hidden=!on;document.querySelector('main').hidden=on;closeMenu();topBar();if(on){status('');await renderHome()}}
 async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all('entries'),last=LS.get('pf_last',''),f=Firm.get(),hr=new Date().getHours(),feed=(await META.get('hfeed'))||[],now=Date.now();
-  $('hLogo').src=Firm.logoUrl(f);if(!$('hAdek').firstChild)$('hAdek').innerHTML=appLogo(22);$('hGreet').textContent=(hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend')+(f.name?', '+f.name:'');
+  logoFit($('hLogo'),Firm.logoUrl(f));if(!$('hAdek').firstChild)$('hAdek').innerHTML=appLogo(22);$('hGreet').textContent=(hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend')+(f.name?', '+f.name:'');
   const est=await META.get('empf'),eOn=!!(EMPF.url&&est&&EMPF.state==='ok');
   $('hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(eOn?' · Empfang aktiv – die Handys senden automatisch hierher.':'');
   const by={};for(const e of es)(by[e.pid]=by[e.pid]||[]).push(e);
@@ -6000,7 +6026,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 12:36')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 12:46')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
