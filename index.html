@@ -1173,7 +1173,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 12:46';
+const BUILD='14.12.2026, 12:53';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1187,11 +1187,13 @@ $('mnu').onclick=openMenu;
 async function tbLast(){const id=(P&&P.id)||LS.get('h_lastp','');return id?(await DB.get('projects',id))||null:null}
 async function tbProject(){const p=await tbLast();if(!p)toast('Noch kein Projekt – zuerst unter «Start» ein Projekt anlegen.');return p}
 function tbSync(k){const on=k===''||k==='p'||k==='st';document.body.classList.toggle('tbon',on);$('tb').hidden=!on;
+  {const pl=$('tb').querySelector('.tplus'),inP=k==='p'||k==='st';pl.setAttribute('aria-label',inP?'Neuer Schacht':'Neues Projekt');pl.title=inP?'Neuer Schacht':'Neues Projekt'}
   $('tb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.t==='home'&&k==='')||(b.dataset.t==='prj'&&(k==='p'||k==='st'))))}
 $('tb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
   if(t==='home'){if(location.hash.slice(1))go('');else window.scrollTo({top:0,behavior:'smooth'})}
   else if(t==='prj'){const p=await tbProject();if(p&&location.hash.slice(1)!=='p='+p.id)go('p='+p.id)}
-  else if(t==='new'){let p=await tbLast();if(!p){p=await newProject();if(!p)return}P=p;E=await DB.byPid('entries',p.id);const d=blankEntry();E.push(d);await DB.put('entries',d);LS.set('h_lastp',p.id);go('e='+d.id)}
+  else if(t==='new'){const[k,id]=location.hash.slice(1).split('=');if(k!=='p'&&k!=='st'){const p=await newProject();if(p)go('p='+p.id);return}
+    const p=await DB.get('projects',id);if(!p)return;P=p;E=await DB.byPid('entries',p.id);const d=blankEntry();E.push(d);await DB.put('entries',d);go('e='+d.id)}
   else if(t==='send'){const p=await tbProject();if(!p)return;if(!P||P.id!==p.id){P=p;E=await DB.byPid('entries',p.id)}exportMenu()}
   else if(t==='menu')openMenu()};
 window.addEventListener('pagehide',()=>{try{ckRevert()}catch(e){}});
