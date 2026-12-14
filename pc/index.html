@@ -353,7 +353,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 10:59<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 11:44<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="themeBox" style="max-width:520px"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -369,7 +369,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 10:59. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 11:44. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw ck">
@@ -4224,11 +4224,11 @@ const GR_EXT=[
   ['Sonderbauwerk',[['Sonderbauwerk','Masse unter Bemerkungen angeben']]]];
 const GR_ALL=[...new Set([...GR_MAIN,...GR_EXT.flatMap(g=>g[1].map(x=>x[0]))])];
 
-/* Tiefen (Kanal-Anschlüsse) werden von oben gemessen und immer negativ dargestellt: «185» → «-185».
-   Das Minus muss man nicht eingeben; alte Werte ohne Minus werden beim Anzeigen/Drucken ergänzt. */
-function tiefeTxt(v){v=String(v==null?'':v).trim();if(!v)return'';const x=v.replace(/^[-−–]\s*/,'');return/^\d/.test(x)?'-'+x:v}
-/* Beim Tippen: alles ausser Ziffern/Komma/Punkt entfernen, Minus voranstellen */
-function tiefeInput(i){const v=i.value.replace(/[^\d.,]/g,'');i.value=v?'-'+v:'';return i.value}
+/* Tiefen (Kanal-Anschlüsse) werden von oben gemessen und OHNE Minus angezeigt und gedruckt: «-185» → «185».
+   Ältere Werte mit Minus werden beim Anzeigen/Drucken bereinigt. Die 3D-Vorschau rechnet die Tiefe immer nach unten. */
+function tiefeTxt(v){v=String(v==null?'':v).trim();if(!v)return'';const x=v.replace(/^[-−–]\s*/,'');return/^\d/.test(x)?x:v}
+/* Beim Tippen: alles ausser Ziffern/Komma/Punkt entfernen (kein Minus) */
+function tiefeInput(i){const v=i.value.replace(/[^\d.,]/g,'');i.value=v;return i.value}
 
 /* ==================================================================================================
    3D-Vorschau eines Schachts (schematisch) – ohne Bibliothek, läuft offline in Handy-App und PC-Tool.
@@ -5534,7 +5534,7 @@ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document
 /* ---------------------------------------------------------------- Editor */
 function summary(d){const l=[];[['Schachtart',d.art],['Lage',d.lage],['Schachtgrösse',d.gr],['Abwasserart',d.abw],['Datum',d.dat],['Visum',d.vis]].forEach(([a,b])=>l.push(`<div><b>${a}</b>${esc(b)||'–'}</div>`));
   const bt=COMP.map(([n])=>{const s=(d.sel[n]||[]),x=d.ex[n];return(s.length||x)?`<div><b>${esc(n)}</b>${esc(s.join(', '))}${x?' – <i>'+esc(x)+'</i>':''}</div>`:''}).join('');
-  const an=d.ein.map((r,i)=>r.some(Boolean)?`Einlauf ${i+1}: ${esc(r.join(' / '))}`:'').filter(Boolean).concat(d.aus.some(Boolean)?['Auslauf: '+esc(d.aus.join(' / '))]:[],d.ue.some(Boolean)?['Überlauf: '+esc(d.ue.join(' / '))]:[]).join('<br>');
+  const an=d.ein.map((r,i)=>r.some(Boolean)?`Einlauf ${i+1}: ${esc([r[0],r[1],tiefeTxt(r[2])].join(' / '))}`:'').filter(Boolean).concat(d.aus.some(Boolean)?['Auslauf: '+esc([d.aus[0],d.aus[1],tiefeTxt(d.aus[2])].join(' / '))]:[],d.ue.some(Boolean)?['Überlauf: '+esc([d.ue[0],d.ue[1],tiefeTxt(d.ue[2])].join(' / '))]:[]).join('<br>');
   return l.join('')+'<hr>'+bt+(an?'<hr><div><b>Anschlüsse</b>'+an+'</div>':'')+(d.bem?'<div><b>Bemerkungen</b>'+esc(d.bem)+'</div>':'')}
 let edToken=0;
 async function renderEditor(){const E=$('E'),tok=++edToken;const d=curD();
@@ -5710,7 +5710,7 @@ function fieldEditor(d){const det=document.createElement('details');det.classNam
   const rows=document.createElement('div'),tail=document.createElement('div');s.append(rows,tail);let openPick=null;
   const addRowTo=(box,arr,labT)=>{const r=document.createElement('div');r.className='an';r.innerHTML=`<span>${labT}</span>`;
     const pk=document.createElement('div');pk.className='pick';pk.hidden=true;
-    const inp=[0,1,2].map(j=>{const i=document.createElement('input');i.type='text';i.value=j===2?tiefeTxt(arr[j]):(arr[j]||'');i.autocomplete='off';i.placeholder=['Material','DN','Tiefe (–)'][j];
+    const inp=[0,1,2].map(j=>{const i=document.createElement('input');i.type='text';i.value=j===2?tiefeTxt(arr[j]):(arr[j]||'');i.autocomplete='off';i.placeholder=['Material','DN','Tiefe'][j];
       i.oninput=()=>{if(j===2)tiefeInput(i);arr[j]=i.value.trim();T(d);if(j===0&&pk.dataset.k==='dn')showPick('dn')};r.appendChild(i);return i});
     const set=(j,v)=>{inp[j].value=v;arr[j]=v;T(d)};
     const hide=()=>{pk.hidden=true;pk.dataset.k=''};
@@ -5956,7 +5956,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 10:59')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 11:44')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
