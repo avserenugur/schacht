@@ -261,6 +261,15 @@ body.home header details.menu summary.hp,body.home header>button:not(.s){backgro
 :root[data-theme=dark] .box h3{color:#7cc4ff}
 :root[data-theme=dark] input[type=text],:root[data-theme=dark] input[type=password],:root[data-theme=dark] input[type=number],:root[data-theme=dark] input[type=date],:root[data-theme=dark] select,:root[data-theme=dark] input[list],:root[data-theme=dark] textarea{border-color:#26365a}
 :root[data-theme=dark] #st{background:#0b1220;color:#9fb0cf}
+/* Menüleiste oben */
+#tNav{display:flex;gap:2px;margin-left:10px;min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}#tNav::-webkit-scrollbar{display:none}
+#tNav button{background:transparent;border:0;color:inherit;opacity:.8;padding:8px 12px;border-radius:9px;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;min-height:40px}
+#tNav button:hover{opacity:1;background:#ffffff17}#tNav button.on{opacity:1;background:#ffffff24;font-weight:700}#tNav button:disabled{opacity:.35;cursor:default;background:transparent}
+#tNav button[hidden]{display:none}
+header .ht{flex:0 1 auto;max-width:300px}header .ht b{max-width:300px}
+@media(max-width:1180px){#tNav .lb{display:none}#tNav button{font-size:17px;padding:8px 10px}}
+@media(max-width:1600px){body:not(.home) #tNav button:not([data-n=home]):not([data-n=pdf]):not([data-n=send]) .lb{display:none}body:not(.home) #tNav button:not([data-n=home]):not([data-n=pdf]):not([data-n=send]){font-size:17px;padding:8px 10px}}
+header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}header .ht small{overflow:hidden;text-overflow:ellipsis}
 .chip.bad[aria-pressed=true]{background:color-mix(in srgb,var(--er) 18%,transparent);border-color:var(--er);color:var(--er)}
 :root[data-theme=dark] .chip.bad[aria-pressed=true]{background:#3b1517;border-color:#f87171;color:#fca5a5}
 :root[data-theme=dark] .warn{background:#2a2108;border:1px solid #5c4511;color:#fcd34d}:root[data-theme=dark] .warn.e{background:#2c1214;border-color:#7f1d1d;color:#fca5a5}:root[data-theme=dark] .warn.i{background:#111b30;border-color:#26365a;color:var(--tx)}
@@ -286,6 +295,16 @@ body.home header details.menu summary.hp,body.home header>button:not(.s){backgro
 <header>
   <button id="hBack" class="hi" title="Alle Projekte" aria-label="Zurück zu allen Projekten" hidden>‹</button>
   <div class="ht"><b id="hTitle">ADEK</b><small id="hSub"></small></div>
+  <nav id="tNav" aria-label="Hauptmenü">
+    <button type="button" data-n="home" title="Alle Projekte">🏠<span class="lb"> Übersicht</span></button>
+    <button type="button" data-n="pdf" class="pj" title="Projekt-PDF mit allen Schächten">📄<span class="lb"> Projekt-PDF</span></button>
+    <button type="button" data-n="send" class="pj" title="Projekt versenden (SwissTransfer, USB, E-Mail …)">📨<span class="lb"> Versenden</span></button>
+    <button type="button" data-n="handy" title="Handy-Protokolle (ZIP/TXT) einlesen">📱<span class="lb"> Handy-Dateien</span></button>
+    <button type="button" data-n="empf" title="Automatischer Empfang der Handy-Protokolle">📥<span class="lb"> Empfang</span></button>
+    <button type="button" data-n="firma" title="Firma &amp; Mitarbeiter">🏢<span class="lb"> Firma</span></button>
+    <button type="button" data-n="zg" hidden title="Zugänge verwalten">🔐<span class="lb"> Zugänge</span></button>
+    <button type="button" data-n="set" title="Einstellungen, Design, Hilfe">⚙<span class="lb"> Einstellungen</span></button>
+  </nav>
   <select id="prjSel" hidden></select>
   <span class="sp"></span>
   <span id="cl" style="font-size:12px;opacity:.8"></span>
@@ -334,7 +353,7 @@ body.home header details.menu summary.hp,body.home header>button:not(.s){backgro
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 10:57<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 10:59<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="themeBox" style="max-width:520px"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -350,7 +369,7 @@ body.home header details.menu summary.hp,body.home header>button:not(.s){backgro
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 10:57. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 10:59. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw ck">
@@ -4830,7 +4849,8 @@ document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>openSet(b.datas
 $('hNewE').onclick=()=>$('bNewE').click();$('hSend').onclick=()=>$('hoSend').click();$('hOut').onclick=()=>$('hoOut').click();
 /* Kopfzeile + Startseite wie in der Handy-App */
 let HOME=false;
-function topBar(){const f=Firm.get();$('hTitle').textContent=HOME||!PRJ?APP_NAME:PRJ.name;$('hSub').textContent=HOME||!PRJ?APP_TAG+' · für '+f.name:'Projekt · für '+f.name;$('hBack').hidden=HOME;document.title=(HOME||!PRJ?APP_NAME+' – '+APP_TAG:PRJ.name+' – Schachtprotokoll-Tool')}
+function navSync(){const q=n=>document.querySelector('#tNav [data-n='+n+']');if(!q('home'))return;q('home').classList.toggle('on',HOME);q('pdf').disabled=!!$('bAll').disabled;q('empf').hidden=!EMPF.url;const z=$('pZg');q('zg').hidden=!z||z.hidden;if(z&&!z.hidden)q('zg').innerHTML=/Firma/.test(z.textContent)?'📱<span class="lb"> Firmen-Handys</span>':'🔐<span class="lb"> Zugänge</span>'}
+function topBar(){const f=Firm.get();try{navSync()}catch(e){}$('hTitle').textContent=HOME||!PRJ?APP_NAME:PRJ.name;$('hSub').textContent=HOME||!PRJ?APP_TAG+' · für '+f.name:'Projekt · für '+f.name;$('hBack').hidden=HOME;document.title=(HOME||!PRJ?APP_NAME+' – '+APP_TAG:PRJ.name+' – Schachtprotokoll-Tool')}
 async function showHome(on){if(on)await flushSave();HOME=on;document.body.classList.toggle('home',on);$('home').hidden=!on;document.querySelector('main').hidden=on;closeMenu();topBar();if(on){status('');await renderHome()}}
 async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all('entries'),last=LS.get('pf_last',''),f=Firm.get(),hr=new Date().getHours(),feed=(await META.get('hfeed'))||[],now=Date.now();
   $('hLogo').src=Firm.logoUrl(f);if(!$('hAdek').firstChild)$('hAdek').innerHTML=appLogo(22);$('hGreet').textContent=(hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend')+(f.name?', '+f.name:'');
@@ -4865,6 +4885,8 @@ function homeFeed(feed,ps,est){const F=$('hFeed'),ids=new Set(ps.map(p=>p.id)),t
   S.textContent=!EMPF.url?'Handy-Dateien lassen sich über «📱 Handy-Dateien» einlesen.':!est?'Automatischer Empfang ist auf diesem PC nicht eingerichtet.':on?'Verschlüsselt empfangen · Abfrage alle 3 Minuten':EMPF.state==='pending'?'Empfang wartet auf Freigabe durch Ugur Avseren.':EMPF.state?'Dieser PC ist zurzeit nicht der aktive Empfänger.':'Empfang wird geprüft …';
   if(EMPF.url){const bt=document.createElement('button');bt.textContent=est?'Jetzt abfragen':'Empfang einrichten';bt.onclick=()=>est?empfPoll(true):empfSetup();S.appendChild(document.createElement('br'));S.appendChild(bt)}}
 $('hBack').onclick=()=>showHome(true);
+document.querySelectorAll('#tNav [data-n]').forEach(b=>b.onclick=()=>{closeMenu();({home:()=>{if(!HOME)showHome(true)},pdf:()=>$('bAll').click(),send:()=>$('hSend').click(),handy:()=>$('pHandy').click(),empf:()=>$('pEmpf').click(),firma:()=>openSet('firma'),zg:()=>$('pZg').click(),set:()=>openSet(localStorage.getItem('pf_menu')||'design')})[b.dataset.n]()});
+{const o=updBtns;updBtns=function(){const r=o.apply(this,arguments);try{navSync()}catch(e){}return r}}
 $('hNew').onclick=()=>$('pNew').click();$('hImp').onclick=()=>$('pImp').click();$('hHandy').onclick=()=>$('pHandy').click();$('hDir').onclick=()=>$('fDirImp').click();
 $('pDir').onclick=()=>{closeMenu();chooseRoot()};$('pSync').onclick=()=>{closeMenu();rescanRoot()};$('pLoadDir').onclick=()=>{closeMenu();loadProjectFolder()};$('pEmpf').onclick=()=>{closeMenu();empfSetup()};
 $('bDir').onclick=async()=>{if(FS.root){$('prjMenu').open=true;return}if(FS.pending){if(await connectFolder(FS.pending,true))await guard(async()=>afterSync(await syncFolder()),'Speicherordner wird eingelesen …');return}chooseRoot()};
@@ -5861,7 +5883,7 @@ async function pcGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)r
 const APP_HANDY_URL='https://avserenugur.github.io/schacht/';
 const fnm=n=>String(n||'').replace(/\s*\((PC|Admin)\)\s*$/i,'').replace(/\s*[-–]\s*Admin\s*$/i,'');
 const pcFa=()=>localStorage.getItem('pf_zg_fa')||'';
-function pcZgBtn(){const b=$('pZg');if(!b)return;b.hidden=!pcIsAdmin()&&!pcFa();b.textContent=pcIsAdmin()?'🔐 Zugänge verwalten …':'📱 Handys der Firma verwalten …'}
+function pcZgBtn(){const b=$('pZg');if(!b)return;b.hidden=!pcIsAdmin()&&!pcFa();b.textContent=pcIsAdmin()?'🔐 Zugänge verwalten …':'📱 Handys der Firma verwalten …';try{navSync()}catch(e){}}
 async function pcFirmApi(p,body){const r=await fetch(APP_ZG.url+p+(p.includes('?')?'&':'?')+'dev='+pcDev(),{method:body?'POST':'GET',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+localStorage.getItem('pf_zg_tok')},body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));if(r.status===401){localStorage.removeItem('pf_zg_fa');pcZgBtn();throw new Error('Dieser PC darf keine Handys mehr verwalten.')}if(!r.ok)throw new Error(j.err||('Server-Fehler ('+r.status+')'));return j}
 function qrSvg(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),c=Math.max(2,Math.floor((px||220)/(n+8)));return q.createSvgTag(c,c*4)}
@@ -5934,7 +5956,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 10:57')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 10:59')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
