@@ -80,6 +80,7 @@ main{zoom:var(--zoom,1)}
 .pinlock .spin{width:42px;height:42px;margin:6px auto;border-radius:50%;border:4px solid var(--ln,#444);border-top-color:var(--ac,#8c2a5a);animation:zgs 1s linear infinite}@keyframes zgs{to{transform:rotate(360deg)}}
 .pinlock .s{margin-top:6px}
 .zgh{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ac);margin:14px 0 6px}
+.zgsub{margin:0 0 10px 14px;border-left:3px solid var(--ac,#8c2a5a);padding:4px 0 4px 10px}.zgsub summary{cursor:pointer;font-weight:600;padding:6px 0}
 .zgr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--ln,#333)}
 .zgr small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
 .zga{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -1070,7 +1071,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 09:59';
+const BUILD='14.12.2026, 10:12';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1681,6 +1682,7 @@ async function zgRecheck(dev){if(!navigator.onLine)return;
   else if(r.status==='ok'&&r.token){localStorage.setItem('pf_zg_tok',r.token);if(r.admin){localStorage.setItem('pf_zg_admin',r.admin);zgMenu();toast('🔐 Du bist jetzt Admin – ☰ → Zugänge')}}}catch(e){}}
 async function zgGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return go();
   const hm=location.hash.match(/^#admin=([\w-]{16,})/);if(hm){localStorage.setItem('pf_zg_admin',hm[1]);history.replaceState(null,'',location.pathname+location.search)}
+  const fq=(location.hash.match(/^#f=([a-f0-9]{16})$/)||location.search.match(/[?&]f=([a-f0-9]{16})/)||[])[1];if(fq){localStorage.setItem('pf_zg_org',fq);history.replaceState(null,'',location.pathname)}
   const dev=zgDev();zgMenu();
   if(hm||(zgIsAdmin()&&!localStorage.getItem('pf_zg_tok'))){try{const me=meW(),r=await zgApi('/admin/enroll',{dev,name:(me&&me.name?me.name:'Ugur Avseren')+' (Admin)'},true);
       if(r.token&&await zgVerify(r.token,dev)){localStorage.setItem('pf_zg_tok',r.token);go();toast(hm?'🔐 Admin-Zugang eingerichtet':'Freigeschaltet');return}}
@@ -1688,20 +1690,21 @@ async function zgGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)r
   const tok=localStorage.getItem('pf_zg_tok');
   if(tok&&await zgVerify(tok,dev)){go();zgRecheck(dev);document.addEventListener('visibilitychange',()=>{if(!document.hidden)zgRecheck(dev)});return}
   zgLock(dev,go)}
+const zgWho=()=>{const o=localStorage.getItem('pf_zg_orgn');return o?esc(o)+' (oder Ugur Avseren)':localStorage.getItem('pf_zg_org')?'deine Firma':'Ugur Avseren'};
 function zgLock(dev,go){const w=document.createElement('div');w.className='pinlock';document.body.appendChild(w);let timer=0;
   const done=tok=>{localStorage.setItem('pf_zg_tok',tok);localStorage.removeItem('pf_zg_wait');clearInterval(timer);w.remove();go();toast('✓ Freigegeben – willkommen!')};
   const top=`<img src="${Firm.logoUrl()}" alt=""><h1>${APP_TAG}</h1>`,foot=`<small class="acopy">${appLogo(18)}<span>${APP_COPY} · ${APP_RIGHTS}</span></small>`;
-  const form=msg=>{clearInterval(timer);w.innerHTML=`<div class="pb">${top}<p>Diese App ist geschützt. Gib deinen Namen und den PIN ein. Danach muss Ugur Avseren deinen Zugang freigeben – das ist nur einmal pro Handy nötig.</p>
+  const form=msg=>{clearInterval(timer);w.innerHTML=`<div class="pb">${top}<p>Diese App ist geschützt. Gib deinen Namen und den PIN ein. Danach muss ${zgWho()} deinen Zugang freigeben – das ist nur einmal pro Handy nötig.</p>
       <input class="nm" type="text" autocomplete="name" maxlength="60" placeholder="Vor- und Nachname" aria-label="Name">
       <input class="pn" type="password" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="PIN" aria-label="PIN">
       <button class="big">Zugang anfragen</button><p class="msg" role="alert">${esc(msg||'')}</p>${foot}</div>`;
     const nm=w.querySelector('.nm'),pn=w.querySelector('.pn'),bt=w.querySelector('button'),m=w.querySelector('.msg');nm.value=localStorage.getItem('pf_zg_name')||'';setTimeout(()=>(nm.value?pn:nm).focus(),100);
     const send=async()=>{const name=nm.value.trim(),pin=pn.value.trim();if(name.length<2){m.textContent='Bitte deinen Namen eingeben.';nm.focus();return}if(!pin){pn.focus();return}
       bt.disabled=true;m.textContent='Wird gesendet …';localStorage.setItem('pf_zg_name',name);
-      try{const r=await zgApi('/request',{dev,name,pin});if(r.status==='ok'&&r.token&&await zgVerify(r.token,dev))return done(r.token);localStorage.setItem('pf_zg_wait','1');wait()}
+      try{const r=await zgApi('/request',{dev,name,pin,org:localStorage.getItem('pf_zg_org')||''});if(r.orgn)localStorage.setItem('pf_zg_orgn',r.orgn);if(r.status==='ok'&&r.token&&await zgVerify(r.token,dev))return done(r.token);localStorage.setItem('pf_zg_wait','1');wait()}
       catch(e){bt.disabled=false;pn.value='';m.textContent=e.message;pn.focus()}};
     bt.onclick=send;pn.onkeydown=nm.onkeydown=ev=>{if(ev.key==='Enter')send()}};
-  const wait=()=>{w.innerHTML=`<div class="pb">${top}<div class="spin"></div><p><b>Anfrage gesendet.</b><br>Ugur Avseren muss deinen Zugang jetzt freigeben. Du kannst die App offen lassen oder später wieder öffnen.</p><p class="msg" role="status"></p><button class="s">Neue Anfrage stellen</button>${foot}</div>`;
+  const wait=()=>{w.innerHTML=`<div class="pb">${top}<div class="spin"></div><p><b>Anfrage gesendet.</b><br>${zgWho()} muss deinen Zugang jetzt freigeben. Du kannst die App offen lassen oder später wieder öffnen.</p><p class="msg" role="status"></p><button class="s">Neue Anfrage stellen</button>${foot}</div>`;
     w.querySelector('button').onclick=()=>{localStorage.removeItem('pf_zg_wait');form()};const m=w.querySelector('.msg');
     const poll=async()=>{if(document.hidden)return;try{const r=await zgApi('/status?dev='+dev);m.textContent='';
         if(r.status==='ok'&&r.token&&await zgVerify(r.token,dev))return done(r.token);
@@ -1732,16 +1735,25 @@ async function zgAdminView(){const c=card('Zugänge');const b=inner(c);b.innerHT
           bt.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:ns},true);toast(lb+': '+x.name);viewSettings('zugang')}catch(e){bt.disabled=false;toast(e.message)}};
         r.querySelector('.zga').appendChild(bt)}
       b.appendChild(r)}}
+  const ALL=L,isPc=x=>/\(PC\)\s*$|PC \(Admin\)/.test(x.name||'');L=L.filter(x=>!x.org);
+  const row=(x,acts,host)=>{const r=document.createElement('div');r.className='zgr';
+      r.innerHTML=`<div><b>${x.fadmin?'🏢 ':''}${esc(x.name)}</b>${x.dev===me?' <span class="zgme">dieses Gerät</span>':''}${x.admin?' <span class="zgme">Admin</span>':''}${x.fadmin?' <span class="zgme">Firmen-Admin</span>':''}<small>${esc(x.device||'')}<br>${x.status==='pending'?'angefragt '+dt(x.t):dt(x.dt||x.t)}</small></div><span class="zga"></span>`;
+      for(const[ns,lab,cls]of acts){if(x.dev===me&&ns!=='ok')continue;const bt=document.createElement('button');bt.className=cls;bt.textContent=lab;
+        bt.onclick=async()=>{const q={admin:x.name+' zum Admin machen? Dieses Gerät kann dann selbst Zugänge freigeben und sperren. Nur für deine eigenen Geräte verwenden!',fadmin:x.name+' zum FIRMEN-ADMIN machen?\n\nDieser PC bekommt einen eigenen QR-Code für die Handys seiner Firma und kann diese Handys selbst freigeben und sperren. Du behältst die Kontrolle über alles.',unfadmin:x.name+' die Firmen-Verwaltung wegnehmen? Der Firmen-QR-Code funktioniert dann nicht mehr.',revoked:x.name+' sperren? Das Gerät kann die App dann nicht mehr öffnen.',delete:'Eintrag von '+x.name+' löschen?'}[ns];if(q&&!confirm(q))return;
+          bt.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:ns},true);toast(lab+': '+x.name);viewSettings('zugang')}catch(e){bt.disabled=false;toast(e.message)}};
+        r.querySelector('.zga').appendChild(bt)}
+      host.appendChild(r)};
+  const SA={pending:[['ok','Freigeben','big'],['no','Ablehnen','s']],ok:[['revoked','Sperren','s']],revoked:[['ok','Wieder freigeben','s'],['delete','Löschen','s']],no:[['ok','Doch freigeben','s'],['delete','Löschen','s']]};
   for(const[st,t,acts]of G){const it=L.filter(x=>x.status===st);if(!it.length&&st!=='pending')continue;
     const h=document.createElement('div');h.className='zgh';h.textContent=t+' ('+it.length+')';b.appendChild(h);
     if(!it.length){const p=document.createElement('p');p.className='hint';p.style.margin='0 0 8px';p.textContent='Keine offenen Anfragen.';b.appendChild(p)}
-    for(const x of it){const r=document.createElement('div');r.className='zgr';
-      r.innerHTML=`<div><b>${esc(x.name)}</b>${x.dev===me?' <span class="zgme">dieses Gerät</span>':''}${x.admin?' <span class="zgme">Admin</span>':''}<small>${esc(x.device||'')}<br>${st==='pending'?'angefragt '+dt(x.t):dt(x.dt||x.t)}</small></div><span class="zga"></span>`;
-      for(const[ns,lab,cls]of acts){if(x.dev===me&&ns!=='ok')continue;const bt=document.createElement('button');bt.className=cls;bt.textContent=lab;
-        bt.onclick=async()=>{if(ns==='admin'&&!confirm(x.name+' zum Admin machen? Dieses Gerät kann dann selbst Zugänge freigeben und sperren. Nur für deine eigenen Geräte verwenden!'))return;if(ns==='revoked'&&!confirm(x.name+' sperren? Das Handy kann die App dann nicht mehr öffnen.'))return;if(ns==='delete'&&!confirm('Eintrag von '+x.name+' löschen?'))return;
-          bt.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:ns},true);toast(lab+': '+x.name);viewSettings('zugang')}catch(e){bt.disabled=false;toast(e.message)}};
-        r.querySelector('.zga').appendChild(bt)}
-      b.appendChild(r)}}
+    for(const x of it){row(x,acts.filter(a=>!(a[0]==='admin'&&(x.admin||x.fadmin))).concat(st==='ok'&&!x.admin?(x.fadmin?[['unfadmin','Firmen-Admin entziehen','s']]:isPc(x)?[['fadmin','Zum Firmen-Admin machen','s']]:[]):[]),b);
+      /* Unterordner: alle Geräte, die über den QR-Code dieser Firma gekommen sind */
+      if(x.fadmin){const sub=ALL.filter(y=>y.org===x.dev),np=sub.filter(y=>y.status==='pending').length,d=document.createElement('details');d.className='zgsub';d.open=np>0;
+        d.innerHTML='<summary>📂 Geräte von '+esc(x.name)+' ('+sub.length+(np?' · <b>'+np+' offen</b>':'')+')</summary>';
+        if(!sub.length){const p=document.createElement('p');p.className='hint';p.textContent='Noch keine Geräte über den Firmen-QR-Code.';d.appendChild(p)}
+        for(const y of sub.sort((a,c)=>(a.status==='pending'?0:1)-(c.status==='pending'?0:1)||(c.dt||c.t)-(a.dt||a.t)))row(y,SA[y.status]||[],d);
+        b.appendChild(d)}}}
   if(L&&zgTopic){const nt=document.createElement('div');nt.className='zgh';nt.textContent='Meldungen auf diesem Gerät';b.appendChild(nt);const p=document.createElement('p');p.className='hint';p.style.margin='0 0 6px';p.innerHTML='App «ntfy» installieren und dann hier tippen, um die Zugangs-Meldungen auf diesem Handy zu erhalten:';b.appendChild(p);
     const a=document.createElement('button');a.className='s';a.textContent='📣 In ntfy abonnieren';a.onclick=()=>{location.href='ntfy://ntfy.sh/'+zgTopic};b.appendChild(a)}
   const rf=document.createElement('button');rf.className='s';rf.style.marginTop='10px';rf.textContent='↻ Aktualisieren';rf.onclick=()=>viewSettings('zugang');b.appendChild(rf)}
