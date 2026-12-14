@@ -232,6 +232,12 @@ button.d{border-radius:999px}
 .hb.xp{position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;margin-right:2px;border-radius:50%;background:#ffffff26}
 .hb.xp[data-n]::after{content:attr(data-n);position:absolute;top:-2px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:var(--ac);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 2px 6px #0003}
 .bs .xh{display:flex;align-items:center;gap:12px;margin:0 20px 12px}
+.zgpop{z-index:120}.zgps{text-align:left;width:min(440px,94vw);padding:0!important;overflow:hidden}
+.zgph{background:var(--grad);color:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:2px}.zgph>span{font-size:28px}.zgph b{font-size:18px}.zgph small{opacity:.9;font-size:13px}
+.zgpl{padding:6px 18px;max-height:50vh;overflow:auto}.zgpr{padding:12px 0;border-bottom:1px solid var(--ln)}.zgpr:last-child{border:0}
+.zgpt b{display:block;font-size:16px}.zgpt small{color:var(--mu);font-size:12.5px}.zgpa{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:10px}.zgpa .big{min-height:46px}
+.zgpd{font-weight:700;font-size:14px}.zgpd.y{color:var(--ok)}.zgpd.n{color:var(--mu)}
+.zgps>.s{margin:4px 18px 0;width:calc(100% - 36px)}.zgps .lnk{background:none!important;border:0!important;box-shadow:none!important;color:var(--mu)!important;width:100%;min-height:44px;margin-bottom:6px}
 .xt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 16px 8px}
 .xtb{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px!important;min-height:132px;border-radius:18px!important;border:1px solid var(--ln)!important;background:var(--cd)!important;color:var(--tx)!important;box-shadow:var(--sh)!important;font-weight:500}
 .xtb i{font-style:normal;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:6px;background:color-mix(in srgb,var(--ac) 12%,transparent)}
@@ -1206,7 +1212,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 15:16';
+const BUILD='14.12.2026, 15:19';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1824,7 +1830,7 @@ async function zgApi(p,body,admin){let r;try{r=await fetch(APP_ZG.url+p,{method:
   catch(e){throw new Error('Keine Internetverbindung. Für die Freischaltung braucht es einmal Internet.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.err==='pin'&&j.firm?'Falscher PIN. Frag deine Firma nach dem aktuellen PIN.':ZG_ERR[j.err]||('Server-Fehler ('+r.status+')'+(j.msg?': '+j.msg:'')));return j}
 const zgIsAdmin=()=>!!localStorage.getItem('pf_zg_admin');
-function zgMenu(){if(zgIsAdmin()&&!MENU.find(x=>x[0]==='zugang'))MENU.splice(MENU.length-1,0,['zugang','🔐','Zugänge','Wer die App nutzen darf – freigeben, sperren'])}
+function zgMenu(){if(zgIsAdmin()&&!MENU.find(x=>x[0]==='zugang'))MENU.splice(MENU.length-1,0,['zugang','📱','Geräte','Verbundene Handys und PCs – freigeben, sperren'])}
 async function zgRecheck(dev){if(!navigator.onLine)return;
   /* Admin-Schlüssel noch gültig? (nach «Gerät verloren» wird er ungültig -> Gerät verliert Admin-Rechte und wird normal geprüft) */
   if(zgIsAdmin()){try{const j=await zgApi('/admin/list',null,true),me=(j.list||[]).find(x=>x.dev===dev);if(me&&me.status==='ok'&&me.admin)return;
@@ -1842,7 +1848,7 @@ async function zgGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)r
       if(r.token&&await zgVerify(r.token,dev)){localStorage.setItem('pf_zg_tok',r.token);go();toast(hm?'🔐 Admin-Zugang eingerichtet':'Freigeschaltet');return}}
     catch(e){if(/Admin/.test(e.message)){localStorage.removeItem('pf_zg_admin');MENU.splice(MENU.findIndex(x=>x[0]==='zugang'),1);toast(e.message)}}}
   const tok=localStorage.getItem('pf_zg_tok');
-  if(tok&&await zgVerify(tok,dev)){go();zgRecheck(dev);document.addEventListener('visibilitychange',()=>{if(!document.hidden)zgRecheck(dev)});return}
+  if(tok&&await zgVerify(tok,dev)){go();zgRecheck(dev);setTimeout(zgWatch,3000);setInterval(zgWatch,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)zgWatch()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)zgRecheck(dev)});return}
   zgLock(dev,go)}
 const ZG_REPIN=()=>'🔑 '+(localStorage.getItem('pf_zg_orgn')||'Deine Firma')+' hat einen neuen PIN festgelegt. Bitte den neuen PIN eingeben.';
 const zgWho=()=>{const o=localStorage.getItem('pf_zg_orgn');return o?esc(o)+' (oder Ugur Avseren)':localStorage.getItem('pf_zg_org')?'deine Firma':'Ugur Avseren'};
@@ -1868,8 +1874,26 @@ function zgLock(dev,go){const w=document.createElement('div');w.className='pinlo
         else if(r.status==='pin'){localStorage.removeItem('pf_zg_wait');localStorage.setItem('pf_zg_repin','1');form(ZG_REPIN())}}catch(e){m.textContent='Keine Verbindung – es wird weiter versucht …'}};
     clearInterval(timer);timer=setInterval(poll,4000);poll()};
   localStorage.getItem('pf_zg_repin')?form(ZG_REPIN()):localStorage.getItem('pf_zg_wait')?wait():form()}
-/* Verwaltung (nur Ugurs Geräte): ☰ → Zugänge */
-async function zgAdminView(){const c=card('Zugänge');const b=inner(c);b.innerHTML='<p class="hint">Wird geladen …</p>';let L;
+/* Neue Geräte-Anfragen live (nur Admin-Handys): Pop-up mit Freigeben / Ablehnen */
+async function zgWatch(){if(document.hidden||!navigator.onLine||!zgIsAdmin())return;let L;try{L=(await zgApi('/admin/list',null,true)).list||[]}catch(e){return}
+  const firms={};L.filter(x=>x.fadmin).forEach(x=>firms[x.dev]=String(x.name||'').replace(/\s*\((PC|Admin)\)\s*$/i,''));
+  const P=L.filter(x=>x.status==='pending'),seen=new Set(JSON.parse(localStorage.getItem('pf_zg_seen')||'[]')),neu=P.filter(x=>!seen.has(x.dev+':'+x.t));
+  if(!neu.length||document.querySelector('.zgpop'))return;neu.forEach(x=>seen.add(x.dev+':'+x.t));localStorage.setItem('pf_zg_seen',JSON.stringify([...seen].slice(-300)));
+  const dt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  const kind=x=>x.role==='empf'?['📥','Empfänger-PC']:/\(PC\)\s*$/.test(x.name||'')?['🖥','PC-Tool']:['📱','Handy'];
+  const w=document.createElement('div');w.className='busy zgpop';
+  w.innerHTML='<div class="sheet zgps"><div class="zgph"><span>🔔</span><b>'+(neu.length===1?'Neues Gerät möchte sich verbinden':neu.length+' neue Geräte möchten sich verbinden')+'</b><small>Erst freigeben, wenn du die Person kennst.</small></div><div class="zgpl"></div><button class="s" data-all>Alle Geräte ansehen</button><button class="lnk" data-x>Später</button></div>';
+  const host=w.querySelector('.zgpl');
+  for(const x of neu){const[ic,kn]=kind(x),r=document.createElement('div');r.className='zgpr';
+    r.innerHTML='<div class="zgpt"><b>'+ic+' '+esc(String(x.name||'').replace(/\s*\((PC|Admin)\)\s*$/i,''))+'</b><small>'+kn+(x.org&&firms[x.org]?' · über '+esc(firms[x.org]):'')+' · '+esc(x.device||'')+' · '+dt(x.t)+'</small></div><div class="zgpa"><button class="big">✓ Freigeben</button><button class="s">Ablehnen</button></div>';
+    const[ok,no]=r.querySelectorAll('button');
+    const go2=async st=>{ok.disabled=no.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:st==='ok'&&x.role==='empf'?'empf':st},true);
+        r.querySelector('.zgpa').innerHTML='<span class="zgpd '+(st==='ok'?'y':'n')+'">'+(st==='ok'?'✓ freigegeben':'abgelehnt')+'</span>';toast((st==='ok'?'✓ Freigegeben: ':'Abgelehnt: ')+x.name);
+        if(!host.querySelector('.zgpa button'))setTimeout(()=>w.remove(),900)}catch(e){ok.disabled=no.disabled=false;toast(e.message,5000)}};
+    ok.onclick=()=>go2('ok');no.onclick=()=>{if(confirm(x.name+' ablehnen?'))go2('no')};host.appendChild(r)}
+  w.querySelector('[data-x]').onclick=()=>w.remove();w.querySelector('[data-all]').onclick=()=>{w.remove();go('s=zugang')};document.body.appendChild(w)}
+/* Verwaltung (nur Ugurs Geräte): ☰ → Geräte */
+async function zgAdminView(){const c=card('Geräte & Zugänge');const b=inner(c);b.innerHTML='<p class="hint">Wird geladen …</p>';let L;
   let zgTopic='';try{const j=await zgApi('/admin/list',null,true);L=j.list;zgTopic=j.topic||''}catch(e){b.innerHTML='<p class="hint">'+esc(e.message)+'</p>';return}
   const me=zgDev(),dt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   const G=[['pending','Offene Anfragen',[['ok','Freigeben','big'],['no','Ablehnen','s']]],['ok','Freigegeben',[['admin','Zum Admin machen','s'],['revoked','Sperren','s']]],['revoked','Gesperrt',[['ok','Wieder freigeben','s'],['delete','Löschen','s']]],['no','Abgelehnt',[['ok','Doch freigeben','s'],['delete','Löschen','s']]]];

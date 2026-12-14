@@ -306,6 +306,19 @@ header .alogo{display:block;margin:2px 0 3px}header .alogo-l{display:none!import
 .hubt.main{grid-column:1/-1;background:color-mix(in srgb,var(--ac) 7%,var(--cd))!important;border-color:color-mix(in srgb,var(--ac) 40%,transparent)!important}.hubt.main i{background:var(--grad);color:#fff}
 .hubchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);padding:4px 6px;grid-column:1/-1;cursor:pointer}.hubchk input{width:16px;height:16px;margin:0}
 .hubf{padding:12px 24px;border-top:1px solid var(--ln);font-size:12.5px;color:var(--mu);background:color-mix(in srgb,var(--ln) 25%,var(--cd))}
+/* Pop-up für neue Geräte-Anfragen */
+#tNav .zgn{font-style:normal;background:#ef4444;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 6px;margin-left:5px;vertical-align:1px}
+.zgpop{align-items:center;z-index:120}
+.zgpb{background:var(--cd);color:var(--tx);width:min(620px,96vw);border-radius:20px;box-shadow:0 24px 70px #0007;overflow:hidden;animation:hubIn .2s ease}
+.zgph{display:flex;gap:14px;align-items:center;padding:18px 22px;background:var(--grad);color:#fff}.zgph>span{font-size:28px;animation:zgring 1s ease 2}.zgph b{font-size:18px;display:block}.zgph small{opacity:.9}
+@keyframes zgring{0%,100%{transform:none}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.zgpl{padding:8px 22px;max-height:55vh;overflow:auto}
+.zgpr{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}.zgpr:last-child{border:0}
+.zgpi{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,transparent);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.zgpt{flex:1;min-width:0}.zgpt b{display:block;font-size:15.5px}.zgpt small{color:var(--mu);font-size:12.5px}
+.zgpa{display:flex;gap:6px;flex:none}.zgpa .ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.zgpd{font-weight:700;font-size:13px}.zgpd.y{color:var(--ok)}.zgpd.n{color:var(--mu)}
+.zgpf{display:flex;gap:8px;justify-content:flex-end;padding:12px 22px;border-top:1px solid var(--ln)}
 .shdef{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;cursor:pointer;margin-left:auto;padding:0 6px}.shdef input{width:15px;height:15px;margin:0}
 .dt.op{color:var(--mu,#8a94a6);background:color-mix(in srgb,currentColor 12%,transparent)}
 /* Arbeiter je Projekt */
@@ -357,7 +370,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
     <button type="button" data-n="imp" title="Handy-Dateien, Projekt-Sicherung, Ordner einlesen">📥<span class="lb"> Importieren</span></button>
     <button type="button" data-n="empf" title="Automatischer Empfang der Handy-Protokolle">📥<span class="lb"> Empfang</span></button>
     <button type="button" data-n="firma" title="Firma &amp; Mitarbeiter">🏢<span class="lb"> Firma</span></button>
-    <button type="button" data-n="zg" hidden title="Zugänge verwalten">🔐<span class="lb"> Zugänge</span></button>
+    <button type="button" data-n="zg" hidden title="Verbundene Handys und PCs – freigeben, sperren">📱<span class="lb"> Geräte</span></button>
     <button type="button" data-n="set" title="Einstellungen, Design, Hilfe">⚙<span class="lb"> Einstellungen</span></button>
   </nav>
   <select id="prjSel" hidden></select>
@@ -405,7 +418,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 15:16<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 15:19<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -421,7 +434,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 15:16. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 15:19. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -4984,7 +4997,7 @@ document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>openSet(b.datas
 $('hNewE').onclick=()=>$('bNewE').click();$('hSend').onclick=()=>$('hoSend').click();$('hOut').onclick=()=>$('hoOut').click();
 /* Kopfzeile + Startseite wie in der Handy-App */
 let HOME=false;
-function navSync(){const q=n=>document.querySelector('#tNav [data-n='+n+']');if(!q('home'))return;q('home').classList.toggle('on',HOME);q('pdf').disabled=!!$('bAll').disabled;q('empf').hidden=!EMPF.url;if(q('sync'))q('sync').hidden=!EMPF.url;if($('pDone'))$('pDone').textContent=PRJ&&PRJ.done?'↺ Wieder zu den aktiven Projekten':'✓ Als fertig ablegen';const z=$('pZg');q('zg').hidden=!z||z.hidden;if(z&&!z.hidden)q('zg').innerHTML=/Firma/.test(z.textContent)?'📱<span class="lb"> Firmen-Handys</span>':'🔐<span class="lb"> Zugänge</span>'}
+function navSync(){const q=n=>document.querySelector('#tNav [data-n='+n+']');if(!q('home'))return;q('home').classList.toggle('on',HOME);if(q('exp'))q('exp').disabled=!PRJ||HOME;q('empf').hidden=!EMPF.url;if(q('sync'))q('sync').hidden=!EMPF.url;if($('pDone'))$('pDone').textContent=PRJ&&PRJ.done?'↺ Wieder zu den aktiven Projekten':'✓ Als fertig ablegen';const z=$('pZg');q('zg').hidden=!z||z.hidden;if(z&&!z.hidden)q('zg').innerHTML='📱<span class="lb"> Geräte</span>'+(ZGN?'<em class="zgn">'+ZGN+'</em>':'')}
 function topBar(){const f=Firm.get();try{navSync()}catch(e){}if(HOME||!PRJ)$('hTitle').innerHTML=appLogo(24);else $('hTitle').textContent=PRJ.name;$('hSub').textContent=HOME||!PRJ?APP_TAG+' · für '+f.name:(PRJ.nr?'Projekt-Nr. '+PRJ.nr:'Projekt')+' · für '+f.name;$('hBack').hidden=HOME;document.title=(HOME||!PRJ?APP_NAME+' – '+APP_TAG:PRJ.name+' – Schachtprotokoll-Tool')}
 async function showHome(on){if(on)await flushSave();HOME=on;document.body.classList.toggle('home',on);$('home').hidden=!on;document.querySelector('main').hidden=on;closeMenu();topBar();if(on){status('');await renderHome()}}
 async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all('entries'),last=LS.get('pf_last',''),f=Firm.get(),hr=new Date().getHours(),feed=(await META.get('hfeed'))||[],now=Date.now();
@@ -6157,7 +6170,7 @@ async function pcGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)r
 const APP_HANDY_URL='https://avserenugur.github.io/schacht/';
 const fnm=n=>String(n||'').replace(/\s*\((PC|Admin)\)\s*$/i,'').replace(/\s*[-–]\s*Admin\s*$/i,'');
 const pcFa=()=>localStorage.getItem('pf_zg_fa')||'';
-function pcZgBtn(){const b=$('pZg');if(!b)return;b.hidden=!pcIsAdmin()&&!pcFa();b.textContent=pcIsAdmin()?'🔐 Zugänge verwalten …':'📱 Handys der Firma verwalten …';try{navSync()}catch(e){}}
+function pcZgBtn(){const b=$('pZg');if(!b)return;b.hidden=!pcIsAdmin()&&!pcFa();b.textContent=pcIsAdmin()?'📱 Geräte & Zugänge …':'📱 Geräte der Firma …';try{navSync()}catch(e){}}
 async function pcFirmApi(p,body){const r=await fetch(APP_ZG.url+p+(p.includes('?')?'&':'?')+'dev='+pcDev(),{method:body?'POST':'GET',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+localStorage.getItem('pf_zg_tok')},body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));if(r.status===401){localStorage.removeItem('pf_zg_fa');pcZgBtn();throw new Error('Dieser PC darf keine Handys mehr verwalten.')}if(!r.ok)throw new Error(j.err||('Server-Fehler ('+r.status+')'));return j}
 function qrSvg(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),c=Math.max(2,Math.floor((px||220)/(n+8)));return q.createSvgTag(c,c*4)}
@@ -6230,7 +6243,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 15:16')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 15:19')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
@@ -6281,6 +6294,34 @@ function importHub(){const inP=PRJ&&!HOME;
       {i:'{ }',t:'Textdaten (JSON) …',h:'Bereits ausgelesene Handschrift übernehmen',on:()=>$('bTxt').click()}]}:null,
      {t:'Automatisch',items:[{i:'📡',t:'Automatischer Empfang …',h:'Protokolle der Handys verschlüsselt empfangen – nur nach Freigabe durch Ugur Avseren',on:()=>empfSetup()}]}]})}
 $('bExp').onclick=exportHub;$('pExpHub').onclick=exportHub;$('pImpHub').onclick=importHub;$('hImpHub').onclick=importHub;$('aImp').onclick=importHub;$('hoIn').onclick=()=>{closeSet();importHub()};
+
+/* ---------- Geräte-Anfragen live: Pop-up, sobald sich ein neues Handy/PC verbinden möchte ----------
+   Nur auf Admin-PCs (Ugur) und Firmen-PCs (eigene Firmen-Geräte). Abfrage alle 60 s, solange das Fenster sichtbar ist. */
+var ZGN=0;
+async function pcReqList(){if(pcIsAdmin())return(await pcAdm('/admin/list')).list||[];if(pcFa())return(await pcFirmApi('/firma/list')).list||[];return null}
+async function pcReqWatch(){if(document.hidden||!navigator.onLine||typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return;if(!pcIsAdmin()&&!pcFa())return;
+  let L;try{L=await pcReqList()}catch(e){return}if(!L)return;
+  const P=L.filter(x=>x.status==='pending'),firms={};L.filter(x=>x.fadmin).forEach(x=>firms[x.dev]=fnm(x.name));
+  ZGN=P.length;try{navSync()}catch(e){}
+  const seen=new Set(JSON.parse(localStorage.getItem('pf_zg_seen')||'[]')),neu=P.filter(x=>!seen.has(x.dev+':'+x.t));
+  if(!neu.length||document.querySelector('.zgpop'))return;
+  neu.forEach(x=>seen.add(x.dev+':'+x.t));localStorage.setItem('pf_zg_seen',JSON.stringify([...seen].slice(-300)));
+  pcReqPop(neu,firms)}
+function pcReqPop(list,firms){const w=document.createElement('div');w.className='dlg zgpop';
+  const dt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  const kind=x=>x.role==='empf'?'📥 Empfänger-PC':/\(PC\)\s*$/.test(x.name||'')?'🖥 PC-Tool':'📱 Handy';
+  w.innerHTML='<div class="zgpb" role="alertdialog" aria-label="Neue Verbindungsanfrage"><div class="zgph"><span>🔔</span><div><b>'+(list.length===1?'Neues Gerät möchte sich verbinden':list.length+' neue Geräte möchten sich verbinden')+'</b><small>Erst freigeben, wenn du die Person kennst.</small></div></div><div class="zgpl"></div><div class="zgpf"><button class="s" data-all>Alle Geräte ansehen</button><button class="s" data-x>Später</button></div></div>';
+  const host=w.querySelector('.zgpl'),close=()=>{w.remove();pcReqWatch()};
+  for(const x of list){const r=document.createElement('div');r.className='zgpr';
+    r.innerHTML='<div class="zgpi">'+kind(x).split(' ')[0]+'</div><div class="zgpt"><b>'+esc(fnm(x.name))+'</b><small>'+kind(x).replace(/^\S+\s/,'')+(x.org&&firms[x.org]?' · über '+esc(firms[x.org]):'')+' · '+esc(x.device||'')+' · angefragt '+dt(x.t)+'</small></div><div class="zgpa"><button class="ok">✓ Freigeben</button><button class="s">Ablehnen</button></div>';
+    const[ok,no]=r.querySelectorAll('button');
+    const go=async st=>{ok.disabled=no.disabled=true;try{if(pcIsAdmin())await pcAdm('/admin/set',{dev:x.dev,status:st==='ok'&&x.role==='empf'?'empf':st});else await pcFirmApi('/firma/set',{dev:x.dev,status:st});
+        r.querySelector('.zgpa').innerHTML='<span class="zgpd '+(st==='ok'?'y':'n')+'">'+(st==='ok'?'✓ freigegeben':'abgelehnt')+'</span>';status((st==='ok'?'✓ Freigegeben: ':'Abgelehnt: ')+fnm(x.name));ZGN=Math.max(0,ZGN-1);try{navSync()}catch(e){}
+        if(![...host.querySelectorAll('.zgpa button')].length)setTimeout(close,900)}
+      catch(e){ok.disabled=no.disabled=false;alert(e.message)}};
+    ok.onclick=()=>go('ok');no.onclick=()=>{if(confirm(fnm(x.name)+' ablehnen?'))go('no')};host.appendChild(r)}
+  w.querySelector('[data-x]').onclick=close;w.querySelector('[data-all]').onclick=()=>{w.remove();pcZugang()};document.body.appendChild(w)}
+setTimeout(pcReqWatch,2500);setInterval(pcReqWatch,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pcReqWatch()});
 
 </script>
 </body></html>
