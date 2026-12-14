@@ -213,54 +213,70 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .alogo-l{display:none!important}:root:not([data-theme=light]) .alogo-d{display:block!important}}
 .acopy{display:flex;flex-direction:column;align-items:center;gap:6px}
 .x-unused,:root[data-theme=dark] .hc{border-color:var(--ln)}
-/* ---- Startseite «Cockpit» (Design B2): dunkel, Projektliste, Handy-Eingang live ---- */
-body.home #st{background:#0b1220;color:#9fb0cf}body.home{background:#0b1220}
-body.home header{background:#0e172a;border-bottom:1px solid #1d2a44;box-shadow:none}
-body.home header details.menu summary.hp,body.home header>button:not(.s){background:#3b82f6;color:#fff}
-#home:has(.ck){background:#0b1220}
-.ck{--k-bg:#0b1220;--k-cd:#111b30;--k-ln:#1d2a44;--k-ln2:#18233b;--k-tx:#e6ebf5;--k-mu:#9fb0cf;--k-bl:#7cc4ff;max-width:1400px;color:var(--k-tx);padding:28px 32px 30px}
+/* ---- Cockpit-Design: Farbschema-Variablen (--p-*, umschaltbar unter Einstellungen → Design) ---- */
+:root{--p-bg:#0b1220;--p-cd:#111b30;--p-ln:#1d2a44;--p-mu:#9fb0cf;--p-ac:#3b82f6;--p-ac2:#2563eb;--p-hd:#0e172a;--p-g1:#3b82f6;--p-g2:#8b5cf6;--p-lt:#7cc4ff;--p-tx:#e6ebf5;
+  --p-hv:color-mix(in srgb,var(--p-cd),#fff 5%);--p-sel:color-mix(in srgb,var(--p-ac) 20%,var(--p-cd));--p-bd2:color-mix(in srgb,var(--p-ln),#fff 7%);
+  --p-fx:radial-gradient(900px 520px at 10% -8%,color-mix(in srgb,var(--p-g1) 36%,transparent),transparent 70%),radial-gradient(760px 520px at 96% 12%,color-mix(in srgb,var(--p-g2) 28%,transparent),transparent 70%),radial-gradient(900px 520px at 60% 118%,color-mix(in srgb,var(--p-g1) 20%,transparent),transparent 70%)}
+:root[data-fx=raster]{--p-fx:radial-gradient(1000px 600px at 50% -20%,color-mix(in srgb,var(--p-g1) 26%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--p-g1) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--p-g1) 8%,transparent) 1px,transparent 1px)}
+:root[data-fx=verlauf]{--p-fx:linear-gradient(160deg,color-mix(in srgb,var(--p-g1) 16%,transparent) 0%,transparent 45%,color-mix(in srgb,var(--p-g2) 12%,transparent) 100%)}
+:root[data-fx=ohne]{--p-fx:none}
+/* Hintergrund (Effekt) – auf der Startseite immer, im Projekt im dunklen Design */
+body.home,:root[data-theme=dark] body{background:var(--p-fx),var(--p-bg);background-attachment:fixed;background-size:auto}
+:root[data-fx=raster] body.home,:root[data-fx=raster][data-theme=dark] body{background-size:auto,40px 40px,40px 40px}
+body.home #st{background:transparent;color:var(--p-mu)}
+body.home header{background:color-mix(in srgb,var(--p-hd) 72%,transparent);border-bottom:1px solid var(--p-ln);box-shadow:none;backdrop-filter:blur(10px)}
+body.home header details.menu summary.hp,body.home header>button:not(.s){background:var(--p-ac);color:#fff}
+#home:has(.ck){background:transparent}
+.ck{--k-cd:color-mix(in srgb,var(--p-cd) 84%,transparent);--k-ln:var(--p-ln);--k-ln2:color-mix(in srgb,var(--p-ln) 65%,transparent);--k-tx:var(--p-tx);--k-mu:var(--p-mu);--k-bl:var(--p-lt);max-width:1400px;color:var(--k-tx);padding:28px 32px 30px}
 .ck .hhead{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .ck .hhead img{height:56px;max-width:200px;object-fit:contain;background:#fff;border-radius:10px;padding:5px 9px}
 .ck .hg{flex:1;min-width:240px}.ck .hg b{display:block;font-size:29px;font-weight:700;letter-spacing:-.01em}.ck .hg span{display:block;color:var(--k-mu);font-size:14px;margin-top:4px}
-.ck .hact{margin:0;gap:8px}.ck .hact button{border-radius:10px;padding:0 16px;height:42px;font-weight:500;background:var(--k-cd);color:var(--k-tx);border:1px solid #26365a;box-shadow:none}
-.ck .hact button:not(.s){background:#3b82f6;border:0;color:#fff;font-weight:600;box-shadow:none}.ck .hact button:hover{filter:brightness(1.15)}
+.ck .hact{margin:0;gap:8px}.ck .hact button{border-radius:10px;padding:0 16px;height:42px;font-weight:500;background:var(--k-cd);color:var(--k-tx);border:1px solid var(--p-bd2);box-shadow:none}
+.ck .hact button:not(.s){background:linear-gradient(135deg,var(--p-ac),var(--p-ac2));border:0;color:#fff;font-weight:600;box-shadow:0 6px 20px color-mix(in srgb,var(--p-ac) 35%,transparent)}.ck .hact button:hover{filter:brightness(1.15)}
 .ck .hcols{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;margin-top:24px}
 .ck .hmain{flex:999 1 560px;min-width:0}.ck .hfeed{flex:1 1 300px;max-width:380px}
 .ck .htab{background:var(--k-cd);border:1px solid var(--k-ln);border-radius:14px;overflow-x:auto}
 .ck table{width:100%;border-collapse:collapse}
 .ck th{font-size:12px;color:var(--k-mu);text-transform:uppercase;letter-spacing:.06em;text-align:left;font-weight:600;padding:12px 16px;border-bottom:1px solid var(--k-ln);white-space:nowrap}
 .ck td{padding:13px 16px;border-bottom:1px solid var(--k-ln2);font-size:14px;color:var(--k-tx)}.ck tbody tr:last-child td{border-bottom:0}
-.ck tbody tr{cursor:pointer}.ck tbody tr:hover td{background:#16223b}.ck tr.last td:first-child{box-shadow:inset 3px 0 #3b82f6}
+.ck tbody tr{cursor:pointer}.ck tbody tr:hover td{background:var(--p-hv)}.ck tr.last td:first-child{box-shadow:inset 3px 0 var(--p-ac)}
 .ck .pn{background:none;border:0;padding:0;color:var(--k-tx);font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-align:left}
 .ck td.mu{color:var(--k-mu);white-space:nowrap}.ck td.cs{display:flex;gap:6px;flex-wrap:wrap}
 .stc[hidden]{display:none}.stc{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
-.stc.ok{background:#12351f;color:#4ade80}.stc.wa{background:#3a2c0b;color:#fbbf24}.stc.er{background:#3b1517;color:#f87171}.stc.nw{background:#132a4a;color:#7cc4ff}.stc.mu{background:#1a2742;color:#9fb0cf}
-.ck .pdel{width:34px;height:34px;border-color:#26365a;color:var(--k-tx);font-size:14px}
+.stc.ok{background:#12351fcc;color:#4ade80}.stc.wa{background:#3a2c0bcc;color:#fbbf24}.stc.er{background:#3b1517cc;color:#f87171}.stc.nw{background:color-mix(in srgb,var(--p-ac) 25%,transparent);color:var(--p-lt)}.stc.mu{background:#ffffff14;color:var(--p-mu)}
+.ck .pdel{width:34px;height:34px;border-color:var(--p-bd2);color:var(--k-tx);font-size:14px}
 .ck .hnone{color:var(--k-mu);padding:18px;margin:0}
-.ck .htip{color:#6b7da0}
+.ck .htip{color:color-mix(in srgb,var(--p-mu) 70%,transparent)}
 .ck .hfeed{background:var(--k-cd);border:1px solid var(--k-ln);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .ck .hfh{display:flex;align-items:center;gap:8px}.ck .hfh b{font-size:16px}.ck .hfh .stc{margin-left:auto}
-.ck #hDot{width:10px;height:10px;border-radius:50%;background:#6b7da0;flex:none}.ck #hDot.on{background:#4ade80;box-shadow:0 0 0 4px #4ade8022}
+.ck #hDot{width:10px;height:10px;border-radius:50%;background:var(--p-mu);opacity:.6;flex:none}.ck #hDot.on{background:#4ade80;opacity:1;box-shadow:0 0 0 4px #4ade8022}
 .ck #hFeed{display:flex;flex-direction:column;gap:4px}
-.ck .fi{display:flex;gap:12px;font-size:14px;text-align:left;background:none;border:0;color:var(--k-tx);padding:6px 4px;border-radius:8px;cursor:pointer;font:inherit;line-height:1.35}.ck .fi:hover{background:#16223b}
+.ck .fi{display:flex;gap:12px;font-size:14px;text-align:left;background:none;border:0;color:var(--k-tx);padding:6px 4px;border-radius:8px;cursor:pointer;font:inherit;line-height:1.35}.ck .fi:hover{background:var(--p-hv)}
 .ck .fi b{color:var(--k-bl);min-width:46px;font-weight:600}.ck .fi small{display:block;color:var(--k-mu);font-size:12.5px}
-.ck .hfs{border-top:1px solid var(--k-ln);padding-top:12px;font-size:13px;color:var(--k-mu)}.ck .hfs button{margin-top:8px;border-radius:8px;background:#1a2742;color:var(--k-tx);border:1px solid #26365a;padding:7px 12px;font:inherit;cursor:pointer}
+.ck .hfs{border-top:1px solid var(--k-ln);padding-top:12px;font-size:13px;color:var(--k-mu)}.ck .hfs button{margin-top:8px;border-radius:8px;background:var(--p-sel);color:var(--k-tx);border:1px solid var(--p-bd2);padding:7px 12px;font:inherit;cursor:pointer}
 .ck .acopy{margin-top:30px}.ck .acopy .alogo-l{display:none!important}.ck .acopy .alogo-d{display:block!important}
-/* ---- Cockpit-Design (dunkel) für das ganze PC-Tool: Marineblau, blaue Akzente ---- */
-:root[data-theme=dark]{--bg:#0b1220;--cd:#111b30;--tx:#e6ebf5;--mu:#9fb0cf;--ln:#1d2a44;--ac:#3b82f6;--ac2:#2563eb;--ch:#1e3a66;--ok:#4ade80;--wa:#fbbf24;--er:#f87171;--grad:linear-gradient(90deg,#3b82f6,#2563eb);--sh:none}
-:root[data-theme=dark] body{background:#0b1220}
-:root[data-theme=dark] header{background:#0e172a;border-bottom:1px solid #1d2a44;box-shadow:none}
-:root[data-theme=dark] header details.menu summary.hp{background:var(--ac);color:#fff}
-:root[data-theme=dark] header>button:not(.s){background:var(--ac);color:#fff;border-color:var(--ac)}
-:root[data-theme=dark] header .hi,:root[data-theme=dark] header details.menu summary.hi{background:#111b30;border-color:#26365a}
-:root[data-theme=dark] #L{background:#0e172a;border-color:#1d2a44}
+/* ---- Cockpit-Design (dunkel) für das ganze PC-Tool ---- */
+:root[data-theme=dark]{--bg:var(--p-bg);--cd:var(--p-cd);--tx:var(--p-tx);--mu:var(--p-mu);--ln:var(--p-ln);--ac:var(--p-ac);--ac2:var(--p-ac2);--ch:var(--p-sel);--ok:#4ade80;--wa:#fbbf24;--er:#f87171;--grad:linear-gradient(90deg,var(--p-ac),var(--p-ac2));--sh:none}
+:root[data-theme=dark] header{background:color-mix(in srgb,var(--p-hd) 72%,transparent);border-bottom:1px solid var(--p-ln);box-shadow:none;backdrop-filter:blur(10px)}
+:root[data-theme=dark] header details.menu summary.hp{background:var(--p-ac);color:#fff}
+:root[data-theme=dark] header>button:not(.s){background:var(--p-ac);color:#fff;border-color:var(--p-ac)}
+:root[data-theme=dark] header .hi,:root[data-theme=dark] header details.menu summary.hi{background:var(--p-cd);border-color:var(--p-bd2)}
+:root[data-theme=dark] #L{background:color-mix(in srgb,var(--p-hd) 70%,transparent);border-color:var(--p-ln)}
+:root[data-theme=dark] #E{background:transparent}
 :root[data-theme=dark] .it{background:transparent;border:1px solid transparent;border-radius:10px}
-:root[data-theme=dark] .it:hover{background:#16223b}
-:root[data-theme=dark] .it.a{background:#1a2742;border-color:#1a2742;box-shadow:inset 3px 0 var(--ac)}
-:root[data-theme=dark] .box,:root[data-theme=dark] .sum,:root[data-theme=dark] details.ed{border-color:#1d2a44;border-radius:14px}
-:root[data-theme=dark] .box h3{color:#7cc4ff}
-:root[data-theme=dark] input[type=text],:root[data-theme=dark] input[type=password],:root[data-theme=dark] input[type=number],:root[data-theme=dark] input[type=date],:root[data-theme=dark] select,:root[data-theme=dark] input[list],:root[data-theme=dark] textarea{border-color:#26365a}
-:root[data-theme=dark] #st{background:#0b1220;color:#9fb0cf}
+:root[data-theme=dark] .it:hover{background:var(--p-hv)}
+:root[data-theme=dark] .it.a{background:var(--p-sel);border-color:transparent;box-shadow:inset 3px 0 var(--p-ac)}
+:root[data-theme=dark] .box,:root[data-theme=dark] .sum,:root[data-theme=dark] details.ed{border-color:var(--p-ln);border-radius:14px}
+:root[data-theme=dark] .box h3{color:var(--p-lt)}
+:root[data-theme=dark] input[type=text],:root[data-theme=dark] input[type=password],:root[data-theme=dark] input[type=number],:root[data-theme=dark] input[type=date],:root[data-theme=dark] select,:root[data-theme=dark] input[list],:root[data-theme=dark] textarea{border-color:var(--p-bd2);background:color-mix(in srgb,var(--p-bg) 80%,transparent)}
+:root[data-theme=dark] #st{background:transparent;color:var(--p-mu)}
+/* Design: Farbschema-Auswahl + Übernehmen */
+.ckpal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ckpal button,.ckown{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit;cursor:pointer;min-height:44px;text-align:left}
+.ckpal i{width:26px;height:26px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px #ffffff30}.ckpal button[aria-pressed=true],.ckown.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.ckown input{width:30px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.cksave{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 0;background:var(--bg);border-top:1px solid var(--ln);flex-wrap:wrap}.cksave span{color:var(--mu);font-size:13px;flex:1;min-width:200px}
+.cksave .ckok{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:0 20px;min-height:42px;font-weight:700;cursor:pointer}.cksave .ckok:disabled{opacity:.4;cursor:default}
+:root[data-theme=dark] #themeBox .sws,:root[data-theme=dark] #themeBox h4:has(+ .sws){display:none}
 /* Menüleiste oben */
 #tNav{display:flex;gap:2px;margin-left:10px;min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}#tNav::-webkit-scrollbar{display:none}
 #tNav button{background:transparent;border:0;color:inherit;opacity:.8;padding:8px 12px;border-radius:9px;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;min-height:40px}
@@ -272,7 +288,7 @@ header .ht{flex:0 1 auto;max-width:300px}header .ht b{max-width:300px}
 header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}header .ht small{overflow:hidden;text-overflow:ellipsis}
 .chip.bad[aria-pressed=true]{background:color-mix(in srgb,var(--er) 18%,transparent);border-color:var(--er);color:var(--er)}
 :root[data-theme=dark] .chip.bad[aria-pressed=true]{background:#3b1517;border-color:#f87171;color:#fca5a5}
-:root[data-theme=dark] .warn{background:#2a2108;border:1px solid #5c4511;color:#fcd34d}:root[data-theme=dark] .warn.e{background:#2c1214;border-color:#7f1d1d;color:#fca5a5}:root[data-theme=dark] .warn.i{background:#111b30;border-color:#26365a;color:var(--tx)}
+:root[data-theme=dark] .warn{background:#2a2108;border:1px solid #5c4511;color:#fcd34d}:root[data-theme=dark] .warn.e{background:#2c1214;border-color:#7f1d1d;color:#fca5a5}:root[data-theme=dark] .warn.i{background:var(--cd);border-color:var(--p-bd2);color:var(--tx)}
 
 /* ohne Scan: ganze Breite */
 .two.nos{grid-template-columns:minmax(300px,1fr) minmax(400px,1.1fr)}
@@ -353,10 +369,10 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 11:44<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 12:33<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
-    <div data-p="design"><h3>Design</h3><div id="themeBox" style="max-width:520px"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
+    <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
     <div data-p="pdf"><h3>PDF &amp; Export</h3><div class="g"><label class="t">Fotoseite im Export<select id="photoMode"><option value="always">immer (leere Felder, wenn keine Fotos)</option><option value="ifany">nur wenn Fotos vorhanden</option><option value="never">nie</option></select></label></div>
       <p>«Projekt-PDF» (oben) erstellt ein PDF mit Titelblatt, anklickbarem Inhaltsverzeichnis und allen Schächten. Fotos werden auf 300 dpi verkleinert. In der Fusszeile stehen Ersteller und Unterschrift (aus «Firma &amp; Mitarbeiter»).</p>
       <p>Projekt-PDF in der Sicherung: Menü ⤓ → Häkchen «Sicherung mit Projekt-PDF».</p></div>
@@ -369,7 +385,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 11:44. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 12:33. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw ck">
@@ -4628,6 +4644,33 @@ const APP_ZG={"url":"https://schacht-zugang.uavseren.workers.dev","pub":{"kty":"
 /* PC-Tool: Standard-Design ist das dunkle Cockpit (umstellbar unter Einstellungen → Design) */
 THEME_DEF.mode='dark';
 /* Einmalig (Cockpit-Design, 14.12.2026): auch PCs mit gespeichertem «Hell»/«Automatisch» auf «Dunkel» umstellen – danach frei wählbar */
+window.addEventListener('pagehide',()=>{try{ckRevert()}catch(e){}});
+/* Cockpit-Farbschemas und Hintergrund-Effekte (Einstellungen → Design). Änderungen sind zuerst Vorschau, «Übernehmen» speichert. */
+const CK_PALS={navy:['Marineblau','#0b1220','#111b30','#1d2a44','#9fb0cf','#3b82f6','#2563eb','#0e172a','#3b82f6','#8b5cf6','#7cc4ff'],
+  graphit:['Graphit','#111214','#1a1c20','#2a2d33','#a3a8b3','#64748b','#475569','#16181b','#94a3b8','#64748b','#cbd5e1'],
+  bordeaux:['Bordeaux','#140a10','#1f1018','#3a1c2b','#c4a3b4','#b8336a','#8c2a5a','#1a0d14','#b8336a','#f59e0b','#f0a6c6'],
+  petrol:['Petrol','#071416','#0d2024','#173539','#9cc3c4','#0d9488','#0f766e','#0a1a1d','#14b8a6','#3b82f6','#5eead4'],
+  violett:['Violett','#0f0b1c','#181230','#2a2150','#b4a8d6','#7c3aed','#6d28d9','#130e25','#8b5cf6','#ec4899','#c4b5fd'],
+  wald:['Waldgrün','#0a130e','#112018','#1d3527','#a3c4ae','#16a34a','#15803d','#0d1912','#22c55e','#14b8a6','#86efac']};
+const CK_FX=[['aurora','Aurora'],['raster','Technik-Raster'],['verlauf','Verlauf'],['ohne','Ohne Effekt']];
+THEME_DEF.pal='navy';THEME_DEF.fx='aurora';THEME_DEF.pc='#3b82f6';
+function ckPal(t){if(t.pal==='eigen'&&/^#[0-9a-f]{6}$/i.test(t.pc||'')){const c=t.pc;return['Eigene Farbe',hexMix(c,'#05070a',.9),hexMix(c,'#0b0e14',.82),hexMix(c,'#0b0e14',.68),hexMix(hexMix(c,'#808080',.6),'#ffffff',.45),c,hexMix(c,'#000000',.22),hexMix(c,'#05070a',.86),c,hexMix(c,'#ffffff',.35),hexMix(c,'#ffffff',.55)]}return CK_PALS[t.pal]||CK_PALS.navy}
+function ckApply(){const t=Theme.get(),p=ckPal(t),r=document.documentElement;['bg','cd','ln','mu','ac','ac2','hd','g1','g2','lt'].forEach((k,i)=>r.style.setProperty('--p-'+k,p[i+1]));
+  r.dataset.fx=CK_FX.some(f=>f[0]===t.fx)?t.fx:'aurora';if(r.dataset.theme==='dark'){r.style.removeProperty('--ac');r.style.removeProperty('--ch')}}
+{const oa=Theme.apply;Theme.apply=function(){oa.call(Theme);try{ckApply()}catch(e){}}}
+let CK_SNAP=null;const ckRaw=()=>localStorage.getItem('pf_theme')||'';
+function ckSnap(){CK_SNAP=ckRaw();ckMsg()}
+function ckRevert(){if(CK_SNAP!==null&&ckRaw()!==CK_SNAP){if(CK_SNAP)localStorage.setItem('pf_theme',CK_SNAP);else localStorage.removeItem('pf_theme');Theme.apply();try{themeUI($('themeBox'));ckUI()}catch(e){}}CK_SNAP=null}
+function ckMsg(ok){const b=$('ckSave');if(!b)return;const dirty=CK_SNAP!==null&&ckRaw()!==CK_SNAP;b.innerHTML='';const bt=document.createElement('button');bt.type='button';bt.className='ckok';bt.textContent='✓ Übernehmen';bt.disabled=!dirty;
+  bt.onclick=()=>{CK_SNAP=ckRaw();ckMsg(true)};const s=document.createElement('span');s.textContent=ok?'Übernommen – das Design ist gespeichert.':dirty?'Vorschau – mit «Übernehmen» speichern. Ohne Übernehmen wird beim Schliessen alles zurückgesetzt.':'Farbe, Hintergrund und Darstellung wählen – die Änderung ist zuerst nur eine Vorschau.';b.append(bt,s)}
+function ckUI(){const box=$('ckBox');if(!box)return;const t=Theme.get(),up=(k,v)=>{const x=Theme.get();x[k]=v;Theme.set(x);ckUI();ckMsg()};box.innerHTML='';const w=document.createElement('div');w.className='thm';box.appendChild(w);
+  const h1=document.createElement('h4');h1.textContent='Farbschema (dunkles Design)';const sw=document.createElement('div');sw.className='ckpal';
+  for(const[k,p]of Object.entries(CK_PALS)){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(t.pal===k));b.innerHTML='<i style="background:linear-gradient(135deg,'+p[8]+','+p[9]+'),'+p[1]+'"></i>'+p[0];b.onclick=()=>up('pal',k);sw.appendChild(b)}
+  const own=document.createElement('label');own.className='ckown'+(t.pal==='eigen'?' on':'');const ci=document.createElement('input');ci.type='color';ci.value=/^#[0-9a-f]{6}$/i.test(t.pc||'')?t.pc:'#3b82f6';ci.oninput=()=>{const x=Theme.get();x.pal='eigen';x.pc=ci.value;Theme.set(x);own.classList.add('on');sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));ckMsg()};
+  own.append(ci,document.createTextNode(' Eigene Farbe'));sw.appendChild(own);
+  const h2=document.createElement('h4');h2.textContent='Hintergrund-Effekt';const sg=document.createElement('div');sg.className='seg';
+  for(const[k,l]of CK_FX){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String((t.fx||'aurora')===k));b.onclick=()=>up('fx',k);sg.appendChild(b)}
+  w.append(h1,sw,h2,sg);if(document.documentElement.dataset.theme!=='dark'){const n=document.createElement('p');n.style.cssText='margin:8px 0 0;font-size:12.5px;color:var(--mu)';n.textContent='Farbschema und Effekt gelten im dunklen Design (unten «Dunkel» wählen); die Startseite zeigt sie immer.';w.appendChild(n)}}
 try{if(localStorage.getItem('pf_ck1')!=='1'){const t=Theme.get();if(t.mode!=='dark'){t.mode='dark';lsSave('pf_theme',t)}localStorage.setItem('pf_ck1','1')}}catch(e){}
 Theme.apply();
 /* ======================================================================
@@ -4768,10 +4811,10 @@ $('key').value=LS.get('pf_key','');$('model').value=LS.get('pf_model','claude-so
 const saveSettings=()=>{LS.set('pf_model',$('model').value);LS.set('pf_par',$('par').value);LS.set('pf_pm',$('photoMode').value);LS.set('pf_rem',$('rem').checked?'1':'0');if($('rem').checked)LS.set('pf_key',$('key').value.trim());else LS.del('pf_key');updBtns()};
 ['key','model','par','photoMode','rem'].forEach(i=>$(i).addEventListener('change',saveSettings));
 /* Menü (☰): Firma & Mitarbeiter, Design, PDF, Handschrift, Daten, Info */
-function setTab(t){document.querySelectorAll('#set .mn button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('#set .mb>div[data-p]').forEach(d=>d.classList.toggle('on',d.dataset.p===t));try{localStorage.setItem('pf_menu',t)}catch(e){}}
-async function openSet(t){$('set').hidden=false;setTab(t||localStorage.getItem('pf_menu')||'firma');themeUI($('themeBox'));
+function setTab(t){if(t!=='design'&&localStorage.getItem('pf_menu')==='design')ckRevert();if(t==='design'&&CK_SNAP===null&&!$('set').hidden)ckSnap();document.querySelectorAll('#set .mn button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('#set .mb>div[data-p]').forEach(d=>d.classList.toggle('on',d.dataset.p===t));try{localStorage.setItem('pf_menu',t)}catch(e){}}
+async function openSet(t){$('set').hidden=false;setTab(t||localStorage.getItem('pf_menu')||'firma');themeUI($('themeBox'));ckUI();if(CK_SNAP===null)ckSnap();else ckMsg();
   if(navigator.storage&&navigator.storage.estimate){try{const e=await navigator.storage.estimate();$('stor').textContent=`Belegt im Browser: ${(e.usage/1048576).toFixed(0)} MB von ca. ${(e.quota/1073741824).toFixed(1)} GB.`}catch(x){}}}
-const closeSet=()=>{$('set').hidden=true};
+const closeSet=()=>{ckRevert();$('set').hidden=true};
 $('bSet').onclick=()=>$('set').hidden?openSet():closeSet();$('setX').onclick=closeSet;
 $('set').addEventListener('mousedown',e=>{if(e.target===$('set'))closeSet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('set').hidden&&!document.querySelector('.dlg'))closeSet()});
@@ -5956,7 +5999,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 11:44')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 12:33')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
