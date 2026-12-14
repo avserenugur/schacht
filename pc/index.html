@@ -286,6 +286,11 @@ header .alogo{display:block;margin:2px 0 3px}header .alogo-l{display:none!import
 .ck .hdone .htab{margin-top:6px;opacity:.85}.ck td .pact{display:flex;gap:6px;justify-content:flex-end}
 .tag.nh{background:var(--ac);font-weight:700;letter-spacing:.02em}.it.nh{box-shadow:inset 3px 0 var(--ac)}
 .nhh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 4px 8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--tx);font-size:13px;font-weight:600}
+/* PDF-Vorschau (ganzes Projekt) */
+.pvw{position:fixed;inset:0;z-index:80;background:#05070cf2;display:flex;flex-direction:column}
+.pvh{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--p-hd);border-bottom:1px solid var(--p-ln);color:#e6ebf5}.pvh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pvh .pvn{color:#9fb0cf;font-size:13px;margin-right:auto;white-space:nowrap}
+.pvh button{border-radius:10px;height:40px;padding:0 16px;font-weight:600;cursor:pointer}.pvh .pvs{background:var(--p-ac);color:#fff;border:0}
+.pvb{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:18px;padding:22px}.pvb canvas{width:min(900px,94vw);height:auto;background:#fff;box-shadow:0 8px 30px #0008;border-radius:4px}
 /* Menüleiste oben */
 #tNav{display:flex;gap:2px;margin-left:10px;min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}#tNav::-webkit-scrollbar{display:none}
 #tNav button{background:transparent;border:0;color:inherit;opacity:.8;padding:8px 12px;border-radius:9px;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;min-height:40px}
@@ -381,7 +386,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 13:38<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 13:41<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -397,7 +402,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 13:38. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 13:41. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw ck">
@@ -4962,6 +4967,7 @@ async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all(
     tr.innerHTML='<td><button class="pn">'+esc(p.name)+'</button></td><td>'+l.length+'</td><td>'+nPh+'</td><td class="cs">'+ch+'</td><td class="mu">'+dd(t)+'</td><td><div class="pact"></div></td>';
     tr.onclick=async()=>{if(!PRJ||PRJ.id!==p.id)await openProject(p.id);else await showHome(false)};
     const pa=tr.querySelector('.pact');
+    pa.appendChild(btn('📄','PDF des ganzen Projekts «'+p.name+'» – Vorschau und Speichern',()=>homePdf(p)));
     pa.appendChild(p.done?btn('↺','«'+p.name+'» wieder zu den aktiven Projekten',()=>setDone(p,false)):btn('✓','«'+p.name+'» als fertig ablegen',()=>setDone(p,true)));
     pa.appendChild(btn('🗑','Projekt «'+p.name+'» löschen',()=>deleteProject(p,l.length,nPh,true)));
     (p.done?$('hDone'):L).appendChild(tr)}
@@ -5930,8 +5936,25 @@ const usable=()=>sorted(D.filter(d=>d.st==='k'||d.st==='u'));
 async function guard(fn,msg){try{busy=true;updBtns();status(msg);await fn()}catch(e){status('Fehler: '+quotaMsg(e),true);console.error(e)}finally{busy=false;progress(0,null);updBtns()}}
 const exportOne=d=>guard(async()=>{await flushSave();download(pdfBlob(await buildPdf([d])),fname(d));status('PDF exportiert: '+fname(d))},'PDF wird erstellt …');
 const previewOne=d=>guard(async()=>{const b=pdfBlob(await buildPdf([d]));const lib=await getPdfjs();const doc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise;const pg=await doc.getPage(1);const vp=pg.getViewport({scale:1.6});const c=canvasOf(vp.width,vp.height);await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;showModal(c.toDataURL('image/jpeg',.9));doc.destroy();status('Vorschau geöffnet (Klick oder Esc schliesst).')},'Vorschau wird erstellt …');
+/* Startseite: PDF des ganzen Projekts erstellen, als Vorschau zeigen und bei Wunsch speichern – ohne das Projekt zu öffnen */
+const PDF_ASK='Sind Sie sicher, dass Sie das PDF des gesamten Projekts erstellen wollen?';
+async function homePdf(p){if(busy)return;await flushSave();const es=(await IDB.byPid('entries',p.id)).filter(d=>d.st==='k'||d.st==='u');
+  if(!es.length){alert('Im Projekt «'+p.name+'» gibt es noch keine fertigen Schachtprotokolle für ein PDF.');return}
+  if(!confirm(PDF_ASK+'\n\n«'+p.name+'»'+(p.nr?' (Nr. '+p.nr+')':'')+' – '+es.length+' Schächte'))return;
+  let bytes=null;await guard(async()=>{const l=sorted(es);bytes=await makePdf(l,{cover:l.length>1?{project:p.name,nr:p.nr||''}:null,prjNr:p.nr||'',photoMode:$('photoMode').value,title:pdfNameProject(p.name,p.nr).slice(0,-4),
+    onProgress:async(n,t)=>{if(t>1){progress(n,t);if(n%5===0){status('PDF wird erstellt: '+n+' / '+t);await sleep(0)}}}});progress(0,null);status('PDF erstellt – Vorschau geöffnet.')},'PDF wird erstellt …');
+  if(bytes)pdfPreview(bytes,pdfNameProject(p.name,p.nr))}
+async function pdfPreview(bytes,name){const w=document.createElement('div');w.className='pvw';let open=true;
+  w.innerHTML='<div class="pvh"><b></b><span class="pvn">Seiten werden geladen …</span><button class="pvs">💾 PDF speichern</button><button class="s pvx">✕ Schliessen</button></div><div class="pvb"></div>';
+  w.querySelector('b').textContent=name;const close=()=>{open=false;w.remove();document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')close()};
+  w.querySelector('.pvx').onclick=close;w.querySelector('.pvs').onclick=()=>{download(pdfBlob(bytes),name);status('💾 «'+name+'» gespeichert (Downloads).')};
+  document.addEventListener('keydown',esc_);document.body.appendChild(w);
+  try{const lib=await getPdfjs(),doc=await lib.getDocument({data:new Uint8Array(bytes).slice()}).promise,B=w.querySelector('.pvb'),N=w.querySelector('.pvn');
+    for(let i=1;i<=doc.numPages&&open;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.5}),c=canvasOf(vp.width,vp.height);await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      if(!open)break;B.appendChild(c);N.textContent=(i<doc.numPages?'Seite '+i+' von '+doc.numPages+' geladen …':doc.numPages+' Seiten')}
+    doc.destroy()}catch(e){console.error(e);w.querySelector('.pvn').textContent='Vorschau nicht möglich – das PDF lässt sich trotzdem speichern.'}}
 const prjFile=s=>(PRJ?PRJ.name:'Suhr').replace(/[^\w.\-äöüÄÖÜ]+/g,'_');
-$('bAll').onclick=()=>guard(async()=>{await flushSave();const l=usable();download(pdfBlob(await buildPdf(l,true)),pdfNameProject(PRJ.name,PRJ.nr));status(`Projekt-PDF mit Titelblatt, Inhaltsverzeichnis und ${l.length} Schächten exportiert.`)},'PDF wird erstellt …');
+$('bAll').onclick=()=>{if(!confirm(PDF_ASK))return;guard(async()=>{await flushSave();const l=usable();download(pdfBlob(await buildPdf(l,true)),pdfNameProject(PRJ.name,PRJ.nr));status(`Projekt-PDF mit Titelblatt, Inhaltsverzeichnis und ${l.length} Schächten exportiert.`)},'PDF wird erstellt …')};
 $('bZip').onclick=()=>guard(async()=>{await flushSave();const l=usable(),zip=new JSZip(),used={};let n=0;
   for(const d of l){let nm=fname(d);if(used[nm]){used[nm]++;nm=nm.replace(/\.pdf$/,'_'+used[nm]+'.pdf')}else used[nm]=1;zip.file(nm,await buildPdf([d]));status(`ZIP wird erstellt: ${++n} / ${l.length}`);progress(n,l.length);await sleep(0)}
   const z=await zip.generateAsync({type:'blob',compression:'STORE'});progress(0,null);download(z,pdfNameProject(PRJ.name,PRJ.nr).replace(/\.pdf$/,'_einzeln.zip'));status(`${l.length} einzelne PDFs als ZIP exportiert.`)},'ZIP wird erstellt …');
@@ -6112,7 +6135,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 13:38')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 13:41')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
