@@ -278,6 +278,12 @@ body.home header details.menu summary.hp,body.home header>button:not(.s){backgro
 .cksave .ckok{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:0 20px;min-height:42px;font-weight:700;cursor:pointer}.cksave .ckok:disabled{opacity:.4;cursor:default}
 :root[data-theme=dark] #themeBox .sws,:root[data-theme=dark] #themeBox h4:has(+ .sws){display:none}
 header .alogo{display:block;margin:2px 0 3px}header .alogo-l{display:none!important}header .alogo-d{display:block!important}
+/* Projekt-Anfragen vom Handy + fertige Projekte */
+.ck .hreq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--p-ac) 55%,transparent);background:color-mix(in srgb,var(--p-ac) 14%,var(--k-cd));box-shadow:0 0 0 3px color-mix(in srgb,var(--p-ac) 12%,transparent)}
+.ck .hreq .hri{font-size:26px}.ck .hreq>div{flex:1;min-width:240px}.ck .hreq b{display:block;font-size:15.5px}.ck .hreq small{display:block;color:var(--k-mu);font-size:13px;margin-top:3px}
+.ck .hreq button{border-radius:10px;height:40px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--p-bd2);background:var(--k-cd);color:var(--k-tx)}.ck .hreq button.ok{background:linear-gradient(135deg,var(--p-ac),var(--p-ac2));border:0;color:#fff}
+.ck .hdone{margin-top:16px}.ck .hdone summary{cursor:pointer;color:var(--k-mu);font-weight:600;font-size:14px;padding:8px 4px;list-style:none;display:flex;align-items:center;gap:8px}.ck .hdone summary::-webkit-details-marker{display:none}.ck .hdone summary::before{content:"▸";transition:transform .15s}.ck .hdone[open] summary::before{transform:rotate(90deg)}
+.ck .hdone .htab{margin-top:6px;opacity:.85}.ck td .pact{display:flex;gap:6px;justify-content:flex-end}
 /* Menüleiste oben */
 #tNav{display:flex;gap:2px;margin-left:10px;min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}#tNav::-webkit-scrollbar{display:none}
 #tNav button{background:transparent;border:0;color:inherit;opacity:.8;padding:8px 12px;border-radius:9px;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;min-height:40px}
@@ -285,7 +291,7 @@ header .alogo{display:block;margin:2px 0 3px}header .alogo-l{display:none!import
 #tNav button[hidden]{display:none}
 header .ht{flex:0 1 auto;max-width:300px}header .ht b{max-width:300px}
 @media(max-width:1180px){#tNav .lb{display:none}#tNav button{font-size:17px;padding:8px 10px}}
-@media(max-width:1600px){body:not(.home) #tNav button:not([data-n=home]):not([data-n=pdf]):not([data-n=send]) .lb{display:none}body:not(.home) #tNav button:not([data-n=home]):not([data-n=pdf]):not([data-n=send]){font-size:17px;padding:8px 10px}}
+@media(max-width:1600px){body:not(.home) #tNav button:not([data-n=home]):not([data-n=pdf]):not([data-n=send]):not([data-n=sync]) .lb{display:none}body:not(.home) #tNav button:not([data-n=home]):not([data-n=pdf]):not([data-n=send]):not([data-n=sync]){font-size:17px;padding:8px 10px}}
 header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}header .ht small{overflow:hidden;text-overflow:ellipsis}
 .chip.bad[aria-pressed=true]{background:color-mix(in srgb,var(--er) 18%,transparent);border-color:var(--er);color:var(--er)}
 :root[data-theme=dark] .chip.bad[aria-pressed=true]{background:#3b1517;border-color:#f87171;color:#fca5a5}
@@ -315,7 +321,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav id="tNav" aria-label="Hauptmenü">
     <button type="button" data-n="home" title="Alle Projekte">🏠<span class="lb"> Übersicht</span></button>
     <button type="button" data-n="pdf" class="pj" title="Projekt-PDF mit allen Schächten">📄<span class="lb"> Projekt-PDF</span></button>
-    <button type="button" data-n="send" class="pj" title="Projekt versenden (SwissTransfer, USB, E-Mail …)">📨<span class="lb"> Versenden</span></button>
+    <button type="button" data-n="send" class="pj" title="Projekt versenden (SwissTransfer, USB, E-Mail …)">📨<span class="lb"> Versenden</span></button><button type="button" data-n="sync" class="pj" title="Neue Protokolle von den Handys jetzt abholen">🔄<span class="lb"> Aktualisieren</span></button>
     <button type="button" data-n="handy" title="Handy-Protokolle (ZIP/TXT) einlesen">📱<span class="lb"> Handy-Dateien</span></button>
     <button type="button" data-n="empf" title="Automatischer Empfang der Handy-Protokolle">📥<span class="lb"> Empfang</span></button>
     <button type="button" data-n="firma" title="Firma &amp; Mitarbeiter">🏢<span class="lb"> Firma</span></button>
@@ -350,6 +356,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <details class="menu hm" id="prjMenu"><summary class="hi" title="Menü">☰</summary><div>
     <div class="mh pj">Dieses Projekt</div>
     <button id="pRen" class="pj">✏️ Projekt umbenennen</button>
+    <button id="pDone" class="pj">✓ Als fertig ablegen</button>
     <button id="pDel" class="d pj">🗑 Projekt löschen …</button>
     <div class="mh">Projekte</div>
     <button id="pNew">＋ Neues Projekt</button>
@@ -370,7 +377,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 12:56<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 13:07<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -386,14 +393,15 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 12:56. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 13:07. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw ck">
   <div class="hhead"><img id="hLogo" alt="Firmenlogo"><div class="hg"><b id="hGreet">Guten Tag</b><span id="hDate"></span></div>
     <div class="hact"><button id="hImp" class="s">📥 Importieren</button><button id="hHandy" class="s">📱 Handy-Dateien</button><button id="hDir" class="s" title="Ganzen Ordner mit JSON-Datei und Bildern einlesen">📂 Ordner einlesen</button><button id="hNew">＋ Neues Projekt</button></div></div>
   <div class="hcols">
-    <div class="hmain"><div class="htab"><table><thead><tr><th style="width:40%">Projekt</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Löschen"></th></tr></thead><tbody id="hList"></tbody></table><p id="hEmpty" class="hnone" hidden>Noch kein Projekt – lege oben eines an.</p></div>
+    <div class="hmain"><div id="hReq"></div><div class="htab"><table><thead><tr><th style="width:40%">Projekt</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Löschen"></th></tr></thead><tbody id="hList"></tbody></table><p id="hEmpty" class="hnone" hidden>Noch kein Projekt – lege oben eines an.</p></div>
+      <details class="hdone" id="hDoneBox" hidden><summary>✓ Fertige Projekte <span class="stc mu" id="hDoneN"></span></summary><div class="htab"><table><thead><tr><th style="width:40%">Projekt</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Aktionen"></th></tr></thead><tbody id="hDone"></tbody></table></div></details>
       <p class="htip">Tipp: Dateien (Scans, PDFs, Handy-Dateien) kannst du auch einfach ins Fenster ziehen – sie kommen ins zuletzt geöffnete Projekt.</p></div>
     <aside class="hfeed"><div class="hfh"><i id="hDot"></i><b>Handy-Eingang live</b><span id="hFeedN" class="stc nw" hidden></span></div><div id="hFeed"></div><div id="hFeedSt" class="hfs"></div></aside>
   </div>
@@ -4913,6 +4921,7 @@ async function deleteProject(p,nE,nPh,fromHome){
   delete FS.dirs[id];delete FS.names[id];if(PRJ&&PRJ.id===id){PRJ=null;D=[];DIRTY.clear()}await IDB.delProject(id);const ps=await loadProjects();
   if(fromHome){await renderHome();topBar()}else if(ps.length)await openProject(ps[0].id);else await createProject('Projekt 1');
   status('Projekt «'+p.name+'» gelöscht.');return true}
+$('pDone').onclick=async()=>{closeMenu();if(!PRJ)return;await setDone(PRJ,!PRJ.done);if(PRJ.done)await showHome(true)};
 $('pDel').onclick=async()=>{closeMenu();if(!PRJ)return;await deleteProject(PRJ,D.length,D.reduce((s,d)=>s+d.ph.length,0),false)};
 document.addEventListener('click',e=>{document.querySelectorAll('details.menu').forEach(m=>{if(!m.contains(e.target))m.open=false});
   const b=e.target.closest('details.menu>div button');if(b)setTimeout(closeMenu,0)});
@@ -4921,7 +4930,7 @@ document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>openSet(b.datas
 $('hNewE').onclick=()=>$('bNewE').click();$('hSend').onclick=()=>$('hoSend').click();$('hOut').onclick=()=>$('hoOut').click();
 /* Kopfzeile + Startseite wie in der Handy-App */
 let HOME=false;
-function navSync(){const q=n=>document.querySelector('#tNav [data-n='+n+']');if(!q('home'))return;q('home').classList.toggle('on',HOME);q('pdf').disabled=!!$('bAll').disabled;q('empf').hidden=!EMPF.url;const z=$('pZg');q('zg').hidden=!z||z.hidden;if(z&&!z.hidden)q('zg').innerHTML=/Firma/.test(z.textContent)?'📱<span class="lb"> Firmen-Handys</span>':'🔐<span class="lb"> Zugänge</span>'}
+function navSync(){const q=n=>document.querySelector('#tNav [data-n='+n+']');if(!q('home'))return;q('home').classList.toggle('on',HOME);q('pdf').disabled=!!$('bAll').disabled;q('empf').hidden=!EMPF.url;if(q('sync'))q('sync').hidden=!EMPF.url;if($('pDone'))$('pDone').textContent=PRJ&&PRJ.done?'↺ Wieder zu den aktiven Projekten':'✓ Als fertig ablegen';const z=$('pZg');q('zg').hidden=!z||z.hidden;if(z&&!z.hidden)q('zg').innerHTML=/Firma/.test(z.textContent)?'📱<span class="lb"> Firmen-Handys</span>':'🔐<span class="lb"> Zugänge</span>'}
 function topBar(){const f=Firm.get();try{navSync()}catch(e){}if(HOME||!PRJ)$('hTitle').innerHTML=appLogo(24);else $('hTitle').textContent=PRJ.name;$('hSub').textContent=HOME||!PRJ?APP_TAG+' · für '+f.name:'Projekt · für '+f.name;$('hBack').hidden=HOME;document.title=(HOME||!PRJ?APP_NAME+' – '+APP_TAG:PRJ.name+' – Schachtprotokoll-Tool')}
 async function showHome(on){if(on)await flushSave();HOME=on;document.body.classList.toggle('home',on);$('home').hidden=!on;document.querySelector('main').hidden=on;closeMenu();topBar();if(on){status('');await renderHome()}}
 async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all('entries'),last=LS.get('pf_last',''),f=Firm.get(),hr=new Date().getHours(),feed=(await META.get('hfeed'))||[],now=Date.now();
@@ -4930,18 +4939,49 @@ async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all(
   $('hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(eOn?' · Empfang aktiv – die Handys senden automatisch hierher.':'');
   const by={};for(const e of es)(by[e.pid]=by[e.pid]||[]).push(e);
   const upd=p=>Math.max(p.updated||0,...(by[p.id]||[]).map(e=>e.upd||0));ps.sort((x,y)=>upd(y)-upd(x));
-  const L=$('hList');L.innerHTML='';$('hEmpty').hidden=!!ps.length;L.closest('table').hidden=!ps.length;
+  const act=ps.filter(p=>!p.done),don=ps.filter(p=>p.done);
+  const L=$('hList');L.innerHTML='';$('hDone').innerHTML='';$('hEmpty').hidden=!!act.length;L.closest('table').hidden=!act.length;
+  $('hDoneBox').hidden=!don.length;$('hDoneN').textContent=don.length;
   const dd=t=>{if(!t)return'–';const d=new Date(t),td=new Date();td.setHours(0,0,0,0);return d>=td?'heute':d>=td-864e5?'gestern':d.toLocaleDateString('de-CH')};
+  const btn=(txt,tit,fn)=>{const b=document.createElement('button');b.className='pdel';b.title=tit;b.setAttribute('aria-label',tit);b.textContent=txt;b.onclick=async ev=>{ev.stopPropagation();if(busy)return;await fn()};return b};
   for(const p of ps){const l=(by[p.id]||[]).filter(e=>e.st!=='x'),c=s=>l.filter(e=>e.st===s).length;let def=0;try{def=l.filter(e=>assess(e).st==='def').length}catch(x){}
     const nPh=l.reduce((s,e)=>s+(e.ph||[]).length,0),t=upd(p),nNew=feed.filter(x=>x.pid===p.id&&now-x.t<864e5).length;
     let ch=(def?'<span class="stc er">'+def+' Mängel</span>':'')+(c('u')?'<span class="stc wa">'+c('u')+' zu prüfen</span>':'')+(c('w')+c('e')?'<span class="stc mu">'+(c('w')+c('e'))+' offen</span>':'')+(nNew?'<span class="stc nw">neu vom Handy</span>':'');
-    if(!ch)ch=l.length?'<span class="stc ok">alles geprüft</span>':'<span class="stc mu">leer</span>';
+    if(!ch)ch=l.length?'<span class="stc ok">alles geprüft</span>':'<span class="stc mu">leer</span>';if(p.done)ch='<span class="stc ok">fertig</span>'+(nNew?'<span class="stc nw">neu vom Handy</span>':'');
     const tr=document.createElement('tr');if(p.id===last)tr.className='last';
-    tr.innerHTML='<td><button class="pn">'+esc(p.name)+'</button></td><td>'+l.length+'</td><td>'+nPh+'</td><td class="cs">'+ch+'</td><td class="mu">'+dd(t)+'</td><td></td>';
+    tr.innerHTML='<td><button class="pn">'+esc(p.name)+'</button></td><td>'+l.length+'</td><td>'+nPh+'</td><td class="cs">'+ch+'</td><td class="mu">'+dd(t)+'</td><td><div class="pact"></div></td>';
     tr.onclick=async()=>{if(!PRJ||PRJ.id!==p.id)await openProject(p.id);else await showHome(false)};
-    const del=document.createElement('button');del.className='pdel';del.title='Projekt «'+p.name+'» löschen';del.setAttribute('aria-label',del.title);del.textContent='🗑';
-    del.onclick=async ev=>{ev.stopPropagation();if(busy)return;await deleteProject(p,l.length,nPh,true)};tr.lastChild.appendChild(del);L.appendChild(tr)}
+    const pa=tr.querySelector('.pact');
+    pa.appendChild(p.done?btn('↺','«'+p.name+'» wieder zu den aktiven Projekten',()=>setDone(p,false)):btn('✓','«'+p.name+'» als fertig ablegen',()=>setDone(p,true)));
+    pa.appendChild(btn('🗑','Projekt «'+p.name+'» löschen',()=>deleteProject(p,l.length,nPh,true)));
+    (p.done?$('hDone'):L).appendChild(tr)}
+  /* Anfragen: neue Projekte, die ein Arbeiter auf dem Handy eröffnet hat */
+  const R=(await META.get('hreq'))||[],H=$('hReq');H.innerHTML='';
+  for(const r of R){const x=document.createElement('div');x.className='hreq';
+    x.innerHTML='<span class="hri">📱</span><div><b>Neues Projekt vom Handy: «'+esc(r.name)+'»</b><small>Eröffnet von '+esc(r.who||'Handy')+' · '+dd(r.t)+(r.n?' · '+r.n+' Protokoll'+(r.n===1?'':'e')+' warten':' · noch keine Protokolle')+' – in die PC-Version aufnehmen?</small></div>';
+    const ok=document.createElement('button');ok.className='ok';ok.textContent='✓ Aufnehmen';ok.onclick=()=>hreqAccept(r.hid);
+    const no=document.createElement('button');no.textContent='Ablehnen';no.onclick=()=>hreqDecline(r.hid);x.append(ok,no);H.appendChild(x)}
   homeFeed(feed,ps,est)}
+/* Fertige Projekte: eigene Sparte auf der Startseite (aufklappbar), damit die Übersicht schlank bleibt */
+async function setDone(p,on){const x=await IDB.get('projects',p.id);if(!x)return;x.done=!!on;x.updated=Date.now();await IDB.put('projects',x);if(PRJ&&PRJ.id===x.id)PRJ.done=x.done;
+  try{folderSoon(x.id)}catch(e){}await loadProjects();if(HOME)await renderHome();topBar();status(on?'✓ «'+x.name+'» liegt jetzt bei den fertigen Projekten.':'↺ «'+x.name+'» ist wieder bei den aktiven Projekten.')}
+/* Projekt-Anfragen: eröffnet ein Arbeiter auf dem Handy ein Projekt, das es am PC noch nicht gibt, fragt der PC zuerst nach.
+   Bis zur Antwort werden die Protokolle dieses Projekts hier auf dem PC zurückgehalten (nicht verloren), beim Aufnehmen alle eingelesen. */
+async function hreqStore(hp,who,blob,n){const R=(await META.get('hreq'))||[];let r=R.find(x=>x.hid===hp.id),neu=false;const key='hpk:'+uid();await META.set(key,blob);
+  if(!r){r={hid:hp.id,name:hp.name||'Handy-Projekt',who:who||'Handy',t:Date.now(),keys:[],n:0};R.unshift(r);neu=true}
+  r.keys.push(key);r.n+=n;await META.set('hreq',R);return neu}
+async function hreqAccept(hid){const R=(await META.get('hreq'))||[],r=R.find(x=>x.hid===hid);if(!r||busy)return;
+  await guard(async()=>{await flushSave();await createProject(r.name);PRJ.handy=[hid];await IDB.put('projects',PRJ);const pid=PRJ.id;let n=0;
+    for(const k of r.keys){const b=await META.get(k);if(b)try{const zip=await JSZip.loadAsync(b),j=JSON.parse(await zip.file('projekt.json').async('string'));if((j.entries||[]).length){await importHandy(zip,j,{auto:true,file:'automatisch von '+r.who});n+=j.entries.length}}catch(e){console.error(e)}
+      await META.set(k,null)}
+    await META.set('hreq',((await META.get('hreq'))||[]).filter(x=>x.hid!==hid));if(!PRJ||PRJ.id!==pid)await openProject(pid);
+    status('✓ Projekt «'+r.name+'» aufgenommen'+(n?' – '+n+' Protokoll(e) übernommen':'')+(FS.root?' und im Speicherordner abgelegt':'')+'. Weitere Protokolle dieses Projekts kommen ab jetzt automatisch.')},'📱 Projekt «'+r.name+'» wird aufgenommen …')}
+async function hreqDecline(hid){const R=(await META.get('hreq'))||[],r=R.find(x=>x.hid===hid);if(!r)return;
+  if(!confirm('Projekt «'+r.name+'» von '+r.who+' NICHT aufnehmen?\n\nDie Protokolle dieses Handy-Projekts werden auf diesem PC nicht übernommen – sie bleiben auf dem Handy und können dort jederzeit von Hand gesendet werden.'))return;
+  for(const k of r.keys)await META.set(k,null);const dc=(await META.get('hdecl'))||[];dc.push(hid);await META.set('hdecl',dc);
+  await META.set('hreq',R.filter(x=>x.hid!==hid));if(HOME)renderHome();status('Projekt «'+r.name+'» wird nicht aufgenommen.')}
+/* «Aktualisieren»: neue Protokolle der Handys sofort abholen */
+async function empfSync(){if(!EMPF.url)return;if(!(await META.get('empf'))){empfSetup();return}await empfPoll(true);if(HOME)renderHome()}
 /* «Handy-Eingang live»: die letzten eingegangenen Handy-Protokolle (automatischer Empfang und eingelesene Handy-Dateien) */
 async function feedAdd(x){try{const f=(await META.get('hfeed'))||[];f.unshift(x);await META.set('hfeed',f.slice(0,40));if(HOME)renderHome()}catch(e){console.warn(e)}}
 function homeFeed(feed,ps,est){const F=$('hFeed'),ids=new Set(ps.map(p=>p.id)),td=new Date();td.setHours(0,0,0,0);F.innerHTML='';
@@ -4957,7 +4997,7 @@ function homeFeed(feed,ps,est){const F=$('hFeed'),ids=new Set(ps.map(p=>p.id)),t
   S.textContent=!EMPF.url?'Handy-Dateien lassen sich über «📱 Handy-Dateien» einlesen.':!est?'Automatischer Empfang ist auf diesem PC nicht eingerichtet.':on?'Verschlüsselt empfangen · Abfrage alle 3 Minuten':EMPF.state==='pending'?'Empfang wartet auf Freigabe durch Ugur Avseren.':EMPF.state?'Dieser PC ist zurzeit nicht der aktive Empfänger.':'Empfang wird geprüft …';
   if(EMPF.url){const bt=document.createElement('button');bt.textContent=est?'Jetzt abfragen':'Empfang einrichten';bt.onclick=()=>est?empfPoll(true):empfSetup();S.appendChild(document.createElement('br'));S.appendChild(bt)}}
 $('hBack').onclick=()=>showHome(true);
-document.querySelectorAll('#tNav [data-n]').forEach(b=>b.onclick=()=>{closeMenu();({home:()=>{if(!HOME)showHome(true)},pdf:()=>$('bAll').click(),send:()=>$('hSend').click(),handy:()=>$('pHandy').click(),empf:()=>$('pEmpf').click(),firma:()=>openSet('firma'),zg:()=>$('pZg').click(),set:()=>openSet(localStorage.getItem('pf_menu')||'design')})[b.dataset.n]()});
+document.querySelectorAll('#tNav [data-n]').forEach(b=>b.onclick=()=>{closeMenu();({home:()=>{if(!HOME)showHome(true)},pdf:()=>$('bAll').click(),send:()=>$('hSend').click(),handy:()=>$('pHandy').click(),empf:()=>$('pEmpf').click(),firma:()=>openSet('firma'),zg:()=>$('pZg').click(),set:()=>openSet(localStorage.getItem('pf_menu')||'design'),sync:()=>empfSync()})[b.dataset.n]()});
 {const o=updBtns;updBtns=function(){const r=o.apply(this,arguments);try{navSync()}catch(e){}return r}}
 $('hNew').onclick=()=>$('pNew').click();$('hImp').onclick=()=>$('pImp').click();$('hHandy').onclick=()=>$('pHandy').click();$('hDir').onclick=()=>$('fDirImp').click();
 $('pDir').onclick=()=>{closeMenu();chooseRoot()};$('pSync').onclick=()=>{closeMenu();rescanRoot()};$('pLoadDir').onclick=()=>{closeMenu();loadProjectFolder()};$('pEmpf').onclick=()=>{closeMenu();empfSetup()};
@@ -5182,15 +5222,20 @@ async function empfPoll(show){if(!EMPF.url||EMPF.busy||busy||inboxBusy||!navigat
     if(lr.status===401){const j=await(await empfApi('/status?dev='+st.dev)).json().catch(()=>({}));empfState(j.status==='ok'?'inactive':j.status||'?');const w=j.status==='pending'?'wartet auf Freigabe durch Ugur Avseren':j.status==='ok'?'dieser PC ist zurzeit nicht der aktive Empfänger':'dieser PC ist als Empfänger gesperrt';
       if(show||EMPF.warned!==w){EMPF.warned=w;status('📥 Automatischer Empfang: '+w+'.',j.status!=='pending')}return}
     if(!lr.ok)return;EMPF.warned='';empfState('ok');const items=(await lr.json()).items||[];if(!items.length){if(show)status('📥 Automatischer Empfang: nichts Neues.');return}
-    await guard(async()=>{const prev=PRJ&&PRJ.id,msgs=[];let warn=false,n=0;await flushSave();
+    await guard(async()=>{const prev=PRJ&&PRJ.id,msgs=[];let warn=false,n=0,nReq=0;await flushSave();
       for(const it of items){const r=await empfApi('/box/get?k='+encodeURIComponent(it.k),{auth:1});if(!r.ok)continue;
-        let zip,j;try{const m=JSON.parse(r.headers.get('x-meta')||'{}'),plain=await empfOpen(st,await r.arrayBuffer(),m);zip=await JSZip.loadAsync(plain);j=JSON.parse(await zip.file('projekt.json').async('string'))}
+        let zip,j,plain;try{const m=JSON.parse(r.headers.get('x-meta')||'{}');plain=await empfOpen(st,await r.arrayBuffer(),m);zip=await JSZip.loadAsync(plain);j=JSON.parse(await zip.file('projekt.json').async('string'))}
         catch(e){console.error(e);msgs.push('Ein Paket von '+(it.name||'?')+' konnte nicht geöffnet werden (anderer Empfänger-Schlüssel?)');warn=true;continue}
         if(!j||j.format!=='pfister-schachtprotokolle'||j.kind!=='handy')continue;
+        {const hp=j.project||{},kn=(await IDB.all('projects')).find(p=>(p.handy||[]).includes(hp.id)||ck(p.name)===ck(hp.name||'')),nE=(j.entries||[]).length;
+          if(!kn){if(((await META.get('hdecl'))||[]).includes(hp.id)){await empfApi('/box/del',{auth:1,json:{k:it.k}});continue}
+            if(await hreqStore(hp,it.name,new Blob([plain]),nE)){nReq++;msgs.push('📱 Neues Projekt «'+(hp.name||'?')+'» von '+(it.name||'Handy')+' – Anfrage auf der Startseite')}
+            await empfApi('/box/del',{auth:1,json:{k:it.k}});continue}
+          if(!nE){await empfApi('/box/del',{auth:1,json:{k:it.k}});continue}}
         const m=await importHandy(zip,j,{auto:true,create:true,file:'automatisch von '+(it.name||'Handy')});if(m===null)continue;if(/Achtung/.test(m))warn=true;
         await empfApi('/box/del',{auth:1,json:{k:it.k}});n++;msgs.push((it.name||'Handy')+': '+m)}
       if(prev&&PRJ&&PRJ.id!==prev)await openProject(prev);
-      status('📥 '+n+' Protokoll(e) automatisch von Handys empfangen'+(FS.root?' und im Speicherordner abgelegt':'')+(msgs.length?' – '+msgs.join(' · '):''),warn)},'📥 Protokolle der Handys werden empfangen …');
+      if(HOME)renderHome();if(!n&&nReq){status(msgs.join(' · '));return}status('📥 '+n+' Protokoll(e) automatisch von Handys empfangen'+(FS.root?' und im Speicherordner abgelegt':'')+(msgs.length?' – '+msgs.join(' · '):''),warn)},'📥 Protokolle der Handys werden empfangen …');
     if(items.length>=50)setTimeout(()=>empfPoll(),2000)}
   catch(e){console.warn('Empfang',e)}finally{EMPF.busy=false}}
 setInterval(()=>{if(!document.hidden)empfPoll()},180e3);window.addEventListener('focus',()=>empfPoll());
@@ -6028,7 +6073,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 12:56')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 13:07')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();

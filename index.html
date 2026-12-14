@@ -1173,7 +1173,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 12:56';
+const BUILD='14.12.2026, 13:07';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1905,6 +1905,12 @@ async function asSync(){if(asBusy||!navigator.onLine||typeof APP_ZG==='undefined
     if(!K.kid)return;                                    /* kein Empfänger freigegeben: Daten bleiben auf dem Handy */
     /* 2. Neue/geänderte Protokolle senden */
     await flush();const ps=await DB.all('projects'),es=await DB.all('entries'),now=Date.now();
+    /* 2a. Neu eröffnete Projekte beim Firmen-PC melden (dort erscheint die Anfrage «Projekt aufnehmen?») */
+    for(const p of ps){const key='prj:'+p.id,x=S[key];if(x&&(x.st==='ok'||x.kid===K.kid))continue;
+      const meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',handover:1,auto:1,announce:1,workers:[],exported:new Date().toISOString(),project:{id:p.id,name:p.name},entries:[],handy:{version:1,project:p,entries:[],settings:null,noPhotos:true}};
+      const z=await asSeal(new Uint8Array(await zipStore([['projekt.json',new TextEncoder().encode(JSON.stringify(meta))]]).arrayBuffer()),K.epub);
+      const r=await fetch(U+'/box/put?dev='+dev+'&kid='+K.kid,{method:'POST',headers:Object.assign({'content-type':'application/octet-stream','x-meta':JSON.stringify({epk:z.epk,iv:z.iv,n:0})},H),body:z.ct});
+      if(!r.ok)break;const j=await r.json();S[key]={u:p.created||1,k:j.k,kid:K.kid,st:'wait'};AS.save();ch++}
     for(const e of es){const u=e.upd||0,x=S[e.id];if(!u||now-u<90e3||(cur&&cur.id===e.id&&dirty))continue;
       if(x&&x.u>=u&&(x.st==='ok'||x.st==='big'||(x.st==='wait'&&x.kid===K.kid)))continue;
       if(!x&&e.sent&&e.sent>=u)continue;                 /* schon von Hand an den PC gesendet und seither unverändert */
