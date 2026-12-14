@@ -1,5 +1,5 @@
-// Offline-Speicher der Handy-App (Version 134b4c42c9)
-const C='schacht-134b4c42c9',FILES=['./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./pdf-lib.js'];
+// Offline-Speicher der Handy-App (Version ca65a1a04f)
+const C='schacht-ca65a1a04f',FILES=['./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./pdf-lib.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('schacht-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin||new URL(q.url).pathname.includes('/pc/'))return;

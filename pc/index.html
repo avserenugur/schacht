@@ -380,7 +380,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 13:12<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 13:26<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -396,12 +396,12 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 13:12. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 13:26. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw ck">
   <div class="hhead"><img id="hLogo" alt="Firmenlogo"><div class="hg"><b id="hGreet">Guten Tag</b><span id="hDate"></span></div>
-    <div class="hact"><button id="hImp" class="s">📥 Importieren</button><button id="hHandy" class="s">📱 Handy-Dateien</button><button id="hDir" class="s" title="Ganzen Ordner mit JSON-Datei und Bildern einlesen">📂 Ordner einlesen</button><button id="hNew">＋ Neues Projekt</button></div></div>
+    <div class="hact"><button id="hImp" class="s">📥 Importieren</button><button id="hHandy" class="s">📱 Handy-Dateien</button><button id="hDir" class="s" title="Ganzen Ordner mit JSON-Datei und Bildern einlesen">📂 Ordner einlesen</button><button id="hMerge" class="s" title="Zwei Projekte zu einem verbinden">🔗 Projekte verbinden</button><button id="hNew">＋ Neues Projekt</button></div></div>
   <div class="hcols">
     <div class="hmain"><div id="hReq"></div><div class="htab"><table><thead><tr><th style="width:40%">Projekt</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Löschen"></th></tr></thead><tbody id="hList"></tbody></table><p id="hEmpty" class="hnone" hidden>Noch kein Projekt – lege oben eines an.</p></div>
       <details class="hdone" id="hDoneBox" hidden><summary>✓ Fertige Projekte <span class="stc mu" id="hDoneN"></span></summary><div class="htab"><table><thead><tr><th style="width:40%">Projekt</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Aktionen"></th></tr></thead><tbody id="hDone"></tbody></table></div></details>
@@ -4968,7 +4968,7 @@ async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all(
     const no=document.createElement('button');no.textContent='Ablehnen';no.onclick=()=>hreqDecline(r.hid);x.append(ok,lk,no);H.appendChild(x)}
   homeFeed(feed,ps,est)}
 /* Fertige Projekte: eigene Sparte auf der Startseite (aufklappbar), damit die Übersicht schlank bleibt */
-async function setDone(p,on){const x=await IDB.get('projects',p.id);if(!x)return;x.done=!!on;x.updated=Date.now();await IDB.put('projects',x);if(PRJ&&PRJ.id===x.id)PRJ.done=x.done;
+async function setDone(p,on){if(on&&!confirm('Projekt «'+p.name+'» als FERTIG ablegen?\n\nEs verschwindet aus der Projektliste und liegt danach auf der Startseite unten unter «✓ Fertige Projekte» (aufklappen). Von dort lässt es sich jederzeit öffnen oder mit ↺ zurückholen.'))return;const x=await IDB.get('projects',p.id);if(!x)return;x.done=!!on;x.updated=Date.now();await IDB.put('projects',x);if(PRJ&&PRJ.id===x.id)PRJ.done=x.done;
   try{folderSoon(x.id)}catch(e){}await loadProjects();if(HOME)await renderHome();topBar();status(on?'✓ «'+x.name+'» liegt jetzt bei den fertigen Projekten.':'↺ «'+x.name+'» ist wieder bei den aktiven Projekten.')}
 /* Projekt-Anfragen: eröffnet ein Arbeiter auf dem Handy ein Projekt, das es am PC noch nicht gibt, fragt der PC zuerst nach.
    Bis zur Antwort werden die Protokolle dieses Projekts hier auf dem PC zurückgehalten (nicht verloren), beim Aufnehmen alle eingelesen. */
@@ -4987,10 +4987,15 @@ async function hreqLink(hid){const R=(await META.get('hreq'))||[],r=R.find(x=>x.
   if(!c)return;await hreqAccept(hid,c.value)}
 /* Zwei Projekte am PC zusammenführen (z. B. am PC begonnen + vom Handy neu angelegt): Schächte und Fotos wandern ins aktuelle Projekt,
    die Verbindung zum Handy-Projekt wird übernommen – spätere Protokolle kommen automatisch hierher. Schächte vom Handy werden als NEU markiert. */
-async function mergeProjects(){if(!PRJ||busy)return;const ps=(await IDB.all('projects')).filter(p=>p.id!==PRJ.id).sort((x,y)=>String(x.name).localeCompare(String(y.name),'de'));
+/* Startseite: zwei Projekte verbinden – zuerst das Projekt wählen, das bleibt, dann das, das hineinkommt */
+async function homeMerge(){if(busy)return;const all=(await IDB.all('projects')).sort((x,y)=>(x.done?1:0)-(y.done?1:0)||String(x.name).localeCompare(String(y.name),'de'));
+  if(all.length<2){alert('Zum Verbinden braucht es mindestens zwei Projekte.');return}
+  const c=await choose('Projekte verbinden – Schritt 1 von 2','Welches Projekt soll <b>bleiben</b>? Hierhin kommen alle Schächte und Fotos des anderen Projekts.',all.map(p=>[p.id,p.name+(p.done?' (fertig)':'')]),(all.find(p=>!p.done)||all[0]).id);
+  if(!c)return;await openProject(c.value);await mergeProjects(true)}
+async function mergeProjects(fromHome){if(!PRJ||busy)return;const ps=(await IDB.all('projects')).filter(p=>p.id!==PRJ.id).sort((x,y)=>String(x.name).localeCompare(String(y.name),'de'));
   if(!ps.length){alert('Es gibt kein anderes Projekt zum Zusammenführen.');return}
-  const c=await choose('Projekte zusammenführen','Alle Schächte und Fotos des gewählten Projekts kommen in <b>«'+esc(PRJ.name)+'»</b>. Das gewählte Projekt wird danach aufgelöst.<br>Ist es mit einem Handy-Projekt verbunden, kommen dessen weitere Protokolle ab jetzt automatisch hierher. Schächte vom Handy sind mit <b>NEU</b> markiert.',ps.map(p=>[p.id,p.name+(p.done?' (fertig)':'')]),ps[0].id);
-  if(!c)return;const X=ps.find(p=>p.id===c.value);if(!X)return;const xe=await IDB.byPid('entries',X.id);
+  const c=await choose(fromHome?'Projekte verbinden – Schritt 2 von 2':'Projekte zusammenführen','Alle Schächte und Fotos des gewählten Projekts kommen in <b>«'+esc(PRJ.name)+'»</b>. Das gewählte Projekt wird danach aufgelöst.<br>Ist es mit einem Handy-Projekt verbunden, kommen dessen weitere Protokolle ab jetzt automatisch hierher. Schächte vom Handy sind mit <b>NEU</b> markiert.',ps.map(p=>[p.id,p.name+(p.done?' (fertig)':'')]),ps[0].id);
+  if(!c){if(fromHome)await showHome(true);return}const X=ps.find(p=>p.id===c.value);if(!X)return;const xe=await IDB.byPid('entries',X.id);
   if(!confirm('«'+X.name+'» ('+xe.filter(e=>e.st!=='x').length+' Schächte) in «'+PRJ.name+'» übernehmen und «'+X.name+'» danach auflösen?'))return;
   await guard(async()=>{await flushSave();const pid=PRJ.id,xb=await IDB.byPid('blobs',X.id);let n=0,dup=[];
     for(const b of xb){b.pid=pid;await IDB.put('blobs',b)}
@@ -5026,7 +5031,7 @@ function homeFeed(feed,ps,est){const F=$('hFeed'),ids=new Set(ps.map(p=>p.id)),t
 $('hBack').onclick=()=>showHome(true);
 document.querySelectorAll('#tNav [data-n]').forEach(b=>b.onclick=()=>{closeMenu();({home:()=>{if(!HOME)showHome(true)},pdf:()=>$('bAll').click(),send:()=>$('hSend').click(),handy:()=>$('pHandy').click(),empf:()=>$('pEmpf').click(),firma:()=>openSet('firma'),zg:()=>$('pZg').click(),set:()=>openSet(localStorage.getItem('pf_menu')||'design'),sync:()=>empfSync()})[b.dataset.n]()});
 {const o=updBtns;updBtns=function(){const r=o.apply(this,arguments);try{navSync()}catch(e){}return r}}
-$('hNew').onclick=()=>$('pNew').click();$('hImp').onclick=()=>$('pImp').click();$('hHandy').onclick=()=>$('pHandy').click();$('hDir').onclick=()=>$('fDirImp').click();
+$('hNew').onclick=()=>$('pNew').click();$('hMerge').onclick=()=>homeMerge();$('hImp').onclick=()=>$('pImp').click();$('hHandy').onclick=()=>$('pHandy').click();$('hDir').onclick=()=>$('fDirImp').click();
 $('pDir').onclick=()=>{closeMenu();chooseRoot()};$('pSync').onclick=()=>{closeMenu();rescanRoot()};$('pLoadDir').onclick=()=>{closeMenu();loadProjectFolder()};$('pEmpf').onclick=()=>{closeMenu();empfSetup()};
 $('bDir').onclick=async()=>{if(FS.root){$('prjMenu').open=true;return}if(FS.pending){if(await connectFolder(FS.pending,true))await guard(async()=>afterSync(await syncFolder()),'Speicherordner wird eingelesen …');return}chooseRoot()};
 
@@ -6101,7 +6106,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 13:12')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 13:26')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
