@@ -247,6 +247,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
     <button id="bLoad">📄 PDF / Scans hinzufügen …<small>Scan-PDFs, Fotos von Protokollen, frühere Protokoll-PDFs mit Fotos</small></button>
     <button id="hNewE">✏️ Schacht ohne Scan anlegen<small>Direkt am PC erfassen – wie in der Handy-App</small></button>
     <button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button>
+    <button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     <hr>
     <button id="bTxt">{ } Textdaten (JSON) übernehmen …<small>Bereits ausgelesene Handschrift</small></button>
     <button id="bRetry" disabled>✍ Fehlende lesen (API)<small>Handschrift der noch nicht gelesenen Seiten</small></button>
@@ -269,6 +270,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
     <div class="mh">Projekte</div>
     <button id="pNew">＋ Neues Projekt</button>
     <button id="pImp">📥 Projekt importieren (ZIP) …</button>
+  <button id="pImpDir">📂 Ordner importieren (JSON + Bilder) …</button>
     <button id="pDir">📁 Speicherordner wählen / wechseln …</button>
     <button id="pSync">📁 Speicherordner neu einlesen</button>
     <button id="pLoadDir">📁 Projekt aus Ordner laden …</button>
@@ -284,7 +286,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 09:46<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 09:59<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="themeBox" style="max-width:520px"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -300,12 +302,12 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 09:46. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 09:59. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw">
   <div class="hc"><img id="hLogo" alt="Logo"><div><b id="hGreet">Guten Tag</b><span id="hDate"></span></div></div>
-  <div class="hact"><button id="hNew">＋ Neues Projekt</button><button id="hImp" class="s">📥 Projekt importieren</button><button id="hHandy" class="s">📱 Handy-Dateien einlesen</button></div>
+  <div class="hact"><button id="hNew">＋ Neues Projekt</button><button id="hImp" class="s">📥 Projekt importieren</button><button id="hHandy" class="s">📱 Handy-Dateien einlesen</button><button id="hDir" class="s" title="Ganzen Ordner mit JSON-Datei und Bildern einlesen">📂 Ordner einlesen</button></div>
   <div class="hsec">Projekte</div>
   <div id="hList" class="pgrid"></div>
   <p class="htip">Tipp: Dateien (Scans, PDFs, Handy-Dateien) kannst du auch einfach ins Fenster ziehen – sie kommen ins zuletzt geöffnete Projekt.</p>
@@ -324,6 +326,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
 <input type="file" id="fScan" accept="application/pdf,.pdf,image/*,.heic,.heif,.tif,.tiff" multiple hidden>
 <input type="file" id="fPh" accept="image/*,.heic,.heif,.tif,.tiff,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pef,.srw,.webp,.avif,.bmp,.gif,.svg,application/pdf,.pdf" multiple hidden>
 <input type="file" id="fPrj" accept=".zip,application/zip,.txt,text/plain" hidden>
+<input type="file" id="fDirImp" webkitdirectory multiple hidden>
 
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
 /*! *****************************************************************************
@@ -2477,7 +2480,7 @@ async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all(
       +(c('k')?'<u class="ok">'+c('k')+' ✓</u>':'')+(c('u')?'<u class="wa">'+c('u')+' ⚠ prüfen</u>':'')+(c('w')+c('e')?'<u>'+(c('w')+c('e'))+' offen</u>':'')+(def?'<u class="er">'+def+' mit Mängeln</u>':'')+'</span></span><em>›</em>';
     b.onclick=async()=>{if(!PRJ||PRJ.id!==p.id)await openProject(p.id);else await showHome(false)};L.appendChild(b)}}
 $('hBack').onclick=()=>showHome(true);
-$('hNew').onclick=()=>$('pNew').click();$('hImp').onclick=()=>$('pImp').click();$('hHandy').onclick=()=>$('pHandy').click();
+$('hNew').onclick=()=>$('pNew').click();$('hImp').onclick=()=>$('pImp').click();$('hHandy').onclick=()=>$('pHandy').click();$('hDir').onclick=()=>$('fDirImp').click();
 $('pDir').onclick=()=>{closeMenu();chooseRoot()};$('pSync').onclick=()=>{closeMenu();rescanRoot()};$('pLoadDir').onclick=()=>{closeMenu();loadProjectFolder()};$('pEmpf').onclick=()=>{closeMenu();empfSetup()};
 $('bDir').onclick=async()=>{if(FS.root){$('prjMenu').open=true;return}if(FS.pending){if(await connectFolder(FS.pending,true))await guard(async()=>afterSync(await syncFolder()),'Speicherordner wird eingelesen …');return}chooseRoot()};
 
@@ -2562,14 +2565,41 @@ const isHandyName=n=>/^Handy_.*\.(txt|json)$/i.test(n);
 async function readPackage(f){if(/\.(txt|json)$/i.test(f.name)){const j=JSON.parse(await f.text());const zip=new JSZip(),b=j.bilder||{};delete j.bilder;
     for(const[id,data]of Object.entries(b))zip.file('bilder/'+id+'.jpg',data,{base64:true});zip.file('projekt.json',JSON.stringify(j));return{zip,j}}
   const zip=await JSZip.loadAsync(f),jf=zip.file('projekt.json');if(!jf)throw new Error('Keine Projekt-Sicherung (projekt.json fehlt).');return{zip,j:JSON.parse(await jf.async('string'))}}
-async function importProjectZip(f){await guard(async()=>{const{zip,j}=await readPackage(f);if(j.format!=='pfister-schachtprotokolle')throw new Error('Unbekanntes Format.');
+async function importProjectZip(f,pre){await guard(async()=>{const{zip,j}=pre||await readPackage(f);if(j.format!=='pfister-schachtprotokolle')throw new Error('Unbekanntes Format.');
   if(j.kind==='handy'){await importHandy(zip,j);return}
   const ps=await IDB.all('projects');let name=j.project.name||'Import';while(ps.some(p=>p.name===name))name+=' (Import)';
   const pid=uid(),map={},P={...j.project,id:pid,name,updated:Date.now()};const ids=new Set();
   j.entries.forEach(d=>{if(d.img)ids.add(d.img);(d.ph||[]).forEach(p=>ids.add(p.id))});let n=0;
   for(const id of ids){const zf=zip.file('bilder/'+id+'.jpg');if(!zf)continue;const b=new Blob([await zf.async('uint8array')],{type:'image/jpeg'});map[id]=uid();await IDB.put('blobs',{id:map[id],pid,blob:b});progress(++n,ids.size);if(n%10===0){status(`Import: Bild ${n} / ${ids.size}`);await sleep(0)}}
   const es=j.entries.map(d=>({...d,id:uid(),pid,img:d.img?map[d.img]||null:null,ph:(d.ph||[]).filter(p=>map[p.id]).map(p=>({...p,id:map[p.id]}))}));
-  delete P.dir;await IDB.putMany('entries',es);await IDB.put('projects',P);progress(0,null);await loadProjects();await openProject(pid);folderSoon(pid);status(`Projekt «${name}» importiert (${es.length} Einträge).`)},'Projekt wird importiert …')}
+  delete P.dir;await IDB.putMany('entries',es);await IDB.put('projects',P);progress(0,null);await loadProjects();await openProject(pid);folderSoon(pid);
+  const miss=ids.size-n;status(`Projekt «${name}» importiert (${es.length} Einträge${n?', '+n+' Bilder':''}).`+(miss?` ${miss} Bild(er) fehlen – den ganzen Ordner mit «📂 Ordner importieren (JSON + Bilder)» wählen.`:''),!!miss)},'Projekt wird importiert …')}
+
+/* Ganzen Ordner einlesen (z. B. entpackte Handy- oder Projekt-Sicherung): projekt.json / Handy_*.json + Bilder.
+   Bilder mit der Foto-ID als Namen (bilder/<id>.jpg) kommen genau dorthin, wo sie hingehören.
+   Andere Bilder werden über die Schachtnummer im Dateinamen zugeordnet (z. B. «2084.001_1.jpg», «Schacht 12 Deckel.jpg»). */
+const IMGX=/\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i;
+$('pDirImp').onclick=$('pImpDir').onclick=()=>{closeMenu();$('fDirImp').click()};
+$('fDirImp').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)importFolder(fl)};
+async function importFolder(fl){
+  const jsons=[],imgs=fl.filter(f=>IMGX.test(f.name));
+  for(const f of fl.filter(f=>/\.(json|txt)$/i.test(f.name))){try{const j=JSON.parse(await f.text());if(j&&j.format==='pfister-schachtprotokolle'&&Array.isArray(j.entries))jsons.push({f,j})}catch(e){}}
+  if(!jsons.length){alert('In diesem Ordner liegt keine ADEK-Datei (projekt.json oder Handy_….json).\n\nBitte den Ordner wählen, in dem die JSON-Datei und der Unterordner «bilder» liegen.');return}
+  const used=new Set();
+  for(const{f,j}of jsons){const zip=new JSZip(),b=j.bilder||{};delete j.bilder;for(const[id,data]of Object.entries(b))zip.file('bilder/'+id+'.jpg',data,{base64:true});
+    const want=new Set();(j.entries||[]).forEach(d=>{if(d.img)want.add(d.img);(d.ph||[]).forEach(p=>want.add(p.id))});
+    for(const im of imgs){const id=im.name.replace(/\.[^.]+$/,'');if(want.has(id)&&!zip.file('bilder/'+id+'.jpg')){zip.file('bilder/'+id+'.jpg',im);used.add(im)}}
+    zip.file('projekt.json',JSON.stringify(j));
+    await importProjectZip(null,{zip,j})}
+  /* übrige Bilder per Schachtnummer im Dateinamen */
+  const rest=imgs.filter(f=>!used.has(f));if(!rest.length||!PRJ)return;
+  const key=s=>String(s||'').toLowerCase().replace(/^0+(?=\d)/,''),nrs=D.filter(d=>d.st!=='x'&&d.nr).map(d=>({d,k:key(d.nr)})).sort((a,b)=>b.k.length-a.k.length);
+  let ok=0,dup=0;const none=[];
+  for(const im of rest){const nm=key(im.name.replace(/\.[^.]+$/,'')),hit=nrs.find(x=>{const i=nm.indexOf(x.k);return i>=0&&!/[\d.]/.test(nm[i-1]||'')&&!/\d/.test(nm[i+x.k.length]||'')&&!(nm[i+x.k.length]==='.'&&/\d/.test(nm[i+x.k.length+1]||''))});
+    if(!hit){none.push(im.name);continue}const r=await addPhotoBlobs(hit.d,[im],im.name);ok+=r.added;dup+=r.dup}
+  renderList();renderEditor();
+  status(`Ordner eingelesen: ${used.size+ok} Bild(er) zugeordnet${dup?', '+dup+' schon vorhanden':''}${none.length?', '+none.length+' ohne passenden Schacht':''}.`,!!none.length);
+  if(none.length)alert(none.length+' Bild(er) konnten keinem Schacht zugeordnet werden (keine passende Schachtnummer im Dateinamen):\n\n'+none.slice(0,15).join('\n')+(none.length>15?'\n…':'')+'\n\nDu kannst sie im Schacht über «Fotos hinzufügen» von Hand anhängen.')}
 
 /* Handy-Protokolle (ZIP aus der Handy-App) in ein Projekt übernehmen: neue Schächte anlegen, geänderte aktualisieren */
 /* opt.auto (Handy-Eingang): ist das Handy-Projekt schon einem Projekt zugeordnet oder gleich benannt, ohne Rückfrage übernehmen.
@@ -3455,7 +3485,7 @@ async function pcZugang(){const w=document.createElement('div');w.className='dlg
       for(const x of it)row(x,st==='pending'?'angefragt '+dt(x.t):dt(x.dt||x.t),acts.filter(a=>!(a[0]==='admin'&&x.admin)).concat(x.admin&&st==='ok'&&x.dev!==me?[['delete','Entfernen','s']]:[]))}}
   draw()}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 09:46')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 09:59')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
