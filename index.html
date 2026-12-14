@@ -1070,7 +1070,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 09:35';
+const BUILD='14.12.2026, 09:46';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1673,7 +1673,9 @@ const zgIsAdmin=()=>!!localStorage.getItem('pf_zg_admin');
 function zgMenu(){if(zgIsAdmin()&&!MENU.find(x=>x[0]==='zugang'))MENU.splice(MENU.length-1,0,['zugang','🔐','Zugänge','Wer die App nutzen darf – freigeben, sperren'])}
 async function zgRecheck(dev){if(!navigator.onLine)return;
   /* Admin-Schlüssel noch gültig? (nach «Gerät verloren» wird er ungültig -> Gerät verliert Admin-Rechte und wird normal geprüft) */
-  if(zgIsAdmin()){try{await zgApi('/admin/list',null,true);return}catch(e){if(!/Admin/.test(e.message))return;localStorage.removeItem('pf_zg_admin');const i=MENU.findIndex(x=>x[0]==='zugang');if(i>=0)MENU.splice(i,1)}}
+  if(zgIsAdmin()){try{const j=await zgApi('/admin/list',null,true),me=(j.list||[]).find(x=>x.dev===dev);if(me&&me.status==='ok'&&me.admin)return;
+      /* eigener Admin-Eintrag gelöscht oder gesperrt -> Admin-Rechte und Freischaltung weg */
+      localStorage.removeItem('pf_zg_admin');localStorage.removeItem('pf_zg_tok');location.reload();return}catch(e){if(!/Admin/.test(e.message))return;localStorage.removeItem('pf_zg_admin');const i=MENU.findIndex(x=>x[0]==='zugang');if(i>=0)MENU.splice(i,1)}}
   try{const r=await zgApi('/status?dev='+dev);
   if(['no','revoked','none'].includes(r.status)){localStorage.removeItem('pf_zg_tok');localStorage.removeItem('pf_zg_wait');location.reload()}
   else if(r.status==='ok'&&r.token){localStorage.setItem('pf_zg_tok',r.token);if(r.admin){localStorage.setItem('pf_zg_admin',r.admin);zgMenu();toast('🔐 Du bist jetzt Admin – ☰ → Zugänge')}}}catch(e){}}
