@@ -231,7 +231,19 @@ button.d{border-radius:999px}
 
 .hb.xp{position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;margin-right:2px;border-radius:50%;background:#ffffff26}
 .hb.xp[data-n]::after{content:attr(data-n);position:absolute;top:-2px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:var(--ac);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 2px 6px #0003}
-.bs .xh{display:flex;align-items:center;gap:12px;margin:0 20px 12px}.bs .xh span{width:44px;height:44px;border-radius:14px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.bs .xh b{display:block;font-size:17px}.bs .xh small{color:var(--mu);font-size:13px}
+.bs .xh{display:flex;align-items:center;gap:12px;margin:0 20px 12px}
+.xt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 16px 8px}
+.xtb{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px!important;min-height:132px;border-radius:18px!important;border:1px solid var(--ln)!important;background:var(--cd)!important;color:var(--tx)!important;box-shadow:var(--sh)!important;font-weight:500}
+.xtb i{font-style:normal;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:6px;background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.xtb.pdf i{background:var(--grad)}.xtb b{font-size:16px}.xtb small{color:var(--mu);font-size:12.5px;line-height:1.3}
+.xtb em{position:absolute;top:12px;right:12px;font-style:normal;background:var(--er);color:#fff;font-size:12px;font-weight:700;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.xtb:disabled{opacity:.55;box-shadow:none!important}.xtb:active:not(:disabled){transform:scale(.98)}
+.xtg{padding:10px 20px 6px!important;border:0!important;margin-top:4px}
+.pdr{text-align:center;padding-top:26px!important}.pdri{width:64px;height:64px;border-radius:20px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.pdrt{display:block;font-size:20px}.pdrn{margin:6px auto 0;font-size:13px;color:var(--mu);word-break:break-all;max-width:320px}
+.pdrm{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0 16px}.pdrm span{background:color-mix(in srgb,var(--ac) 9%,transparent);color:var(--tx);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.pdrb{display:flex;flex-direction:column;gap:8px}.pdrb .big small{font-weight:500;opacity:.8;font-size:13px;margin-left:4px}
+.pdr .lnk{background:none!important;border:0!important;box-shadow:none!important;color:var(--mu)!important;margin-top:8px;min-height:40px;width:100%}.bs .xh span{width:44px;height:44px;border-radius:14px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.bs .xh b{display:block;font-size:17px}.bs .xh small{color:var(--mu);font-size:13px}
 .bs .mi i.bx{width:40px;height:40px;border-radius:12px;background:var(--ch);display:flex;align-items:center;justify-content:center;font-size:19px}
 .bs .gl{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:10px 20px 2px}
 
@@ -1102,18 +1114,21 @@ function projectMenu(){const open=E.filter(unsent).length;
 /* Export-Menü (Symbol oben rechts): Senden, Speichern, PDF */
 const EXP_ICON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
 function exportMenu(){const open=E.filter(unsent).length,{c}=stats(E);
-  const tg=document.createElement('label');tg.className='tg';tg.style.cssText='padding:8px 20px 10px 74px;border:0';tg.innerHTML='<div><b>Projekt-PDF beilegen</b><small>Beim Senden und Speichern zusätzlich das Projekt-PDF in die Datei legen.</small></div><input type="checkbox">';
+  const tg=document.createElement('label');tg.className='tg xtg';tg.innerHTML='<div><b>Projekt-PDF beilegen</b><small>Beim Senden und Speichern zusätzlich das Projekt-PDF in die Datei legen.</small></div><input type="checkbox">';
   const ti=tg.querySelector('input');ti.checked=LS.get('h_pdfzip','0')==='1';ti.onchange=()=>LS.set('h_pdfzip',ti.checked?'1':'0');
-  const hd=document.createElement('div');hd.className='xh';hd.innerHTML=`<span>${EXP_ICON}</span><div><b>Speichern & Senden</b><small>${esc(P.name)} · ${E.length} Schächte${c.def?` · ${c.def} mit Mängeln`:''}</small></div>`;
-  sheetMenu('','',[{node:hd},
-    {g:'Für die PC-Version'},
-    {i:'📤',bx:1,t:open?`Neue Protokolle senden (${open})`:'Neue Protokolle senden',h:open?'Datei fürs PC-Tool – Quick Share, WhatsApp, Mail …':'Alles ist bereits gesendet',off:!open,on:()=>send(E.filter(unsent)),now:true},
+  const hd=document.createElement('div');hd.className='xh';hd.innerHTML=`<span>${EXP_ICON}</span><div><b>Speichern & Senden</b><small>${esc(P.name)}${P.nr?' · Nr. '+esc(P.nr):''} · ${E.length} Schächte</small></div>`;
+  /* Zwei Hauptwege als grosse Kacheln: PDF für den Kunden, Datei fürs Büro */
+  const xt=document.createElement('div');xt.className='xt';
+  xt.innerHTML=`<button type="button" class="xtb pdf"${E.length?'':' disabled'}><i>📄</i><b>Projekt-PDF</b><small>Für den Kunden – mit Titelblatt und Inhaltsverzeichnis</small></button>
+    <button type="button" class="xtb snd"${open?'':' disabled'}><i>📤</i><b>Ans Büro senden</b><small>${open?open+(open===1?' neues Protokoll':' neue Protokolle'):'Alles ist bereits gesendet ✓'}</small>${open?'<em>'+open+'</em>':''}</button>`;
+  const shut=()=>{const w=document.querySelector('.bs:last-of-type');if(w)w.click()};
+  xt.querySelector('.pdf').onclick=()=>{shut();pdfOut(E,true)};xt.querySelector('.snd').onclick=()=>{shut();send(E.filter(unsent))};
+  sheetMenu('','',[{node:hd},{node:xt},
+    {g:'Weitere Möglichkeiten'},
     {i:'💾',bx:1,t:'Ganzes Projekt speichern',h:'Alle Protokolle und Fotos – USB-Stick, SSD oder «Dateien»',off:!E.length,on:()=>saveTo(E),now:true},
-    {i:'↻',bx:1,t:'Alle erneut senden',h:`Alle ${E.length} Protokolle noch einmal als Datei`,off:!E.length,on:()=>send(E),now:true},
-    {node:tg},
-    {g:'Für den Kunden'},
-    {i:'📄',bx:1,t:'Projekt-PDF erstellen',h:'Titelblatt, Inhaltsverzeichnis, alle Protokolle – direkt senden',off:!E.length,on:()=>pdfOut(E,true),now:true},
-    {i:'📊',bx:1,t:'Statistik ansehen',h:'Mängel und Kennzahlen des Projekts',on:()=>go('st='+P.id)}]);
+    {i:'↻',bx:1,t:'Alle erneut senden',h:`Alle ${E.length} Protokolle noch einmal ans Büro`,off:!E.length,on:()=>send(E),now:true},
+    {i:'📊',bx:1,t:'Statistik ansehen',h:'Mängel und Kennzahlen des Projekts',on:()=>go('st='+P.id)},
+    {node:tg}]);
   const h3=document.querySelector('.bs:last-child h3');if(h3)h3.remove()}
 function showExp(){const open=E.filter(unsent).length,x=$('exp');x.hidden=false;x.onclick=exportMenu;if(open)x.dataset.n=open;else delete x.dataset.n}
 
@@ -1191,7 +1206,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 14:59';
+const BUILD='14.12.2026, 15:11';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1600,8 +1615,9 @@ async function pdfOut(list,withCover){await flush();if(!list.length){toast('Kein
   catch(x){busyOff();console.error(x);toast('PDF fehlgeschlagen: '+quota(x),6000);return}busyOff();
   const canSh=navigator.canShare&&navigator.canShare({files:[file]});
   const w=document.createElement('div');w.className='busy';
-  w.innerHTML=`<div class="sheet"><b>📄 PDF ist bereit</b><div class="hint" style="margin-top:4px">${esc(file.name)} · ${mb(file.size)} · ${list.length} Protokoll(e)</div>
-    ${canSh?'<button class="big" data-a="sh">📤 Senden (Mail, WhatsApp …)</button>':''}<button class="${canSh?'s':'big'}" data-a="dl">⬇ Speichern / öffnen</button><button class="s" data-a="x">Schliessen</button></div>`;
+  w.innerHTML=`<div class="sheet pdr"><div class="pdri"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg></div>
+    <b class="pdrt">PDF ist bereit</b><div class="pdrn">${esc(file.name)}</div><div class="pdrm"><span>${list.length===1?'1 Protokoll':list.length+' Protokolle'}</span><span>${mb(file.size)}</span>${withCover&&list.length>1?'<span>mit Titelblatt</span>':''}</div>
+    <div class="pdrb">${canSh?'<button class="big" data-a="sh">📤 Senden <small>Mail, WhatsApp …</small></button>':''}<button class="${canSh?'s':'big'}" data-a="dl">⬇ Speichern / öffnen</button></div><button class="lnk" data-a="x">Schliessen</button></div>`;
   document.body.appendChild(w);
   w.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==='sh'){const r=await tryShare(file);if(r==='ok'){w.remove();toast('PDF gesendet.')}else if(r!=='AbortError')toast('Senden nicht möglich – bitte «Speichern / öffnen».',4000);return}
