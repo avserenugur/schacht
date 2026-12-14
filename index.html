@@ -944,7 +944,7 @@ async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc
   const sigOf=async v=>{const w=Firm.byVis(v);if(!w||!w.sig)return null;if(!(w.sig in sigs)){try{sigs[w.sig]=await doc.embedPng(dataUrlBytes(w.sig))}catch(e){sigs[w.sig]=null}}return sigs[w.sig]};
   const starts=[];
   for(const d of items){starts.push(doc.getPageCount());drawProtocol(doc,F,logo,d,await sigOf(d.vis));if(pm==='always'||(pm==='ifany'&&d.ph.length))await drawPhotos(doc,F,logo,d);n++;if(opt.onProgress)await opt.onProgress(n,items.length)}
-  let first=0;if(opt.cover&&items.length>1)first=drawCoverToc(doc,F,logo,items,starts,opt.cover);
+  const nb=doc.getPageCount();let first=0;if(opt.cover&&items.length>1)first=drawCoverToc(doc,F,logo,items,starts,opt.cover);if(opt.layout)opt.layout({first:doc.getPageCount()-nb,starts:starts.slice(),total:doc.getPageCount()});
   doc.getPages().forEach((p,i)=>{if(i>=first){p.drawText('Seite '+(i+1),{x:MR-36,y:16,size:8,font:F.R});if(opt.prjNr)p.drawText('Projekt-Nr. '+String(opt.prjNr).slice(0,40),{x:ML,y:16,size:8,font:F.R})}});return doc.save()}
 
 /* Titelblatt + Inhaltsverzeichnis (für Projekt-PDFs). Werden vorne eingefügt; gibt 1 zurück (Titelblatt ohne Seitenzahl). */
@@ -1191,7 +1191,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 14:11';
+const BUILD='14.12.2026, 14:33';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
