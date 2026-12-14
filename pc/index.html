@@ -286,6 +286,10 @@ header .alogo{display:block;margin:2px 0 3px}header .alogo-l{display:none!import
 .ck .hdone .htab{margin-top:6px;opacity:.85}.ck td .pact{display:flex;gap:6px;justify-content:flex-end}
 .tag.nh{background:var(--ac);font-weight:700;letter-spacing:.02em}.it.nh{box-shadow:inset 3px 0 var(--ac)}
 .nhh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 4px 8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--tx);font-size:13px;font-weight:600}
+/* Arbeiter je Projekt */
+.hwf{display:flex;align-items:center;gap:10px;margin:0 0 10px}.hwf label{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:14px;color:var(--mu,#9fb0cf)}.hwf select{height:36px;border-radius:10px;padding:0 10px;font-size:14px;min-width:220px}
+.wks{max-width:260px}.wk{display:inline-block;margin:2px 4px 2px 0;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--p-ac,#3b82f6) 18%,transparent);color:inherit;white-space:nowrap}.wk.on{background:var(--p-ac,#3b82f6);color:#fff}
+.pby{display:block;font-size:12px;opacity:.7;margin-top:2px}
 /* PDF-Vorschau (ganzes Projekt) */
 .pvw{position:fixed;inset:0;z-index:80;background:#05070cf2;display:flex;flex-direction:column}
 .pvh{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--p-hd);border-bottom:1px solid var(--p-ln);color:#e6ebf5}.pvh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pvh .pvn{color:#9fb0cf;font-size:13px;margin-right:auto;white-space:nowrap}
@@ -386,7 +390,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 13:41<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 14:01<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -402,15 +406,15 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 13:41. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 14:01. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw ck">
   <div class="hhead"><img id="hLogo" alt="Firmenlogo"><div class="hg"><b id="hGreet">Guten Tag</b><span id="hDate"></span></div>
     <div class="hact"><button id="hImp" class="s">📥 Importieren</button><button id="hHandy" class="s">📱 Handy-Dateien</button><button id="hDir" class="s" title="Ganzen Ordner mit JSON-Datei und Bildern einlesen">📂 Ordner einlesen</button><button id="hMerge" class="s" title="Zwei Projekte zu einem verbinden">🔗 Projekte verbinden</button><button id="hNew">＋ Neues Projekt</button></div></div>
   <div class="hcols">
-    <div class="hmain"><div id="hReq"></div><div class="htab"><table><thead><tr><th style="width:40%">Projekt</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Löschen"></th></tr></thead><tbody id="hList"></tbody></table><p id="hEmpty" class="hnone" hidden>Noch kein Projekt – lege oben eines an.</p></div>
-      <details class="hdone" id="hDoneBox" hidden><summary>✓ Fertige Projekte <span class="stc mu" id="hDoneN"></span></summary><div class="htab"><table><thead><tr><th style="width:40%">Projekt</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Aktionen"></th></tr></thead><tbody id="hDone"></tbody></table></div></details>
+    <div class="hmain"><div id="hReq"></div><div class="hwf"><label>Projekte anzeigen von <select id="hWho"></select></label><span id="hWhoN"></span></div><div class="htab"><table><thead><tr><th style="width:32%">Projekt</th><th>Arbeiter</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Löschen"></th></tr></thead><tbody id="hList"></tbody></table><p id="hEmpty" class="hnone" hidden>Noch kein Projekt – lege oben eines an.</p></div>
+      <details class="hdone" id="hDoneBox" hidden><summary>✓ Fertige Projekte <span class="stc mu" id="hDoneN"></span></summary><div class="htab"><table><thead><tr><th style="width:32%">Projekt</th><th>Arbeiter</th><th>Schächte</th><th>Fotos</th><th>Status</th><th>Geändert</th><th aria-label="Aktionen"></th></tr></thead><tbody id="hDone"></tbody></table></div></details>
       <p class="htip">Tipp: Dateien (Scans, PDFs, Handy-Dateien) kannst du auch einfach ins Fenster ziehen – sie kommen ins zuletzt geöffnete Projekt.</p></div>
     <aside class="hfeed"><div class="hfh"><i id="hDot"></i><b>Handy-Eingang live</b><span id="hFeedN" class="stc nw" hidden></span></div><div id="hFeed"></div><div id="hFeedSt" class="hfs"></div></aside>
   </div>
@@ -4763,7 +4767,7 @@ function dropUrls(keep){for(const[id,u]of URLS)if(!keep||!keep.has(id)){URL.revo
 
 /* ---------------------------------------------------------------- Zustand */
 let PRJ=null,D=[],cur=null,busy=false,reading=false,abortCtl=null,pauseUntil=0,showSkipped=false,dgSel=-1;
-const KEEP=['id','pid','fname','pageNo','hash','src','img','cv','dg','dgAuto','ph','order','gem','str','nr','art','lage','gr','abw','sel','ex','ein','aus','ue','bem','dat','vis','unsure','st','err','note','created','upd','auto','zs','zsAuto','zsArch','hupd','nh','nhw'];
+const KEEP=['id','pid','fname','pageNo','hash','src','img','cv','dg','dgAuto','ph','order','gem','str','nr','art','lage','gr','abw','sel','ex','ein','aus','ue','bem','dat','vis','unsure','st','err','note','created','upd','auto','zs','zsAuto','zsArch','hupd','nh','nhw','hw'];
 const blank=()=>({id:uid(),pid:PRJ.id,src:'scan',fname:'',pageNo:0,hash:'',img:null,cv:null,dg:null,dgAuto:null,ph:[],order:nextOrder(),gem:'Suhr',str:'',nr:'',art:'',lage:'',gr:'',abw:'',sel:{},ex:{},ein:[],aus:['','',''],ue:['','',''],bem:'',dat:'',vis:'',unsure:[],st:'w',err:'',note:'',created:Date.now()});
 const nextOrder=()=>D.reduce((m,d)=>Math.max(m,d.order||0),0)+1;
 const curD=()=>D.find(d=>d.id===cur)||null;
@@ -4919,7 +4923,7 @@ async function openProject(id){await flushSave();const p=await IDB.get('projects
   D=(await IDB.byPid('entries',id)).sort((a,b)=>(a.order||0)-(b.order||0));D.forEach(d=>{d.ph=d.ph||[];d.unsure=d.unsure||[];d.sel=d.sel||{};d.ex=d.ex||{};d.ein=d.ein||[];d.aus=d.aus||['','',''];d.ue=d.ue||['','','']});
   dropUrls();cur=(D.find(d=>d.st!=='x')||{}).id||null;$('prjSel').value=id;if(typeof showHome==='function')await showHome(false);renderList();renderEditor();updBtns();dirMsg();
   const c=s=>D.filter(d=>d.st===s).length;status(D.length?`Projekt «${p.name}»: ${D.length-c('x')} Schächte (${c('k')} ✓, ${c('u')} ⚠, ${c('w')+c('e')} ohne Text). Weitere Scans/PDFs können jederzeit hinzugefügt werden.`:`Projekt «${p.name}» ist leer. Klicke «PDF / Scans hinzufügen» oder ziehe Dateien ins Fenster.`)}
-async function createProject(name){const p={id:uid(),name:name||'Neues Projekt',created:Date.now(),updated:Date.now(),files:[]};await IDB.put('projects',p);await loadProjects();await openProject(p.id);folderSoon(p.id);return p}
+async function createProject(name){const p={id:uid(),name:name||'Neues Projekt',created:Date.now(),updated:Date.now(),files:[],by:'Büro (PC)'};await IDB.put('projects',p);await loadProjects();await openProject(p.id);folderSoon(p.id);return p}
 $('prjSel').onchange=()=>openProject($('prjSel').value);
 const closeMenu=()=>{document.querySelectorAll('details.menu').forEach(m=>m.open=false)};
 $('pNew').onclick=async()=>{closeMenu();const n=prompt('Name des neuen Projekts (z. B. «GEP Suhr Frohdörfli»):','');if(n&&n.trim())await createProject(n.trim())};
@@ -4954,17 +4958,24 @@ async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all(
   $('hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(eOn?' · Empfang aktiv – die Handys senden automatisch hierher.':'');
   const by={};for(const e of es)(by[e.pid]=by[e.pid]||[]).push(e);
   const upd=p=>Math.max(p.updated||0,...(by[p.id]||[]).map(e=>e.upd||0));ps.sort((x,y)=>upd(y)-upd(x));
-  const act=ps.filter(p=>!p.done),don=ps.filter(p=>p.done);
-  const L=$('hList');L.innerHTML='';$('hDone').innerHTML='';$('hEmpty').hidden=!!act.length;L.closest('table').hidden=!act.length;
+  /* Arbeiter je Projekt: wer es eröffnet hat und wer darin Schächte erfasst hat */
+  const W={};for(const p of ps){const s=new Set();if(p.by&&p.by!=='Büro (PC)')s.add(p.by);for(const e of by[p.id]||[]){if(e.st==='x')continue;const w=e.hw||(e.fname==='Handy'?String(e.vis||'').trim():'');if(w)s.add(w)}for(const x of feed)if(x.pid===p.id&&x.who&&!/Handy-Datei|\.(zip|txt|json)$/i.test(x.who))s.add(x.who);W[p.id]=[...s].sort((x,y)=>x.localeCompare(y,'de'))}
+  const allW=[...new Set(Object.values(W).flat())].sort((x,y)=>x.localeCompare(y,'de'));let wf=LS.get('pf_wf','');if(wf&&wf!=='__pc'&&!allW.includes(wf))wf='';
+  {const S=$('hWho');S.innerHTML='<option value="">👷 Alle Arbeiter</option>'+allW.map(w=>'<option'+(w===wf?' selected':'')+'>'+esc(w)+'</option>').join('')+'<option value="__pc"'+(wf==='__pc'?' selected':'')+'>Nur im Büro erstellt</option>';S.value=wf;
+    S.onchange=()=>{LS.set('pf_wf',S.value);renderHome()};$('hWhoN').textContent=''}
+  const wOk=p=>!wf||(wf==='__pc'?!W[p.id].length:W[p.id].includes(wf));
+  const act=ps.filter(p=>!p.done&&wOk(p)),don=ps.filter(p=>p.done&&wOk(p));
+  const L=$('hList');L.innerHTML='';$('hDone').innerHTML='';$('hEmpty').hidden=!!act.length;$('hEmpty').textContent=wf?'Kein aktives Projekt für diese Auswahl.':'Noch kein Projekt – lege oben eines an.';L.closest('table').hidden=!act.length;
   $('hDoneBox').hidden=!don.length;$('hDoneN').textContent=don.length;
   const dd=t=>{if(!t)return'–';const d=new Date(t),td=new Date();td.setHours(0,0,0,0);return d>=td?'heute':d>=td-864e5?'gestern':d.toLocaleDateString('de-CH')};
   const btn=(txt,tit,fn)=>{const b=document.createElement('button');b.className='pdel';b.title=tit;b.setAttribute('aria-label',tit);b.textContent=txt;b.onclick=async ev=>{ev.stopPropagation();if(busy)return;await fn()};return b};
-  for(const p of ps){const l=(by[p.id]||[]).filter(e=>e.st!=='x'),c=s=>l.filter(e=>e.st===s).length;let def=0;try{def=l.filter(e=>assess(e).st==='def').length}catch(x){}
+  for(const p of ps){if(!wOk(p))continue;const l=(by[p.id]||[]).filter(e=>e.st!=='x'),c=s=>l.filter(e=>e.st===s).length;let def=0;try{def=l.filter(e=>assess(e).st==='def').length}catch(x){}
     const nPh=l.reduce((s,e)=>s+(e.ph||[]).length,0),t=upd(p),nNew=feed.filter(x=>x.pid===p.id&&now-x.t<864e5).length;
     let ch=(def?'<span class="stc er">'+def+' Mängel</span>':'')+(c('u')?'<span class="stc wa">'+c('u')+' zu prüfen</span>':'')+(c('w')+c('e')?'<span class="stc mu">'+(c('w')+c('e'))+' offen</span>':'')+(nNew?'<span class="stc nw">neu vom Handy</span>':'');
     if(!ch)ch=l.length?'<span class="stc ok">alles geprüft</span>':'<span class="stc mu">leer</span>';if(p.done)ch='<span class="stc ok">fertig</span>'+(nNew?'<span class="stc nw">neu vom Handy</span>':'');
     const tr=document.createElement('tr');if(p.id===last)tr.className='last';
-    tr.innerHTML='<td><button class="pn">'+esc(p.name)+'</button></td><td>'+l.length+'</td><td>'+nPh+'</td><td class="cs">'+ch+'</td><td class="mu">'+dd(t)+'</td><td><div class="pact"></div></td>';
+    const wl=W[p.id],wh=wl.length?wl.map(w=>'<span class="wk'+(w===wf?' on':'')+'">'+esc(w)+'</span>').join(''):'<span class="mu">Büro</span>';
+    tr.innerHTML='<td><button class="pn">'+esc(p.name)+'</button>'+(p.by&&p.by!=='Büro (PC)'?'<small class="pby">eröffnet von '+esc(p.by)+'</small>':'')+(p.nr?'<small class="pby">Nr. '+esc(p.nr)+'</small>':'')+'</td><td class="wks">'+wh+'</td><td>'+l.length+'</td><td>'+nPh+'</td><td class="cs">'+ch+'</td><td class="mu">'+dd(t)+'</td><td><div class="pact"></div></td>';
     tr.onclick=async()=>{if(!PRJ||PRJ.id!==p.id)await openProject(p.id);else await showHome(false)};
     const pa=tr.querySelector('.pact');
     pa.appendChild(btn('📄','PDF des ganzen Projekts «'+p.name+'» – Vorschau und Speichern',()=>homePdf(p)));
@@ -4988,7 +4999,7 @@ async function hreqStore(hp,who,blob,n){const R=(await META.get('hreq'))||[];let
   if(!r){r={hid:hp.id,name:hp.name||'Handy-Projekt',who:who||'Handy',t:Date.now(),keys:[],n:0};R.unshift(r);neu=true}if(hp.nr)r.nr=String(hp.nr);
   r.keys.push(key);r.n+=n;await META.set('hreq',R);return neu}
 async function hreqAccept(hid,into){const R=(await META.get('hreq'))||[],r=R.find(x=>x.hid===hid);if(!r||busy)return;
-  await guard(async()=>{await flushSave();if(into)await openProject(into);else await createProject(r.name);if(r.nr&&!PRJ.nr)PRJ.nr=r.nr;PRJ.handy=[...new Set([...(PRJ.handy||[]),hid])];await IDB.put('projects',PRJ);const pid=PRJ.id;let n=0;
+  await guard(async()=>{await flushSave();if(into)await openProject(into);else{await createProject(r.name);PRJ.by=r.who||'Handy'}if(r.nr&&!PRJ.nr)PRJ.nr=r.nr;PRJ.handy=[...new Set([...(PRJ.handy||[]),hid])];await IDB.put('projects',PRJ);const pid=PRJ.id;let n=0;
     for(const k of r.keys){const b=await META.get(k);if(b)try{const zip=await JSZip.loadAsync(b),j=JSON.parse(await zip.file('projekt.json').async('string'));if((j.entries||[]).length){await importHandy(zip,j,{auto:true,file:'automatisch von '+r.who});n+=j.entries.length}}catch(e){console.error(e)}
       await META.set(k,null)}
     await META.set('hreq',((await META.get('hreq'))||[]).filter(x=>x.hid!==hid));if(!PRJ||PRJ.id!==pid)await openProject(pid);
@@ -5193,7 +5204,7 @@ async function importHandy(zip,j,opt={}){const ps=(await IDB.all('projects')).so
     const row=a=>[0,1,2].map(i=>String((a||[])[i]==null?'':a[i]).trim());d.ein=(Array.isArray(e.ein)?e.ein:[]).slice(0,6).map(row);d.aus=row(e.aus);d.ue=row(e.ue);
     setDg(d,Array.isArray(e.dg)?e.dg:[]);if(fresh||!d.img){d.src='manual';d.fname='Handy';d.note='Auf dem Handy erfasst'}d.err='';
     d.unsure=(e.unsure||[]).map(String);if(fresh&&d.nr&&D.some(x=>x!==d&&x.st!=='x'&&normNr(x.nr)===normNr(d.nr))){d.unsure.push('Schacht '+d.nr+' gibt es im Projekt schon – doppelt erfasst?');dupNr.push(d.nr)}
-    d.st=d.unsure.length?'u':'k';d.hupd=e.upd||0;if(fresh){d.nh=Date.now();d.nhw=String(opt.file||'Handy').replace(/^automatisch von /,'')}
+    d.st=d.unsure.length?'u':'k';d.hupd=e.upd||0;{const wk=/^automatisch von /.test(opt.file||'')?String(opt.file).replace(/^automatisch von /,''):String(e.vis||'').trim();if(wk&&(fresh||!d.hw))d.hw=wk;if(fresh){d.nh=Date.now();d.nhw=wk||'Handy'}}
     const have=new Set(d.ph.map(p=>p.h));
     for(const p of e.ph||[]){if(p.h&&have.has(p.h))continue;const zf=zip.file('bilder/'+p.id+'.jpg');if(!zf)continue;const b=new Blob([await zf.async('uint8array')],{type:'image/jpeg'}),h=p.h||await hashBytes(await b.arrayBuffer());
       if(have.has(h))continue;have.add(h);d.ph.push({id:await putBlob(b,pid),name:p.name||'Handy-Foto',h});nPh++}
@@ -6135,7 +6146,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 13:41')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 14:01')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
