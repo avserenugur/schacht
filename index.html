@@ -1212,7 +1212,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 17:04';
+const BUILD='14.12.2026, 17:16';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1793,9 +1793,9 @@ async function readHandover(f){let j,img={};
     entries:(j.entries||[]).map((x,i)=>({id:x.id||uid(),pid,src:'manual',created:x.created||Date.now(),upd:x.upd||Date.now(),sent:x.upd||Date.now(),order:x.order??i,gem:x.gem||'',str:x.str||'',nr:x.nr||'',art:x.art||'',lage:x.lage||'',gr:x.gr||'',abw:x.abw||'',
       sel:x.sel||{},ex:x.ex||{},ein:(x.ein&&x.ein.length?x.ein:[]).concat([['','',''],['','','']]).slice(0,Math.max(2,(x.ein||[]).length)),aus:x.aus||['','',''],ue:x.ue||['','',''],dg:x.dg||[],ph:x.ph||[],bem:x.bem||'',dat:x.dat||'',vis:x.vis||''}))}}
 function pickHandover(){const i=document.createElement('input');i.type='file';i.accept='.zip,.txt,.json,application/zip,text/plain,application/json';i.onchange=()=>{if(i.files[0])importHandover(i.files[0])};i.click()}
-async function importHandover(f){busyOn('Datei wird gelesen …');let d;try{d=await readHandover(f)}catch(x){busyOff();toast(x.message||String(x),6000);return}busyOff();
+async function importHandover(f,noAsk){busyOn('Datei wird gelesen …');let d;try{d=await readHandover(f)}catch(x){busyOff();toast(x.message||String(x),6000);return}busyOff();
   const p=d.project,old=await DB.get('projects',p.id);
-  if(!confirm(old?`Das Projekt «${old.name}» ist schon auf diesem Handy.\n\nZusammenführen? Von jedem Protokoll wird der neuere Stand behalten, fehlende Protokolle und Fotos kommen dazu. Nichts wird gelöscht.`
+  if((old||!noAsk)&&!confirm(old?`Das Projekt «${old.name}» ist schon auf diesem Handy.\n\nZusammenführen? Von jedem Protokoll wird der neuere Stand behalten, fehlende Protokolle und Fotos kommen dazu. Nichts wird gelöscht.`
     :`Projekt «${p.name}» mit ${d.entries.length} Protokoll(en) und ${Object.keys(d.img).length} Foto(s) übernehmen?`))return;
   busyOn('Projekt wird übernommen …');let add=0,upd=0,same=0,ph=0;
   try{const now=Date.now();
@@ -1805,7 +1805,7 @@ async function importHandover(f){busyOn('Datei wird gelesen …');let d;try{d=aw
     if(d.settings&&!Firm.workers().length){busyOff();if(confirm('Auf diesem Handy sind noch keine Firma und Mitarbeiter eingerichtet.\nDie Einstellungen aus der Datei übernehmen (Firma, Logo, Mitarbeiter)?'))try{Firm.unpack(d.settings)}catch(x){}}}
   catch(x){busyOff();toast('Übernehmen fehlgeschlagen: '+quota(x),6000);return}
   busyOff();toast(old?`Zusammengeführt: ${add} neu, ${upd} aktualisiert, ${same} unverändert, ${ph} Foto(s) dazu.`:`Projekt «${p.name}» übernommen – ${add} Protokoll(e), ${ph} Foto(s). Du kannst direkt weitermachen.`,6000);
-  if(location.hash==='#p='+p.id)route();else go('p='+p.id)}
+  if(location.hash==='#p='+p.id)route();else go('p='+p.id);return true}
 
 /* ---------- Start ---------- */
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -1983,6 +1983,38 @@ async function asSync(){if(asBusy||!navigator.onLine||typeof APP_ZG==='undefined
   }catch(e){console.warn('Übertragung',e)}finally{asBusy=false;if(ch&&/^#?(p=|$)/.test(location.hash)&&!cur)try{route()}catch(e){}}}
 function asInfo(es){const to=localStorage.getItem('pf_as_to');if(to===null)return'';const n={ok:0,wait:0,big:0};for(const e of es){const s=asSt(e);if(n[s]!=null)n[s]++}
   return to?` Automatische Übertragung an «${to}»: ${n.ok} angekommen, ${n.wait} unterwegs${n.big?', '+n.big+' zu gross (bitte von Hand senden)':''}.`:' Automatische Übertragung: zurzeit kein Empfänger freigegeben – die Protokolle bleiben auf dem Handy.'}
+
+/* ---------- Projekt vom PC empfangen (Briefkasten PC -> Handy) ----------
+   Das Handy hinterlegt beim Zugangs-Server seinen öffentlichen Schlüssel. Ein berechtigter PC (Büro) kann damit ein Projekt
+   gezielt an DIESES Handy senden. Nur dieses Handy kann es öffnen. Beim Abholen erscheint eine Meldung zum Übernehmen. */
+const PBX={skip:new Set(),busy:false};
+async function pbKeys(tok,dev){let k;try{k=JSON.parse(localStorage.getItem('pf_pb_k')||'null')}catch(e){k=null}
+  if(!k||!k.priv){const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),pr=await crypto.subtle.exportKey('jwk',kp.privateKey);k={priv:pr,x:pr.x,y:pr.y,reg:0};localStorage.setItem('pf_pb_k',JSON.stringify(k))}
+  if(Date.now()-(k.reg||0)>864e5){const r=await fetch(APP_ZG.url+'/pbox/key?dev='+dev,{method:'POST',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({epub:{kty:'EC',crv:'P-256',x:k.x,y:k.y}})});
+    if(r.ok){k.reg=Date.now();localStorage.setItem('pf_pb_k',JSON.stringify(k))}}
+  return k}
+async function pbOpen(k,buf,m){const C={name:'ECDH',namedCurve:'P-256'},priv=await crypto.subtle.importKey('jwk',k.priv,C,false,['deriveBits']),pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:m.epk.x,y:m.epk.y,ext:true},C,false,[]);
+  const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pk},priv,256),hk=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('schacht-pbox-v1')},hk,{name:'AES-GCM',length:256},false,['decrypt']);
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:zgB64(m.iv)},key,buf)}
+async function pbPoll(){if(PBX.busy||document.hidden||!navigator.onLine||typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url||document.querySelector('.pbpop,.busy'))return;const tok=localStorage.getItem('pf_zg_tok');if(!tok)return;
+  PBX.busy=true;const dev=zgDev(),U=APP_ZG.url,H={authorization:'Bearer '+tok};
+  try{const k=await pbKeys(tok,dev);const lr=await fetch(U+'/pbox/list?dev='+dev,{headers:H,cache:'no-store'});if(!lr.ok)return;
+    const it=((await lr.json()).items||[]).find(x=>!PBX.skip.has(x.k));if(!it)return;
+    const gr=await fetch(U+'/pbox/get?dev='+dev+'&k='+encodeURIComponent(it.k),{headers:H,cache:'no-store'});if(!gr.ok)return;
+    let file;try{file=new File([await pbOpen(k,await gr.arrayBuffer(),it)],'projekt.zip',{type:'application/zip'})}catch(e){PBX.skip.add(it.k);toast('Ein Projekt vom Büro konnte nicht geöffnet werden (anderer Schlüssel). Bitte im Büro neu senden lassen.',6000);return}
+    const del=no=>fetch(U+'/pbox/del?dev='+dev,{method:'POST',headers:Object.assign({'content-type':'application/json'},H),body:JSON.stringify({k:it.k,no:no?1:0})}).catch(()=>{});
+    const dt=new Date(it.t||Date.now()).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const w=document.createElement('div');w.className='busy zgpop pbpop';
+    w.innerHTML='<div class="sheet zgps"><div class="zgph"><span>📲</span><b>Neues Projekt vom Büro</b><small>Von '+esc(it.from||'Büro')+' · '+dt+'</small></div><div class="zgpl"><div class="zgpr"><div class="zgpt"><b>📁 '+esc(it.prj||'Projekt')+'</b><small>'+(+it.n||0)+((+it.n)===1?' Schacht':' Schächte')+(it.ph?' · '+it.ph+' Fotos':' · ohne Fotos')+'</small></div>'+
+      '<p class="hint" style="margin:10px 0 0">Übernehmen und direkt weiterarbeiten. Ist das Projekt schon auf dem Handy, wird zusammengeführt – nichts geht verloren.</p><div class="zgpa"><button class="big">✓ Übernehmen</button><button class="s">Ablehnen</button></div></div></div><button class="lnk" data-x>Später</button></div>';
+    const[ok,no]=w.querySelectorAll('.zgpa button');
+    ok.onclick=async()=>{w.remove();if(await importHandover(file,true))del(false);else PBX.skip.add(it.k)};
+    no.onclick=async()=>{if(!confirm('Projekt «'+(it.prj||'')+'» ablehnen? Es wird vom Server gelöscht.'))return;w.remove();await del(true);toast('Abgelehnt.')};
+    w.querySelector('[data-x]').onclick=()=>{PBX.skip.add(it.k);w.remove();toast('Kommt beim nächsten Öffnen der App wieder.')};
+    document.body.appendChild(w)}
+  catch(e){console.warn('Projekt-Empfang',e)}finally{PBX.busy=false}}
+setTimeout(pbPoll,4000);setInterval(pbPoll,60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pbPoll,1500)});window.addEventListener('online',()=>setTimeout(pbPoll,3000));
 setTimeout(asSync,6000);setInterval(()=>{if(!document.hidden)asSync()},120e3);
 window.addEventListener('online',()=>setTimeout(asSync,3000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(asSync,2000)});
 zgGate(route);
