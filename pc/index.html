@@ -192,7 +192,8 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
 .hsec{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin:20px 0 10px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
 .pc{text-align:left;background:var(--cd);color:var(--tx);border:1px solid transparent;border-radius:16px;box-shadow:var(--sh);padding:14px 16px;cursor:pointer;display:flex;gap:14px;align-items:center;font:inherit;width:100%}
-.pc:hover{border-color:var(--ac);transform:translateY(-1px)}.pc{transition:transform .12s,border-color .12s}
+.pc:hover{border-color:var(--ac);transform:translateY(-1px)}
+.pcw{display:flex;align-items:center;gap:8px}.pcw .pc{flex:1;min-width:0}.pdel{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid #8885;background:transparent;color:var(--tx);font-size:16px;cursor:pointer;opacity:.5;padding:0}.pdel:hover{opacity:1;background:#e0555522;border-color:#e05555}
 .pc i{font-style:normal;width:46px;height:46px;border-radius:13px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
 .pc span{flex:1;min-width:0}.pc b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc small{display:block;white-space:normal;color:var(--mu);font-size:12.5px;margin-top:3px}
 .pc em{font-style:normal;font-size:22px;opacity:.4}
@@ -290,7 +291,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 10:19<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 10:26<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="themeBox" style="max-width:520px"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -306,7 +307,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 10:19. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 10:26. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw">
@@ -4762,12 +4763,16 @@ const closeMenu=()=>{document.querySelectorAll('details.menu').forEach(m=>m.open
 $('pNew').onclick=async()=>{closeMenu();const n=prompt('Name des neuen Projekts (z. B. «GEP Suhr Frohdörfli»):','');if(n&&n.trim())await createProject(n.trim())};
 $('pRen').onclick=async()=>{closeMenu();if(!PRJ)return;const n=prompt('Neuer Projektname:',PRJ.name);if(!n||!n.trim())return;PRJ.name=n.trim();PRJ.updated=Date.now();await IDB.put('projects',PRJ);await loadProjects();$('prjSel').value=PRJ.id;folderSoon(PRJ.id);
   if(FS.root&&PRJ.dir)status(`Projekt umbenannt. Der Ordner heisst weiterhin «${PRJ.dir}» (du kannst ihn bei geschlossenem Tool im Explorer umbenennen).`)};
-$('pDel').onclick=async()=>{closeMenu();if(!PRJ)return;const nPh=D.reduce((s,d)=>s+d.ph.length,0);
-  if(!confirm(`Projekt «${PRJ.name}» mit ${D.length} Seiten/Schächten und ${nPh} Fotos endgültig löschen?\n\nDas kann nicht rückgängig gemacht werden (ausser du hast eine Projekt-Sicherung als ZIP).`))return;
-  const id=PRJ.id,dirName=PRJ.dir;clearTimeout(FS.timers[id]);FS.timers[id]=null;
+/* Projekt löschen – aus dem Menü (offenes Projekt) oder direkt auf der Startseite */
+async function deleteProject(p,nE,nPh,fromHome){
+  if(!confirm(`Projekt «${p.name}» mit ${nE} Seiten/Schächten und ${nPh} Fotos endgültig löschen?\n\nDas kann nicht rückgängig gemacht werden (ausser du hast eine Projekt-Sicherung als ZIP).`))return false;
+  const id=p.id,dirName=p.dir;clearTimeout(FS.timers[id]);FS.timers[id]=null;
   if(FS.root&&dirName){if(confirm(`Auch den Projektordner «${FS.root.name}\\${dirName}» (Daten + Bilder) löschen?\n\nOK = Ordner ebenfalls löschen\nAbbrechen = Ordner behalten (Projekt lässt sich später mit «⋯ → Projekt aus Ordner laden» zurückholen)`)){try{await FS.root.removeEntry(dirName,{recursive:true})}catch(e){alert('Ordner konnte nicht gelöscht werden: '+e.message)}}
     else{const ign=(await META.get('ignored'))||[];ign.push(id);await META.set('ignored',ign)}}
-  delete FS.dirs[id];delete FS.names[id];PRJ=null;D=[];DIRTY.clear();await IDB.delProject(id);const ps=await loadProjects();if(ps.length)await openProject(ps[0].id);else await createProject('Projekt 1');status('Projekt gelöscht.')};
+  delete FS.dirs[id];delete FS.names[id];if(PRJ&&PRJ.id===id){PRJ=null;D=[];DIRTY.clear()}await IDB.delProject(id);const ps=await loadProjects();
+  if(fromHome){await renderHome();topBar()}else if(ps.length)await openProject(ps[0].id);else await createProject('Projekt 1');
+  status('Projekt «'+p.name+'» gelöscht.');return true}
+$('pDel').onclick=async()=>{closeMenu();if(!PRJ)return;await deleteProject(PRJ,D.length,D.reduce((s,d)=>s+d.ph.length,0),false)};
 document.addEventListener('click',e=>{document.querySelectorAll('details.menu').forEach(m=>{if(!m.contains(e.target))m.open=false});
   const b=e.target.closest('details.menu>div button');if(b)setTimeout(closeMenu,0)});
 document.querySelectorAll('details.menu').forEach(m=>m.addEventListener('toggle',()=>{if(m.open)document.querySelectorAll('details.menu').forEach(x=>{if(x!==m)x.open=false})}));
@@ -4786,7 +4791,9 @@ async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all(
     const nPh=l.reduce((s,e)=>s+(e.ph||[]).length,0),t=upd(p),b=document.createElement('button');b.className='pc'+(p.id===last?' last':'');
     b.innerHTML='<i>📁</i><span><b>'+esc(p.name)+'</b><small>'+l.length+' Schächte · '+nPh+' Fotos'+(t?' · geändert '+new Date(t).toLocaleDateString('de-CH'):'')+'</small><span class="bd">'
       +(c('k')?'<u class="ok">'+c('k')+' ✓</u>':'')+(c('u')?'<u class="wa">'+c('u')+' ⚠ prüfen</u>':'')+(c('w')+c('e')?'<u>'+(c('w')+c('e'))+' offen</u>':'')+(def?'<u class="er">'+def+' mit Mängeln</u>':'')+'</span></span><em>›</em>';
-    b.onclick=async()=>{if(!PRJ||PRJ.id!==p.id)await openProject(p.id);else await showHome(false)};L.appendChild(b)}}
+    b.onclick=async()=>{if(!PRJ||PRJ.id!==p.id)await openProject(p.id);else await showHome(false)};
+    const wr=document.createElement('div');wr.className='pcw';const del=document.createElement('button');del.className='pdel';del.title='Projekt «'+p.name+'» löschen';del.textContent='🗑';
+    del.onclick=async ev=>{ev.stopPropagation();if(busy)return;await deleteProject(p,l.length,nPh,true)};wr.append(b,del);L.appendChild(wr)}}
 $('hBack').onclick=()=>showHome(true);
 $('hNew').onclick=()=>$('pNew').click();$('hImp').onclick=()=>$('pImp').click();$('hHandy').onclick=()=>$('pHandy').click();$('hDir').onclick=()=>$('fDirImp').click();
 $('pDir').onclick=()=>{closeMenu();chooseRoot()};$('pSync').onclick=()=>{closeMenu();rescanRoot()};$('pLoadDir').onclick=()=>{closeMenu();loadProjectFolder()};$('pEmpf').onclick=()=>{closeMenu();empfSetup()};
@@ -5853,7 +5860,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 10:19')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 10:26')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
