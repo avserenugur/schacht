@@ -958,7 +958,7 @@ function pdfNameProject(name,nr){return[nr,'Schachtprotokolle',name].map(fnPart)
 function pdfNameOne(d){return[d.nr||'ohne_Nr',d.str,d.gem].map(fnPart).filter(Boolean).join('_')+'.pdf'}
 async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc=await PDFDocument.create();doc.setTitle(opt.title||(items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle'));doc.setAuthor(Firm.get().name);doc.setCreator('Schachtprotokoll-Tool');
   const F={R:await doc.embedFont(StandardFonts.Helvetica),B:await doc.embedFont(StandardFonts.HelveticaBold),I:await doc.embedFont(StandardFonts.HelveticaOblique)};
-  const lb=dataUrlBytes(Firm.logoUrl()),logo=lb[0]===0xFF?await doc.embedJpg(lb):await doc.embedPng(lb),pm=opt.photoMode||'always',sigs={};let n=0;
+  const lb=dataUrlBytes(Firm.logoUrl()),logo=lb[0]===0xFF?await doc.embedJpg(lb):await doc.embedPng(lb),pm=opt.photoMode==='never'?'never':'ifany'/* keine leeren Fotoseiten: ohne Fotos geht es direkt zum nächsten Schacht */,sigs={};let n=0;
   const sigOf=async v=>{const w=Firm.byVis(v);if(!w||!w.sig)return null;if(!(w.sig in sigs)){try{sigs[w.sig]=await doc.embedPng(dataUrlBytes(w.sig))}catch(e){sigs[w.sig]=null}}return sigs[w.sig]};
   const starts=[];
   for(const d of items){starts.push(doc.getPageCount());drawProtocol(doc,F,logo,d,await sigOf(d.vis));if(pm==='always'||(pm==='ifany'&&d.ph.length))await drawPhotos(doc,F,logo,d);n++;if(opt.onProgress)await opt.onProgress(n,items.length)}
@@ -1212,7 +1212,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 15:26';
+const BUILD='14.12.2026, 16:33';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1281,8 +1281,8 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
     tog(b,'Vorgaben je Schachtart','z. B. Kontrollschacht → Tauchbogen und Schlammeimer «nicht notwendig».','h_preset','1');
     c=card('PDF');b=inner(c);
     {const l=document.createElement('label');l.className='t';l.textContent='Fotoseite im PDF';const sl=document.createElement('select');
-      [['ifany','nur wenn Fotos vorhanden'],['always','immer (leere Felder, wenn keine Fotos)'],['never','nie']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sl.appendChild(o)});
-      sl.value=LS.get('h_pdfph','ifany');sl.onchange=()=>LS.set('h_pdfph',sl.value);b.append(l,sl)}
+      [['ifany','nur wenn Fotos vorhanden'],['never','nie']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sl.appendChild(o)});
+      sl.value=LS.get('h_pdfph','ifany')==='never'?'never':'ifany';sl.onchange=()=>LS.set('h_pdfph',sl.value);b.append(l,sl)}
     tog(b,'Projekt-PDF mitexportieren','Beim Senden und Speichern zusätzlich das Projekt-PDF (Titelblatt, Inhaltsverzeichnis) in die Datei legen.','h_pdfzip','0')}
   if(sec==='data'){
   const pickP=async(t,fn)=>{const ps=(await DB.all('projects')).sort((x,y)=>(y.upd||0)-(x.upd||0)),es=await DB.all('entries');if(!ps.length){toast('Noch kein Projekt auf diesem Handy.');return}
