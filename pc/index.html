@@ -207,6 +207,8 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
 .pinlock input{font-size:20px;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--ln,#555);background:var(--cd,#1d1d24);color:inherit}
 .pinlock .pn{letter-spacing:6px}.pinlock button.big{font-size:16px;padding:10px;border-radius:999px}
 .pinlock .spin{width:42px;height:42px;margin:6px auto;border-radius:50%;border:4px solid var(--ln,#444);border-top-color:var(--ac,#8c2a5a);animation:zgs 1s linear infinite}@keyframes zgs{to{transform:rotate(360deg)}}
+.fpin .za input{width:170px;padding:7px 10px;border-radius:999px;border:1px solid #8886;background:#8881;color:inherit;font:inherit}.fpin .msg{color:#e05555;margin:6px 0 0;font-size:13px}
+#fOk.pulse{box-shadow:0 0 0 3px #e0a23a99}
 .zgv .zsec{margin:14px 0 4px;padding-top:6px;border-top:2px solid #8884}.zgv .zsec:first-child{border-top:0}.zgv .zsec>h3{margin:4px 0 4px;font-size:16px}.zgv .zsub{margin:0 0 12px 18px;border-left:3px solid var(--ac);padding:2px 0 6px 12px}.zgv .zsub summary{cursor:pointer;font-weight:600;padding:8px 0}
 .fqr{display:flex;gap:16px;align-items:center;background:#8881;border-radius:12px;padding:12px;margin:6px 0 10px}.fqr .fqi{background:#fff;border-radius:8px;padding:4px;line-height:0;flex:none}.fqr small{display:block;opacity:.7;margin:4px 0 8px}.fqr .za{justify-content:flex-start}
 .zgv h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:16px 0 6px}.zgv .zr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #8883}
@@ -288,7 +290,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 10:12<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 14.12.2026, 10:19<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="themeBox" style="max-width:520px"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -304,7 +306,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 10:12. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 14.12.2026, 10:19. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="st"><span id="stt">Bereit.</span><progress id="pg" max="1" value="0" hidden></progress></div>
 <section id="home" hidden><div class="hw">
@@ -4714,7 +4716,8 @@ function applyFirm(){const f=Firm.get();const h=document.querySelector('h1 small
   const dl=$('dlVis')||document.body.appendChild(Object.assign(document.createElement('datalist'),{id:'dlVis'}));dl.innerHTML=Firm.workers().filter(w=>w.vis||w.name).map(w=>`<option value="${esc(w.vis||w.name)}">${esc(w.name)}</option>`).join('')}
 function firmUI(){const box=$('firmBox');if(!box)return;const f=Firm.get(),W=Firm.workers();
   const F=[['name','Firmenname'],['adr1','Strasse / Nr.'],['adr2','PLZ / Ort'],['tel','Telefon'],['mail','E-Mail'],['web','Webseite']];
-  box.innerHTML=`<h3>Firma (erscheint auf jedem PDF)</h3><div class="g">${F.map(([k,l])=>`<label class="t">${l}<input type="text" data-f="${k}" value="${esc(f[k]||'')}"></label>`).join('')}</div>
+  box.innerHTML=`<h3>Firma (erscheint auf jedem PDF und in der Maske)</h3><div class="g">${F.map(([k,l])=>`<label class="t">${l}<input type="text" data-f="${k}" value="${esc(f[k]||'')}"></label>`).join('')}</div>
+    <div class="fl"><button id="fOk">✓ Firmendaten übernehmen</button><span class="hint" id="fOkH">Ändern, dann «Übernehmen» – Kopfzeile, Startseite, Protokolle und PDFs werden angepasst.</span></div>
     <div class="fl"><img id="fLogo" alt="Logo" src="${Firm.logoUrl(f)}"><button class="s sm" id="fLogoL">Logo laden …</button>${f.logo?'<button class="s sm" id="fLogoD">Eigenes Logo entfernen</button>':''}<span class="hint">PNG oder JPG, am besten quer und mit weissem/transparentem Hintergrund.</span></div>
     <h3 style="margin-top:14px">Mitarbeiter (Visum und Unterschrift im PDF)</h3>
     <table><tr><td><b>Name</b></td><td><b>Kürzel / Visum</b></td><td><b>Unterschrift</b></td><td></td></tr>
@@ -4722,17 +4725,21 @@ function firmUI(){const box=$('firmBox');if(!box)return;const f=Firm.get(),W=Fir
       <td>${w.sig?`<img class="sg" src="${w.sig}" alt="Unterschrift">`:'<span class="hint">keine</span>'} <button class="s sm" data-sig="${i}">${w.sig?'ändern':'Unterschrift …'}</button></td><td><button class="d sm" data-del="${i}" title="Mitarbeiter entfernen">✕</button></td></tr>`).join('')}</table>
     <div class="fl"><button class="s sm" id="fWAdd">＋ Mitarbeiter</button><span style="flex:1"></span><button class="s sm" id="fExp">Einstellungen exportieren (für Handys / andere PCs)</button><button class="s sm" id="fImp">Einstellungen importieren …</button></div>`;
   const save=fn=>{try{fn();applyFirm()}catch(e){alert(e.message);firmUI()}};
-  box.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>save(()=>{const x=Firm.get();x[i.dataset.f]=i.value.trim();Firm.set(x)}));
+  /* Firmendaten: erst mit «Übernehmen» speichern, dann die ganze Maske neu zeichnen */
+  const fOk=$('fOk'),fH=$('fOkH');box.querySelectorAll('[data-f]').forEach(i=>{i.oninput=()=>{fOk.classList.add('pulse');fH.textContent='⚠ Noch nicht übernommen.'};i.onkeydown=e=>{if(e.key==='Enter')fOk.click()}});
+  fOk.onclick=()=>{const x=Firm.get();box.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.value.trim()});if(!x.name){alert('Bitte einen Firmennamen eingeben.');return}save(()=>Firm.set(x));refreshMask();fOk.classList.remove('pulse');fH.textContent='✓ Übernommen – die Maske ist angepasst.';status('Firmendaten übernommen.')};
   box.querySelectorAll('[data-w]').forEach(i=>i.oninput=()=>save(()=>{const w=Firm.workers();w[+i.dataset.w][i.dataset.k]=i.value.trim();Firm.setWorkers(w)}));
   box.querySelectorAll('[data-sig]').forEach(b=>b.onclick=async()=>{const w=Firm.workers(),x=w[+b.dataset.sig];const s=await sigPad('Unterschrift '+(x.name||x.vis||''));if(s===null)return;x.sig=s;save(()=>Firm.setWorkers(w));firmUI()});
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const w=Firm.workers(),x=w[+b.dataset.del];if(!confirm(`Mitarbeiter «${x.name||x.vis||'?'}» entfernen?`))return;w.splice(+b.dataset.del,1);save(()=>Firm.setWorkers(w));firmUI()});
   $('fWAdd').onclick=()=>{const w=Firm.workers();w.push({id:uid(),name:'',vis:'',sig:''});save(()=>Firm.setWorkers(w));firmUI();const l=box.querySelectorAll('[data-k=name]');l[l.length-1].focus()};
-  $('fLogoL').onclick=async()=>{const fl=await pickImage();if(!fl)return;try{const u=await fileToPng(fl,900,360);save(()=>{const x=Firm.get();x.logo=u;Firm.set(x)});firmUI()}catch(e){alert(e.message)}};
-  if($('fLogoD'))$('fLogoD').onclick=()=>{save(()=>{const x=Firm.get();x.logo='';Firm.set(x)});firmUI()};
+  $('fLogoL').onclick=async()=>{const fl=await pickImage();if(!fl)return;try{const u=await fileToPng(fl,900,360);save(()=>{const x=Firm.get();x.logo=u;Firm.set(x)});firmUI();refreshMask()}catch(e){alert(e.message)}};
+  if($('fLogoD'))$('fLogoD').onclick=()=>{save(()=>{const x=Firm.get();x.logo='';Firm.set(x)});firmUI();refreshMask()};
   $('fExp').onclick=()=>download(new Blob([JSON.stringify(Firm.pack())],{type:'application/json'}),'Einstellungen_'+Firm.get().name.replace(/[^\w\-äöüÄÖÜ]+/g,'_')+'.json');
   $('fImp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const fl=i.files[0];if(!fl)return;
-    try{Firm.unpack(JSON.parse(await fl.text()));applyFirm();firmUI();status('Einstellungen übernommen (Firma, Logo, Mitarbeiter).')}catch(e){alert(e.message)}};i.click()}}
+    try{Firm.unpack(JSON.parse(await fl.text()));firmUI();refreshMask();status('Einstellungen übernommen (Firma, Logo, Mitarbeiter).')}catch(e){alert(e.message)}};i.click()}}
 applyFirm();firmUI();
+/* Maske nach geänderten Firmendaten neu zeichnen */
+function refreshMask(){applyFirm();try{topBar()}catch(e){}try{if(HOME)renderHome();else{renderList();renderEditor()}}catch(e){console.warn(e)}}
 
 /* ---------------------------------------------------------------- Bibliotheken (lazy) */
 let pdfjs=null;
@@ -5792,7 +5799,7 @@ async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement
   let FIRMS=[];
   const act=async(x,ns,lab)=>{let extra;
     if(ns==='org'){if(!FIRMS.length)return alert('Es gibt noch keinen Firmen-Admin.');const opts=FIRMS.map((f,i)=>(i+1)+' = '+f.name).join('\n');const a=prompt(x.name+' welcher Firma zuordnen?\n\n'+opts+'\n0 = keiner Firma','1');if(a===null)return;const k=+a;if(!(k>=0&&k<=FIRMS.length))return;extra={org:k?FIRMS[k-1].dev:''}}
-    const q={admin:x.name+' zum Admin machen? Dieses Gerät kann dann selbst ALLE Zugänge freigeben und sperren. Nur für deine eigenen Geräte!',fadmin:x.name+' zum FIRMEN-ADMIN machen?\n\nDieser PC bekommt einen eigenen QR-Code für die Handys seiner Firma und kann diese Handys selbst freigeben und sperren. Du behältst die Kontrolle über alles.',unfadmin:x.name+' die Firmen-Verwaltung wegnehmen? Der Firmen-QR-Code funktioniert dann nicht mehr (die Geräte bleiben freigegeben).',revoked:x.name+' sperren?'+(x.role==='empf'?' Er bekommt sofort keine Protokolle mehr.':' Das Gerät kann '+APP_NAME+' dann nicht mehr öffnen.'),delete:'Eintrag von '+x.name+' löschen?'+(x.admin?' Das Gerät verliert damit auch die Admin-Rechte.':''),empf:x.name+' als EMPFÄNGER festlegen? Dieser PC erhält dann automatisch alle Protokolle und Fotos aller Handys.'}[ns];
+    const q={admin:x.name+' zum Admin machen? Dieses Gerät kann dann selbst ALLE Zugänge freigeben und sperren. Nur für deine eigenen Geräte!',fadmin:x.name+' zum FIRMEN-ADMIN machen?\n\nDieser PC bekommt einen eigenen QR-Code für die Handys seiner Firma und kann diese Handys selbst freigeben und sperren. Du behältst die Kontrolle über alles.',unpin:'Den eigenen PIN von '+x.name+' aufheben? Ihre Handys melden sich dann wieder mit deinem PIN an.',unfadmin:x.name+' die Firmen-Verwaltung wegnehmen? Der Firmen-QR-Code funktioniert dann nicht mehr (die Geräte bleiben freigegeben).',revoked:x.name+' sperren?'+(x.role==='empf'?' Er bekommt sofort keine Protokolle mehr.':' Das Gerät kann '+APP_NAME+' dann nicht mehr öffnen.'),delete:'Eintrag von '+x.name+' löschen?'+(x.admin?' Das Gerät verliert damit auch die Admin-Rechte.':''),empf:x.name+' als EMPFÄNGER festlegen? Dieser PC erhält dann automatisch alle Protokolle und Fotos aller Handys.'}[ns];
     if(q&&!confirm(q))return;try{await set(x.dev,ns,extra);status(lab+': '+x.name);draw()}catch(e){alert(e.message)}};
   const row=(x,info,acts,host)=>{const r=document.createElement('div');r.className='zr';r.innerHTML=`<div><b>${x.fadmin?'🏢 ':''}${esc(x.name)}</b>${x.dev===me?'<span class="me">dieser PC</span>':''}${x.admin?'<span class="me">Admin</span>':''}${x.fadmin?'<span class="me">Firmen-Admin</span>':''}${x.active&&x.status==='ok'?'<span class="me">aktiver Empfänger</span>':''}<small>${esc(x.device||'')} · ${info}</small></div><span class="za"></span>`;
     for(const[ns,lab,cls]of acts){if(x.dev===me&&ns!=='ok')continue;const bt=document.createElement('button');if(cls)bt.className=cls;bt.textContent=lab;bt.onclick=()=>act(x,ns,lab);r.querySelector('.za').appendChild(bt)}(host||b).appendChild(r);return r};
@@ -5802,7 +5809,7 @@ async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement
   const subList=(list,host)=>{const ord={pending:0,ok:1,revoked:2,no:3};for(const y of list.sort((a,c)=>ord[a.status]-ord[c.status]||(c.dt||c.t)-(a.dt||a.t)))row(y,info(y),SA[y.status]||[],host)};
   async function draw(){
     if(firm){let j;try{j=await pcFirmApi('/firma/list')}catch(e){b.innerHTML='<p class="h">'+esc(e.message)+'</p>';return}b.innerHTML='';
-      const nm=fnm(localStorage.getItem('pf_zg_fan')||j.name);b.appendChild(firmQrBox(j.orgc,nm));
+      const nm=fnm(localStorage.getItem('pf_zg_fan')||j.name);b.appendChild(firmQrBox(j.orgc,nm));b.appendChild(firmPinBox(j.fpin,()=>draw()));
       const np=j.list.filter(x=>x.status==='pending').length;hd('Eure Handys ('+j.list.length+')',np?'<b>'+np+' Anfrage(n) warten auf Freigabe.</b>':j.list.length?'':'Noch keine Handys. Lasst den QR-Code oben scannen.');
       subList(j.list);return}
     let L;try{L=(await pcAdm('/admin/list')).list}catch(e){b.innerHTML='<p class="h">'+esc(e.message)+'</p>';return}b.innerHTML='';
@@ -5817,7 +5824,7 @@ async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement
       for(const x of M)row(x,info(x),x.dev===me?[]:[['revoked','Sperren','s'],['delete','Entfernen','s']],e)}
     /* 3) Firmen: Firmen-Admin mit Unterordner seiner Geräte, dazu der Empfänger-PC */
     {const e=sec('🏢 Firmen ('+FIRMS.length+')',FIRMS.length?'Jede Firma verwaltet ihre eigenen Handys über ihren QR-Code. Du siehst und steuerst alles.':'Noch keine Firma. Ein freigegebenes PC-Tool (unten) mit «Zum Firmen-Admin machen» zur Firma machen.');
-      for(const x of FIRMS){row(x,info(x),x.status==='ok'?[['unfadmin','Firmen-Admin entziehen','s'],['revoked','Sperren','s']]:[['ok','Wieder freigeben','s'],['delete','Löschen','s']],e);
+      for(const x of FIRMS){row(x,info(x)+(x.fpin?' · 🔑 eigener Firmen-PIN':' · Firmen-PIN: deiner'),x.status==='ok'?[['unfadmin','Firmen-Admin entziehen','s'],['revoked','Sperren','s']].concat(x.fpin?[['unpin','Firmen-PIN aufheben','s']]:[]):[['ok','Wieder freigeben','s'],['delete','Löschen','s']],e);
         const sub=L.filter(y=>y.org===x.dev),np=sub.filter(y=>y.status==='pending').length,d=document.createElement('details');d.className='zsub';d.open=np>0;
         d.innerHTML='<summary>📂 Geräte von '+esc(fnm(x.name))+' – '+sub.length+(np?' · <b>'+np+' offen</b>':'')+'</summary>';
         if(x.orgc&&x.status==='ok')d.appendChild(firmQrBox(x.orgc,fnm(x.name)));
@@ -5834,10 +5841,19 @@ async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement
         if(x.status==='ok')ac=ac.concat(isPc(x)?[['fadmin','Zum Firmen-Admin machen','s']]:[['admin','Zum Admin machen','s']].concat(FIRMS.length?[['org','Einer Firma zuordnen','s']]:[]));
         row(x,info(x),ac,e)}}}
   draw()}
+/* Eigener PIN der Firma für ihre Handys (der Firmen-PC selbst braucht weiterhin Ugurs PIN und Freigabe) */
+function firmPinBox(fpin,after){const w=document.createElement('div');w.className='fqr fpin';
+  w.innerHTML=`<div style="font-size:34px">🔑</div><div style="flex:1"><b>Firmen-PIN für eure Handys</b><small>${fpin?'Eigener PIN aktiv seit '+new Date(fpin).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+'. Neue Handys geben diesen PIN ein. Wird er geändert, müssen alle eure Handys den neuen PIN eingeben.':'Noch kein eigener PIN – eure Handys melden sich mit dem PIN von Ugur Avseren an. Legt ihr einen eigenen fest, müssen alle eure Handys ihn einmal eingeben.'}</small>
+    <div class="za"><input type="password" inputmode="numeric" maxlength="12" placeholder="Neuer PIN (4–12 Ziffern)" class="p1"><input type="password" inputmode="numeric" maxlength="12" placeholder="PIN wiederholen" class="p2"><button data-s>${fpin?'PIN ändern':'PIN festlegen'}</button></div><p class="msg"></p></div>`;
+  const p1=w.querySelector('.p1'),p2=w.querySelector('.p2'),m=w.querySelector('.msg'),bt=w.querySelector('[data-s]');
+  bt.onclick=async()=>{const a=p1.value.trim(),c=p2.value.trim();if(!/^\d{4,12}$/.test(a)){m.textContent='Der PIN muss 4 bis 12 Ziffern haben.';p1.focus();return}if(a!==c){m.textContent='Die beiden PINs stimmen nicht überein.';p2.focus();return}
+    if(!confirm(fpin?'PIN ändern?\n\nALLE Handys eurer Firma müssen danach den neuen PIN eingeben, bevor sie die App wieder benutzen können.':'Eigenen Firmen-PIN festlegen?\n\nAlle Handys eurer Firma müssen ihn danach einmal eingeben.'))return;
+    bt.disabled=true;try{await pcFirmApi('/firma/pin',{pin:a});p1.value=p2.value='';status('🔑 Firmen-PIN '+(fpin?'geändert':'festgelegt')+' – die Handys fragen jetzt nach dem neuen PIN.');after&&after()}catch(e){m.textContent=e.message;bt.disabled=false}};
+  p2.onkeydown=e=>{if(e.key==='Enter')bt.click()};return w}
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
 async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;try{const j=await pcFirmApi('/firma/list'),n=j.list.filter(x=>x.status==='pending').length;if(n)status('📱 '+n+' neue Handy-Anfrage(n) – ☰ → «Handys der Firma verwalten».')}catch(e){}}
 /* Online-Version: neue Version erkennen, solange das Tool offen ist (alle 30 Minuten und beim Zurückkehren ins Fenster) */
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 10:12')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='14.12.2026, 10:19')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();

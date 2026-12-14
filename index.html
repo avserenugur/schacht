@@ -1071,7 +1071,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='14.12.2026, 10:12';
+const BUILD='14.12.2026, 10:19';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1669,7 +1669,7 @@ async function zgVerify(tok,dev){try{const[p,s]=String(tok).split('.');const k=a
 const ZG_ERR={pin:'Falscher PIN.',wait:'Zu viele Fehlversuche – bitte 15 Minuten warten.',name:'Bitte deinen Namen eingeben.',admin:'Admin-Schlüssel ungültig.',dev:'Gerätekennung ungültig.'};
 async function zgApi(p,body,admin){let r;try{r=await fetch(APP_ZG.url+p,{method:body?'POST':'GET',cache:'no-store',headers:Object.assign({'content-type':'application/json'},admin?{authorization:'Bearer '+localStorage.getItem('pf_zg_admin')}:{}),body:body?JSON.stringify(body):undefined})}
   catch(e){throw new Error('Keine Internetverbindung. Für die Freischaltung braucht es einmal Internet.')}
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(ZG_ERR[j.err]||('Server-Fehler ('+r.status+')'+(j.msg?': '+j.msg:'')));return j}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.err==='pin'&&j.firm?'Falscher PIN. Frag deine Firma nach dem aktuellen PIN.':ZG_ERR[j.err]||('Server-Fehler ('+r.status+')'+(j.msg?': '+j.msg:'')));return j}
 const zgIsAdmin=()=>!!localStorage.getItem('pf_zg_admin');
 function zgMenu(){if(zgIsAdmin()&&!MENU.find(x=>x[0]==='zugang'))MENU.splice(MENU.length-1,0,['zugang','🔐','Zugänge','Wer die App nutzen darf – freigeben, sperren'])}
 async function zgRecheck(dev){if(!navigator.onLine)return;
@@ -1678,6 +1678,7 @@ async function zgRecheck(dev){if(!navigator.onLine)return;
       /* eigener Admin-Eintrag gelöscht oder gesperrt -> Admin-Rechte und Freischaltung weg */
       localStorage.removeItem('pf_zg_admin');localStorage.removeItem('pf_zg_tok');location.reload();return}catch(e){if(!/Admin/.test(e.message))return;localStorage.removeItem('pf_zg_admin');const i=MENU.findIndex(x=>x[0]==='zugang');if(i>=0)MENU.splice(i,1)}}
   try{const r=await zgApi('/status?dev='+dev);
+  if(r.status==='pin'){if(r.orgn)localStorage.setItem('pf_zg_orgn',r.orgn);localStorage.removeItem('pf_zg_tok');localStorage.removeItem('pf_zg_wait');localStorage.setItem('pf_zg_repin','1');location.reload();return}
   if(['no','revoked','none'].includes(r.status)){localStorage.removeItem('pf_zg_tok');localStorage.removeItem('pf_zg_wait');location.reload()}
   else if(r.status==='ok'&&r.token){localStorage.setItem('pf_zg_tok',r.token);if(r.admin){localStorage.setItem('pf_zg_admin',r.admin);zgMenu();toast('🔐 Du bist jetzt Admin – ☰ → Zugänge')}}}catch(e){}}
 async function zgGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return go();
@@ -1690,9 +1691,10 @@ async function zgGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)r
   const tok=localStorage.getItem('pf_zg_tok');
   if(tok&&await zgVerify(tok,dev)){go();zgRecheck(dev);document.addEventListener('visibilitychange',()=>{if(!document.hidden)zgRecheck(dev)});return}
   zgLock(dev,go)}
+const ZG_REPIN=()=>'🔑 '+(localStorage.getItem('pf_zg_orgn')||'Deine Firma')+' hat einen neuen PIN festgelegt. Bitte den neuen PIN eingeben.';
 const zgWho=()=>{const o=localStorage.getItem('pf_zg_orgn');return o?esc(o)+' (oder Ugur Avseren)':localStorage.getItem('pf_zg_org')?'deine Firma':'Ugur Avseren'};
 function zgLock(dev,go){const w=document.createElement('div');w.className='pinlock';document.body.appendChild(w);let timer=0;
-  const done=tok=>{localStorage.setItem('pf_zg_tok',tok);localStorage.removeItem('pf_zg_wait');clearInterval(timer);w.remove();go();toast('✓ Freigegeben – willkommen!')};
+  const done=tok=>{localStorage.setItem('pf_zg_tok',tok);localStorage.removeItem('pf_zg_wait');localStorage.removeItem('pf_zg_repin');clearInterval(timer);w.remove();go();toast('✓ Freigegeben – willkommen!')};
   const top=`<img src="${Firm.logoUrl()}" alt=""><h1>${APP_TAG}</h1>`,foot=`<small class="acopy">${appLogo(18)}<span>${APP_COPY} · ${APP_RIGHTS}</span></small>`;
   const form=msg=>{clearInterval(timer);w.innerHTML=`<div class="pb">${top}<p>Diese App ist geschützt. Gib deinen Namen und den PIN ein. Danach muss ${zgWho()} deinen Zugang freigeben – das ist nur einmal pro Handy nötig.</p>
       <input class="nm" type="text" autocomplete="name" maxlength="60" placeholder="Vor- und Nachname" aria-label="Name">
@@ -1709,9 +1711,10 @@ function zgLock(dev,go){const w=document.createElement('div');w.className='pinlo
     const poll=async()=>{if(document.hidden)return;try{const r=await zgApi('/status?dev='+dev);m.textContent='';
         if(r.status==='ok'&&r.token&&await zgVerify(r.token,dev))return done(r.token);
         if(r.status==='no'||r.status==='revoked'){localStorage.removeItem('pf_zg_wait');form(r.status==='no'?'Deine Anfrage wurde abgelehnt.':'Dein Zugang wurde gesperrt.')}
-        else if(r.status==='none'){localStorage.removeItem('pf_zg_wait');form()}}catch(e){m.textContent='Keine Verbindung – es wird weiter versucht …'}};
+        else if(r.status==='none'){localStorage.removeItem('pf_zg_wait');form()}
+        else if(r.status==='pin'){localStorage.removeItem('pf_zg_wait');localStorage.setItem('pf_zg_repin','1');form(ZG_REPIN())}}catch(e){m.textContent='Keine Verbindung – es wird weiter versucht …'}};
     clearInterval(timer);timer=setInterval(poll,4000);poll()};
-  localStorage.getItem('pf_zg_wait')?wait():form()}
+  localStorage.getItem('pf_zg_repin')?form(ZG_REPIN()):localStorage.getItem('pf_zg_wait')?wait():form()}
 /* Verwaltung (nur Ugurs Geräte): ☰ → Zugänge */
 async function zgAdminView(){const c=card('Zugänge');const b=inner(c);b.innerHTML='<p class="hint">Wird geladen …</p>';let L;
   let zgTopic='';try{const j=await zgApi('/admin/list',null,true);L=j.list;zgTopic=j.topic||''}catch(e){b.innerHTML='<p class="hint">'+esc(e.message)+'</p>';return}
