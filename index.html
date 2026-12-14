@@ -167,6 +167,7 @@ label.t{font-size:12.5px;font-weight:600;color:var(--mu);letter-spacing:.01em}
 .si.part,.si.new{background:transparent;border:2px dashed var(--ln);color:var(--mu)}
 .it .m small.dx{color:var(--er)}
 .sn{font-size:11px;font-weight:600;color:var(--mu);white-space:nowrap;display:flex;align-items:center;gap:4px}.sn.n{color:var(--wa)}
+.sn.w{color:var(--ac)}
 .sn::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 /* Kennzahlen */
 .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
@@ -888,7 +889,11 @@ let P=null,E=[],cur=null,dirty=false,saveT=null,dgSel=-1;
 const URLS=new Map();
 async function urlFor(id){if(URLS.has(id))return URLS.get(id);const r=await DB.get('blobs',id);if(!r)return'';const u=URL.createObjectURL(r.blob);URLS.set(id,u);return u}
 function dropUrls(){for(const u of URLS.values())URL.revokeObjectURL(u);URLS.clear()}
-const unsent=e=>!e.sent||e.sent<e.upd;
+/* Automatische Übertragung: Stand je Protokoll (localStorage «pf_as»): u = übertragener Stand (upd), k = Paket im Briefkasten,
+   kid = Empfänger-PC, st = wait (unterwegs) | ok (beim PC angekommen) | big (zu gross, bitte von Hand senden) */
+let AS_C=null;const AS={get(){if(!AS_C){try{AS_C=JSON.parse(localStorage.getItem('pf_as')||'{}')}catch(e){AS_C={}}}return AS_C},save(){try{localStorage.setItem('pf_as',JSON.stringify(AS_C||{}))}catch(e){}}};
+const asSt=e=>{const x=AS.get()[e.id];return x&&x.u>=(e.upd||0)?x.st:''};
+const unsent=e=>(!e.sent||e.sent<e.upd)&&asSt(e)!=='ok';
 
 function touch(){if(!cur)return;cur.upd=Date.now();dirty=true;$('saved').textContent='speichert …';clearTimeout(saveT);saveT=setTimeout(flush,400)}
 async function flush(){clearTimeout(saveT);if(!dirty||!cur)return;dirty=false;
@@ -1002,7 +1007,7 @@ async function viewList(pid){P=await DB.get('projects',pid);if(!P){go('');return
     L.forEach(({e,a})=>{const it=document.createElement('div');it.className='it';
       const sub=a.st==='def'?`<small class="dx">${a.def.length>1?a.def.length+' Mängel':'1 Mangel'}: ${esc(a.def.map(x=>x[0]+' '+x[1]).join(', '))}</small>`:`<small>${esc([e.str,e.art,e.dat].filter(Boolean).join(' · '))||'–'}${a.st==='part'?` · ${a.done}/${a.total} beurteilt`:a.st==='na'?' · nicht zugänglich':''}</small>`;
       it.innerHTML=`<span class="si ${a.st}" title="${ST_TXT[a.st]}">${SI[a.st]}</span><div class="m"><b>${e.nr?'Schacht '+esc(e.nr):'<i>ohne Schachtnummer</i>'}</b>${sub}</div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${unsent(e)?'<span class="sn n">neu</span>':'<span class="sn">gesendet</span>'}${e.ph.length?`<small style="color:var(--mu);font-size:12px">📷 ${e.ph.length}</small>`:''}</div><span class="go">›</span>`;
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${unsent(e)?(asSt(e)==='wait'?'<span class="sn w" title="Verschlüsselt unterwegs zum Firmen-PC">unterwegs</span>':'<span class="sn n">neu</span>'):asSt(e)==='ok'?'<span class="sn" title="Automatisch beim Firmen-PC angekommen">beim PC</span>':'<span class="sn">gesendet</span>'}${e.ph.length?`<small style="color:var(--mu);font-size:12px">📷 ${e.ph.length}</small>`:''}</div><span class="go">›</span>`;
       it.onclick=()=>go('e='+e.id);el.appendChild(swipeRow(it,()=>delEntry(e)))});
     if(L.length)el.insertAdjacentHTML('beforeend','<p class="swh">← Schacht nach links wischen zum Löschen</p>')};
   draw();
@@ -1057,7 +1062,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='12.12.2026, 11:09';
+const BUILD='14.12.2026, 09:04';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1138,7 +1143,7 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
     const u=URL.createObjectURL(fl),a=document.createElement('a');a.href=u;a.download=fl.name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},10000)};
     c=card('Speicher auf dem Handy');b=inner(c);b.innerHTML='<p class="hint" style="margin:0" id="stInfo">…</p><button class="s" style="width:100%;margin-top:10px" id="upd">↻ Nach Update suchen</button>';
     (async()=>{try{const ps=await DB.all('projects'),es=await DB.all('entries'),e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
-      $('stInfo').textContent=`${ps.length} Projekt(e), ${es.length} Protokoll(e), davon ${es.filter(unsent).length} noch nicht gesendet.`+(e?' Belegt: '+mb(e.usage||0)+'.':'')}catch(x){}})();
+      $('stInfo').textContent=`${ps.length} Projekt(e), ${es.length} Protokoll(e), davon ${es.filter(unsent).length} noch nicht gesendet.`+(e?' Belegt: '+mb(e.usage||0)+'.':'')+asInfo(es)}catch(x){}})();
     $('upd').onclick=async()=>{try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update();for(const k of await caches.keys())await caches.delete(k)}catch(x){}toast('App wird neu geladen …');setTimeout(()=>location.reload(),600)}}
   if(sec==='zugang')zgAdminView();
   if(sec==='info'){c=card('Kurzanleitung');b=inner(c);b.innerHTML=`<ol style="margin:0;padding-left:20px;line-height:1.5"><li>Einmalig: ☰ → Mitarbeiter → eigenen Namen, Kürzel und Unterschrift erfassen, «Das bin ich» antippen.</li>
@@ -1700,6 +1705,23 @@ async function zgAdminView(){const c=card('Zugänge');const b=inner(c);b.innerHT
   const me=zgDev(),dt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   const G=[['pending','Offene Anfragen',[['ok','Freigeben','big'],['no','Ablehnen','s']]],['ok','Freigegeben',[['admin','Zum Admin machen','s'],['revoked','Sperren','s']]],['revoked','Gesperrt',[['ok','Wieder freigeben','s'],['delete','Löschen','s']]],['no','Abgelehnt',[['ok','Doch freigeben','s'],['delete','Löschen','s']]]];
   b.innerHTML='<p class="hint" style="margin:0 0 6px">Nur auf deinen Geräten sichtbar. Gesperrte Handys werden beim nächsten Kontakt mit dem Internet gesperrt.</p>';
+  /* Empfänger-PC (Firma): erhält automatisch und verschlüsselt alle Handy-Protokolle. Nur einer ist aktiv. */
+  const RV=L.filter(x=>x.role==='empf');L=L.filter(x=>x.role!=='empf');
+  {const h=document.createElement('div');h.className='zgh';h.textContent='Empfänger-PC (Firma) – erhält alle Protokolle';b.appendChild(h);
+    const act=RV.find(x=>x.active&&x.status==='ok');
+    const p=document.createElement('p');p.className='hint';p.style.margin='0 0 8px';
+    p.innerHTML=act?'Die Handys senden ihre Protokolle automatisch und verschlüsselt an <b>'+esc(act.name)+'</b>. Nur dieser PC kann sie öffnen.':'Zurzeit ist <b>kein</b> Empfänger aktiv – die Protokolle bleiben auf den Handys. Ein PC wird Empfänger über das PC-Tool: ☰ → «📥 Automatischer Empfang».';b.appendChild(p);
+    const RA={pending:[['empf','Als Empfänger freigeben','big'],['no','Ablehnen','s']],ok:[['empf','Als Empfänger festlegen','s'],['revoked','Sperren','s']],revoked:[['empf','Wieder freigeben','s'],['delete','Löschen','s']],no:[['empf','Doch freigeben','s'],['delete','Löschen','s']]};
+    for(const x of RV.sort((a,c)=>(c.active-a.active)||((c.dt||c.t)-(a.dt||a.t)))){const r=document.createElement('div');r.className='zgr';
+      const lab={pending:'wartet auf Freigabe · angefragt '+dt(x.t),ok:x.active?'AKTIV seit '+dt(x.dt||x.t):'freigegeben, nicht aktiv',revoked:'gesperrt '+dt(x.dt),no:'abgelehnt '+dt(x.dt)}[x.status]||x.status;
+      r.innerHTML=`<div><b>📥 ${esc(x.name)}</b>${x.active&&x.status==='ok'?' <span class="zgme">aktiv</span>':''}<small>${esc(x.device||'')}<br>${lab}</small></div><span class="zga"></span>`;
+      for(const[ns,lb,cls]of RA[x.status]||[]){if(ns==='empf'&&x.status==='ok'&&x.active)continue;const bt=document.createElement('button');bt.className=cls;bt.textContent=lb;
+        bt.onclick=async()=>{if(ns==='empf'&&!confirm(x.name+' als EMPFÄNGER festlegen?\n\nDieser PC erhält dann automatisch alle Protokolle und Fotos aller Handys.'+(act&&act.dev!==x.dev?'\n\n«'+act.name+'» bekommt danach nichts mehr.':'')))return;
+          if(ns==='revoked'&&!confirm(x.name+' als Empfänger sperren?\n\nEr bekommt sofort keine Protokolle mehr. Die Handys behalten ihre Daten, bis wieder ein Empfänger freigegeben ist.'))return;
+          if(ns==='delete'&&!confirm('Eintrag von '+x.name+' löschen?'))return;
+          bt.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:ns},true);toast(lb+': '+x.name);viewSettings('zugang')}catch(e){bt.disabled=false;toast(e.message)}};
+        r.querySelector('.zga').appendChild(bt)}
+      b.appendChild(r)}}
   for(const[st,t,acts]of G){const it=L.filter(x=>x.status===st);if(!it.length&&st!=='pending')continue;
     const h=document.createElement('div');h.className='zgh';h.textContent=t+' ('+it.length+')';b.appendChild(h);
     if(!it.length){const p=document.createElement('p');p.className='hint';p.style.margin='0 0 8px';p.textContent='Keine offenen Anfragen.';b.appendChild(p)}
@@ -1713,7 +1735,49 @@ async function zgAdminView(){const c=card('Zugänge');const b=inner(c);b.innerHT
   if(L&&zgTopic){const nt=document.createElement('div');nt.className='zgh';nt.textContent='Meldungen auf diesem Gerät';b.appendChild(nt);const p=document.createElement('p');p.className='hint';p.style.margin='0 0 6px';p.innerHTML='App «ntfy» installieren und dann hier tippen, um die Zugangs-Meldungen auf diesem Handy zu erhalten:';b.appendChild(p);
     const a=document.createElement('button');a.className='s';a.textContent='📣 In ntfy abonnieren';a.onclick=()=>{location.href='ntfy://ntfy.sh/'+zgTopic};b.appendChild(a)}
   const rf=document.createElement('button');rf.className='s';rf.style.marginTop='10px';rf.textContent='↻ Aktualisieren';rf.onclick=()=>viewSettings('zugang');b.appendChild(rf)}
+/* ---------- Automatische Übertragung an den Empfänger-PC der Firma ----------
+   Jedes Protokoll wird – sobald es 90 Sekunden nicht mehr geändert wurde und Internet da ist – als normales Handy-Paket
+   (projekt.json + bilder/) gepackt, mit dem öffentlichen Schlüssel des Empfänger-PCs verschlüsselt (ECDH P-256 -> HKDF ->
+   AES-GCM, für jedes Paket ein neuer Einmal-Schlüssel) und in den Briefkasten des Zugangs-Servers gelegt. Nur der
+   Empfänger-PC kann es öffnen. Wer Empfänger ist, bestimmt allein Ugur Avseren (☰ → Zugänge). Die Daten bleiben auf dem Handy. */
+const asB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function asSeal(bytes,epub){const C={name:'ECDH',namedCurve:'P-256'},kp=await crypto.subtle.generateKey(C,true,['deriveBits']);
+  const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:epub.x,y:epub.y,ext:true},C,false,[]);
+  const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pk},kp.privateKey,256),hk=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('schacht-box-v1')},hk,{name:'AES-GCM',length:256},false,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes),j=await crypto.subtle.exportKey('jwk',kp.publicKey);
+  return{ct,epk:{kty:'EC',crv:'P-256',x:j.x,y:j.y},iv:asB64(iv)}}
+async function asPack(p,e){const meta={format:'pfister-schachtprotokolle',version:1,kind:'handy',handover:1,auto:1,workers:[],exported:new Date().toISOString(),project:{id:p.id,name:p.name},entries:[pack(e)],
+    handy:{version:1,project:p,entries:[e],settings:null,noPhotos:false}};
+  const files=[['projekt.json',new TextEncoder().encode(JSON.stringify(meta))]];
+  for(const x of e.ph||[]){const r=await DB.get('blobs',x.id);if(r)files.push(['bilder/'+x.id+'.jpg',new Uint8Array(await r.blob.arrayBuffer())])}
+  return new Uint8Array(await zipStore(files).arrayBuffer())}
+let asBusy=false;
+async function asSync(){if(asBusy||!navigator.onLine||typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return;const tok=localStorage.getItem('pf_zg_tok');if(!tok)return;
+  asBusy=true;const dev=zgDev(),U=APP_ZG.url,H={authorization:'Bearer '+tok},S=AS.get();let ch=0;
+  try{const kr=await fetch(U+'/box/key?dev='+dev,{headers:H,cache:'no-store'});if(!kr.ok)return;const K=await kr.json();
+    localStorage.setItem('pf_as_to',K.kid?K.name:'');
+    /* 1. Angekommen? */
+    const wk=Object.values(S).filter(x=>x.st==='wait').map(x=>x.k);
+    if(wk.length){const r=await fetch(U+'/box/check?dev='+dev,{method:'POST',headers:Object.assign({'content-type':'application/json'},H),body:JSON.stringify({keys:wk.slice(0,100)})});
+      if(r.ok){const st=(await r.json()).st||{};for(const[id,x]of Object.entries(S))if(x.st==='wait'&&st[x.k]){if(st[x.k]==='ok'){x.st='ok';ch++}else if(st[x.k]==='lost'){delete S[id];ch++}}AS.save()}}
+    if(!K.kid)return;                                    /* kein Empfänger freigegeben: Daten bleiben auf dem Handy */
+    /* 2. Neue/geänderte Protokolle senden */
+    await flush();const ps=await DB.all('projects'),es=await DB.all('entries'),now=Date.now();
+    for(const e of es){const u=e.upd||0,x=S[e.id];if(!u||now-u<90e3||(cur&&cur.id===e.id&&dirty))continue;
+      if(x&&x.u>=u&&(x.st==='ok'||x.st==='big'||(x.st==='wait'&&x.kid===K.kid)))continue;
+      if(!x&&e.sent&&e.sent>=u)continue;                 /* schon von Hand an den PC gesendet und seither unverändert */
+      const p=ps.find(q=>q.id===e.pid);if(!p)continue;
+      const data=await asPack(p,e);if(data.length>23e6){S[e.id]={u,st:'big'};AS.save();continue}
+      const z=await asSeal(data,K.epub);
+      const r=await fetch(U+'/box/put?dev='+dev+'&kid='+K.kid,{method:'POST',headers:Object.assign({'content-type':'application/octet-stream','x-meta':JSON.stringify({epk:z.epk,iv:z.iv,n:(e.ph||[]).length})},H),body:z.ct});
+      if(!r.ok)break;const j=await r.json();S[e.id]={u,k:j.k,kid:K.kid,st:'wait'};AS.save();ch++}
+  }catch(e){console.warn('Übertragung',e)}finally{asBusy=false;if(ch&&/^#?(p=|$)/.test(location.hash)&&!cur)try{route()}catch(e){}}}
+function asInfo(es){const to=localStorage.getItem('pf_as_to');if(to===null)return'';const n={ok:0,wait:0,big:0};for(const e of es){const s=asSt(e);if(n[s]!=null)n[s]++}
+  return to?` Automatische Übertragung an «${to}»: ${n.ok} angekommen, ${n.wait} unterwegs${n.big?', '+n.big+' zu gross (bitte von Hand senden)':''}.`:' Automatische Übertragung: zurzeit kein Empfänger freigegeben – die Protokolle bleiben auf dem Handy.'}
+setTimeout(asSync,6000);setInterval(()=>{if(!document.hidden)asSync()},120e3);
+window.addEventListener('online',()=>setTimeout(asSync,3000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(asSync,2000)});
 zgGate(route);
-window.__h={handover,readHandover,importHandover,unzip,pdfOut,loadPdfLib,DB,zipStore,pack,send,saveSheet,PRESET,centerOn};
+window.__h={asSync,asSeal,asPack,AS,handover,readHandover,importHandover,unzip,pdfOut,loadPdfLib,DB,zipStore,pack,send,saveSheet,PRESET,centerOn};
 </script>
 </body></html>
