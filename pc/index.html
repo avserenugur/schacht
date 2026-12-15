@@ -442,7 +442,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 09:46<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 09:48<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -458,7 +458,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 09:46. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 09:48. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -4810,8 +4810,8 @@ function drawCoverToc(doc,F,logo,items,starts,cv){const{rgb}=PDFLib,AC=rgb(.55,.
     ['Anzahl Schächte',String(items.length)],['Fotos',String(items.reduce((a,d)=>a+(d.ph||[]).length,0))],['Erfasst von',who.slice(0,4).join(', ')+(who.length>4?' …':'')],['Erstellt am',new Date().toLocaleDateString('de-CH')]].filter(x=>x[1]);
   const x0=PW/2-150;info.forEach(([a,b])=>{g.T(a,x0,y,11,F.R);g.T(b,x0+120,y,11,F.B,0,180);g.Ln(x0,y-6,x0+300,y-6,.4,G);y-=24});
   {let yy=120;g.T(fm.name,PW/2,yy,11,F.B,1);Firm.lines(fm).forEach(t=>{yy-=14;g.T(t,PW/2,yy,9,F.R,1)})}
-  /* Aufmassliste (nur wenn gewünscht): direkt nach dem Inhaltsverzeichnis */
-  const aufN=cv.aufmass?drawAufmass(doc,F,logo,items,cv,1):0,off=1+tocN+aufN;
+  /* Aufmassliste (in jedem Projekt-PDF; mit aufmass:false abschaltbar): direkt nach dem Inhaltsverzeichnis */
+  const aufN=cv.aufmass!==false?drawAufmass(doc,F,logo,items,cv,1):0,off=1+tocN+aufN;
   /* Inhaltsverzeichnis */
   const X=[ML+8,ML+38,ML+120,ML+285,ML+345],XE=MR-8,link=(pg,x1,y1,x2,y2,target)=>{try{const{PDFName}=PDFLib,a=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[x1,y1,x2,y2],Border:[0,0,0],Dest:[target.ref,PDFName.of('Fit')]});pg.node.addAnnot(doc.context.register(a))}catch(e){}};
   const TP=[];for(let t=0;t<tocN;t++)TP.push(doc.insertPage(1+t,[PW,PH]));
@@ -5180,7 +5180,7 @@ const HO_DEF={data:1,photos:1,pdf:0,set:1};
 function askContent(nE,nPh){return new Promise(res=>{let o;try{o={...HO_DEF,...JSON.parse(localStorage.getItem('pf_hoopt')||'{}')}}catch(x){o={...HO_DEF}}
   const rows=[['data','Projektdaten',`Alle ${nE} Schächte mit Angaben und Skizzen – zum Weiterarbeiten auf dem Handy oder einem anderen PC (Import)`],
     ['photos','Fotos',nPh?`${nPh} Foto(s) der Schächte – als Dateien und im PDF`:'Keine Fotos im Projekt'],
-    ['pdf','PDF des ganzen Projekts','Titelblatt, Inhaltsverzeichnis und alle fertigen Protokolle – zum Ansehen und Drucken'],
+    ['pdf','PDF des ganzen Projekts','Titelblatt, Inhaltsverzeichnis, Aufmassliste und alle fertigen Protokolle – zum Ansehen und Drucken'],
     ['set','Firma, Mitarbeiter & Unterschriften','Mit den Projektdaten – nur für Kollegen, für Kunden ausschalten. (Im PDF steht immer der Ersteller mit Unterschrift.)']];
   const w=document.createElement('div');w.className='dlg';
   w.innerHTML=`<div style="max-width:520px"><h3>📨 Projekt versenden</h3><p style="margin:0 0 6px">«${esc(PRJ.name)}» – <b>1. Was soll mit?</b></p>
@@ -6265,7 +6265,7 @@ async function logoClear(url){try{const im=new Image();im.src=url;await im.decod
   x.putImageData(d,0,0);return c.toDataURL('image/png')}catch(e){return url}}
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
 const prjFile=s=>(PRJ?PRJ.name:'Suhr').replace(/[^\w.\-äöüÄÖÜ]+/g,'_');
-$('bAll').onclick=()=>{if(!confirm(PDF_ASK))return;guard(async()=>{await flushSave();const l=usable();download(pdfBlob(await buildPdf(l,true)),pdfNameProject(PRJ.name,PRJ.nr));status(`Projekt-PDF mit Titelblatt, Inhaltsverzeichnis und ${l.length} Schächten exportiert.`)},'PDF wird erstellt …')};
+$('bAll').onclick=()=>{if(!confirm(PDF_ASK))return;guard(async()=>{await flushSave();const l=usable();download(pdfBlob(await buildPdf(l,true)),pdfNameProject(PRJ.name,PRJ.nr));status(`Projekt-PDF mit Titelblatt, Inhaltsverzeichnis, Aufmassliste und ${l.length} Schächten exportiert.`)},'PDF wird erstellt …')};
 $('bZip').onclick=()=>guard(async()=>{await flushSave();const l=usable(),zip=new JSZip(),used={};let n=0;
   for(const d of l){let nm=fname(d);if(used[nm]){used[nm]++;nm=nm.replace(/\.pdf$/,'_'+used[nm]+'.pdf')}else used[nm]=1;zip.file(nm,await buildPdf([d]));status(`ZIP wird erstellt: ${++n} / ${l.length}`);progress(n,l.length);await sleep(0)}
   const z=await zip.generateAsync({type:'blob',compression:'STORE'});progress(0,null);download(z,pdfNameProject(PRJ.name,PRJ.nr).replace(/\.pdf$/,'_einzeln.zip'));status(`${l.length} einzelne PDFs als ZIP exportiert.`)},'ZIP wird erstellt …');
@@ -6480,8 +6480,8 @@ async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;tr
    und bei Bedarf die neue Datei mit einem Klick an dieselbe Stelle speichern (Daten bleiben, sie liegen im Browser) */
 if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schacht/pc/',stp=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(s||'');return m?+new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):0};
   const lchk=async()=>{if(!navigator.onLine||document.getElementById('lupd'))return;let t='';try{t=(await(await fetch(LURL+'version.txt?x='+Date.now(),{cache:'no-store'})).text()).trim()}catch(e){return}
-    if(!(stp(t)>stp('15.12.2026, 09:46')))return;const b=document.createElement('div');b.id='lupd';
-    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 09:46 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
+    if(!(stp(t)>stp('15.12.2026, 09:48')))return;const b=document.createElement('div');b.id='lupd';
+    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 09:48 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
     const[go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
     go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';alert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
       const fn=decodeURIComponent(location.pathname.split('/').pop()||'Schachtprotokoll-Tool.html'),blob=new Blob([html],{type:'text/html'});
@@ -6491,7 +6491,7 @@ if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schach
       download(blob,fn);b.innerHTML='<span>✓ Neue Datei «'+esc(fn)+'» heruntergeladen. Bitte die alte Datei im ADEK-Ordner damit ersetzen und ADEK neu öffnen.</span>'};
     document.body.appendChild(b)};
   setTimeout(lchk,4000);setInterval(lchk,60*60e3)}
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 09:46')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 09:48')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
@@ -6523,7 +6523,7 @@ function exportHub(){if(!PRJ||HOME){alert('Bitte zuerst ein Projekt öffnen.');r
   hub({icon:'⤓',title:'Export & PDF',sub:esc(PRJ.name)+(PRJ.nr?' · Nr. '+esc(PRJ.nr):'')+' · '+n+' von '+all+' Schächten fertig',
     foot:n<all?'Nur fertige Schachtprotokolle kommen ins PDF. Noch offene Schächte zuerst ergänzen.':'Dateinamen: Projektnummer_Schachtprotokolle_Projektname bzw. Schachtnummer_Adresse_Ort.',
     groups:[{t:'Für den Kunden',items:[
-      {i:'📄',t:'Projekt-PDF erstellen',h:'Titelblatt, Inhaltsverzeichnis und alle Schächte – zuerst Vorschau, dann speichern',main:1,off:!n,on:()=>homePdf(PRJ)},
+      {i:'📄',t:'Projekt-PDF erstellen',h:'Titelblatt, Inhaltsverzeichnis, Aufmassliste und alle Schächte – zuerst Vorschau, dann speichern',main:1,off:!n,on:()=>homePdf(PRJ)},
       {i:'🗂',t:'Einzel-PDFs (ZIP)',h:'Ein PDF pro Schacht, mit Schachtnummer und Adresse benannt',off:!n,on:()=>$('bZip').click()},
       {i:'🖥',t:'ADEK-Viewer',h:'Projektmappe in einer Datei: durchblättern, Fotos ansehen, drucken – öffnet sich ohne Installation',off:!n,on:()=>$('pView').click()}]},
      {t:'Weitergeben & sichern',items:[

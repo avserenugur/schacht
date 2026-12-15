@@ -1014,8 +1014,8 @@ function drawCoverToc(doc,F,logo,items,starts,cv){const{rgb}=PDFLib,AC=rgb(.55,.
     ['Anzahl Schächte',String(items.length)],['Fotos',String(items.reduce((a,d)=>a+(d.ph||[]).length,0))],['Erfasst von',who.slice(0,4).join(', ')+(who.length>4?' …':'')],['Erstellt am',new Date().toLocaleDateString('de-CH')]].filter(x=>x[1]);
   const x0=PW/2-150;info.forEach(([a,b])=>{g.T(a,x0,y,11,F.R);g.T(b,x0+120,y,11,F.B,0,180);g.Ln(x0,y-6,x0+300,y-6,.4,G);y-=24});
   {let yy=120;g.T(fm.name,PW/2,yy,11,F.B,1);Firm.lines(fm).forEach(t=>{yy-=14;g.T(t,PW/2,yy,9,F.R,1)})}
-  /* Aufmassliste (nur wenn gewünscht): direkt nach dem Inhaltsverzeichnis */
-  const aufN=cv.aufmass?drawAufmass(doc,F,logo,items,cv,1):0,off=1+tocN+aufN;
+  /* Aufmassliste (in jedem Projekt-PDF; mit aufmass:false abschaltbar): direkt nach dem Inhaltsverzeichnis */
+  const aufN=cv.aufmass!==false?drawAufmass(doc,F,logo,items,cv,1):0,off=1+tocN+aufN;
   /* Inhaltsverzeichnis */
   const X=[ML+8,ML+38,ML+120,ML+285,ML+345],XE=MR-8,link=(pg,x1,y1,x2,y2,target)=>{try{const{PDFName}=PDFLib,a=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[x1,y1,x2,y2],Border:[0,0,0],Dest:[target.ref,PDFName.of('Fit')]});pg.node.addAnnot(doc.context.register(a))}catch(e){}};
   const TP=[];for(let t=0;t<tocN;t++)TP.push(doc.insertPage(1+t,[PW,PH]));
@@ -1247,7 +1247,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='15.12.2026, 09:46';
+const BUILD='15.12.2026, 09:48';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
