@@ -1212,7 +1212,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='15.12.2026, 08:04';
+const BUILD='15.12.2026, 08:33';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1880,12 +1880,12 @@ async function zgWatch(){if(document.hidden||!navigator.onLine||!zgIsAdmin())ret
   const P=L.filter(x=>x.status==='pending'),seen=new Set(JSON.parse(localStorage.getItem('pf_zg_seen')||'[]')),neu=P.filter(x=>!seen.has(x.dev+':'+x.t));
   if(!neu.length||document.querySelector('.zgpop'))return;neu.forEach(x=>seen.add(x.dev+':'+x.t));localStorage.setItem('pf_zg_seen',JSON.stringify([...seen].slice(-300)));
   const dt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  const kind=x=>x.role==='empf'?['📥','Empfänger-PC']:/\(PC\)\s*$/.test(x.name||'')?['🖥','PC-Tool']:['📱','Handy'];
+  const kind=x=>x.role==='empf'?['📥','Empfänger-PC']:x.regf?['🏢','Neue Firma']:/\(PC\)\s*$/.test(x.name||'')?['🖥','PC-Tool']:['📱','Handy'];
   const w=document.createElement('div');w.className='busy zgpop';
-  w.innerHTML='<div class="sheet zgps"><div class="zgph"><span>🔔</span><b>'+(neu.length===1?'Neues Gerät möchte sich verbinden':neu.length+' neue Geräte möchten sich verbinden')+'</b><small>Erst freigeben, wenn du die Person kennst.</small></div><div class="zgpl"></div><button class="s" data-all>Alle Geräte ansehen</button><button class="lnk" data-x>Später</button></div>';
+  w.innerHTML='<div class="sheet zgps"><div class="zgph"><span>🔔</span><b>'+(neu.length===1?(neu[0].regf?'Neue Firma möchte sich registrieren':'Neues Gerät möchte sich verbinden'):neu.length+' neue Anfragen')+'</b><small>'+(neu.some(x=>x.regf)?'Freigeben = Firma wird angelegt und bekommt ihren eigenen QR-Code.':'Erst freigeben, wenn du die Person kennst.')+'</small></div><div class="zgpl"></div><button class="s" data-all>Alle Geräte ansehen</button><button class="lnk" data-x>Später</button></div>';
   const host=w.querySelector('.zgpl');
   for(const x of neu){const[ic,kn]=kind(x),r=document.createElement('div');r.className='zgpr';
-    r.innerHTML='<div class="zgpt"><b>'+ic+' '+esc(String(x.name||'').replace(/\s*\((PC|Admin)\)\s*$/i,''))+'</b><small>'+kn+(x.org&&firms[x.org]?' · über '+esc(firms[x.org]):'')+' · '+esc(x.device||'')+' · '+dt(x.t)+'</small></div><div class="zgpa"><button class="big">✓ Freigeben</button><button class="s">Ablehnen</button></div>';
+    r.innerHTML='<div class="zgpt"><b>'+ic+' '+esc(String(x.name||'').replace(/\s*\((PC|Admin)\)\s*$/i,''))+'</b><small>'+kn+(x.org&&firms[x.org]?' · über '+esc(firms[x.org]):'')+(x.reg?'<br>'+esc(x.reg.strasse+', '+x.reg.plz+' '+x.reg.ort)+'<br>'+esc(x.reg.kontakt)+(x.reg.tel?' · '+esc(x.reg.tel):'')+' · '+esc(x.reg.email):' · '+esc(x.device||''))+' · '+dt(x.t)+'</small></div><div class="zgpa"><button class="big">'+(x.regf?'✓ Als Firma freischalten':'✓ Freigeben')+'</button><button class="s">Ablehnen</button></div>';
     const[ok,no]=r.querySelectorAll('button');
     const go2=async st=>{ok.disabled=no.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:st==='ok'&&x.role==='empf'?'empf':st},true);
         r.querySelector('.zgpa').innerHTML='<span class="zgpd '+(st==='ok'?'y':'n')+'">'+(st==='ok'?'✓ freigegeben':'abgelehnt')+'</span>';toast((st==='ok'?'✓ Freigegeben: ':'Abgelehnt: ')+x.name);

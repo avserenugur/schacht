@@ -198,6 +198,9 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
 .pinlock>.pb>img{max-width:220px;max-height:76px;margin:0 auto;background:#fff;border-radius:10px;padding:8px}
 .pinlock h1{margin:4px 0 0;font-size:22px}.pinlock p{margin:0;color:var(--mu);font-size:14px;line-height:1.45}
 .pinlock input{font-size:20px;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--ln,#555);background:var(--cd,#1d1d24);color:inherit}
+.pinlock .alogo{display:flex;justify-content:center}.pinlock .pb.reg{max-width:460px;gap:9px}.pinlock .reg input{font-size:15px;text-align:left;padding:9px 12px;min-width:0}
+.pinlock .rg2{display:grid;grid-template-columns:1fr 2fr;gap:9px}.pinlock .rg2+.rg2,.pinlock input[type=email]+.rg2{grid-template-columns:1fr 1fr}
+.pinlock button.lnk{background:none;border:0;color:var(--mu);text-decoration:underline;font-size:13px;cursor:pointer;padding:4px}
 .pinlock .pn{letter-spacing:6px}.pinlock button.big{font-size:16px;padding:10px;border-radius:999px}
 .pinlock .spin{width:42px;height:42px;margin:6px auto;border-radius:50%;border:4px solid var(--ln,#444);border-top-color:var(--ac,#8c2a5a);animation:zgs 1s linear infinite}@keyframes zgs{to{transform:rotate(360deg)}}
 .fpin .za input{width:170px;padding:7px 10px;border-radius:999px;border:1px solid #8886;background:#8881;color:inherit;font:inherit}.fpin .msg{color:#e05555;margin:6px 0 0;font-size:13px}
@@ -205,6 +208,7 @@ body.home .pj{display:none!important}header [hidden]{display:none!important}
 .zgv .zsec{margin:14px 0 4px;padding-top:6px;border-top:2px solid #8884}.zgv .zsec:first-child{border-top:0}.zgv .zsec>h3{margin:4px 0 4px;font-size:16px}.zgv .zsub{margin:0 0 12px 18px;border-left:3px solid var(--ac);padding:2px 0 6px 12px}.zgv .zsub summary{cursor:pointer;font-weight:600;padding:8px 0}
 .fqr{display:flex;gap:16px;align-items:center;background:#8881;border-radius:12px;padding:12px;margin:6px 0 10px}.fqr .fqi{background:#fff;border-radius:8px;padding:4px;line-height:0;flex:none}.fqr small{display:block;opacity:.7;margin:4px 0 8px}.fqr .za{justify-content:flex-start}
 .zgv h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:16px 0 6px}.zgv .zr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #8883}
+.zgv .zr>div{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.zgv .zr>.za{flex:0 0 auto;max-width:48%}
 .zgv .zr small{display:block;opacity:.65;font-size:12px;margin-top:2px}.zgv .za{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.zgv .za button{padding:5px 12px;border-radius:999px;font-size:13px}
 .zgv .me{font-size:11px;background:var(--ac);color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}.zgv p.h{opacity:.7;font-size:13px;margin:0 0 6px}
 .pinlock .msg{color:#e05555;min-height:1.2em;font-weight:600}.pinlock small{color:var(--mu);font-size:11px;margin-top:8px}
@@ -438,7 +442,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 08:04<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 08:33<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -454,7 +458,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 08:04. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 08:33. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -5372,14 +5376,17 @@ async function empfSetup(){if(!EMPF.url){alert('In dieser Version ist kein Zugan
     if(s==='ok'&&act){alert('Automatischer Empfang «'+st.name+'»\n\n'+txt+more);empfPoll(true);return}
     if(!confirm('Automatischer Empfang «'+st.name+'»\n\n'+txt+more+'\n\nAnmeldung auf diesem PC löschen und neu anfragen?'))return;
     await META.set('empf',null);st=null}
-  const name=(prompt('Dieser PC soll die Protokolle aller Handys automatisch erhalten.\nUgur Avseren muss das freigeben.\n\nName dieses Empfängers (z. B. «Franz Pfister AG – Büro»):',Firm.get().name||'')||'').trim();if(name.length<2)return;
-  const pin=(prompt('PIN der App:')||'').trim();if(!pin)return;
+  /* Firmen-PC: Empfänger der eigenen Firma, ohne PIN und sofort aktiv (nur die Handys dieser Firma) */
+  const fa=typeof pcFa==='function'&&pcFa()&&localStorage.getItem('pf_zg_tok');
+  const name=(prompt(fa?'Dieser PC soll die Protokolle der Handys eurer Firma automatisch erhalten.\n\nName dieses Empfängers:':'Dieser PC soll die Protokolle aller Handys automatisch erhalten.\nUgur Avseren muss das freigeben.\n\nName dieses Empfängers (z. B. «Franz Pfister AG – Büro»):',(Firm.get().name||'')+(fa?' – Büro':''))||'').trim();if(name.length<2)return;
+  const pin=fa?'':(prompt('PIN der App:')||'').trim();if(!fa&&!pin)return;
   const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']),j=await crypto.subtle.exportKey('jwk',kp.publicKey);
   const dev=empfHex(crypto.getRandomValues(new Uint8Array(16))),sec=empfHex(crypto.getRandomValues(new Uint8Array(24))),rh=empfHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sec)));
-  let r;try{r=await fetch(EMPF.url+'/empf/request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev,name,pin,rh,epub:{kty:'EC',crv:'P-256',x:j.x,y:j.y}})})}catch(e){alert('Keine Internetverbindung.');return}
+  let r;try{r=await fetch(EMPF.url+'/empf/request',{method:'POST',headers:Object.assign({'content-type':'application/json'},fa?{authorization:'Bearer '+fa}:{}),body:JSON.stringify({dev,name,pin,rh,epub:{kty:'EC',crv:'P-256',x:j.x,y:j.y},...(fa?{fdev:pcDev()}:{})})})}catch(e){alert('Keine Internetverbindung.');return}
   const o=await r.json().catch(()=>({}));
   if(!r.ok){alert({pin:'Falscher PIN.',wait:'Zu viele Fehlversuche – bitte 15 Minuten warten.',name:'Bitte einen Namen eingeben.'}[o.err]||('Fehler ('+r.status+')'));return}
   await META.set('empf',{dev,sec,name,priv:kp.privateKey,t:Date.now()});
+  if(o.status==='ok'){alert('✅ Automatischer Empfang ist aktiv.\n\nDieser PC empfängt ab jetzt die Protokolle der Handys eurer Firma automatisch und verschlüsselt.'+(FS.root?'\n\nSie werden im Speicherordner «'+FS.root.name+'» abgelegt.':'\n\nTipp: Unter ☰ → «Speicherordner wählen» den Ablageordner verbinden.'));status('📥 Automatischer Empfang aktiv.');empfPoll(true);return}
   alert('Anfrage gesendet.\n\nSobald Ugur Avseren diesen PC freigibt, empfängt er die Protokolle der Handys automatisch.'+(FS.root?'':'\n\nTipp: Unter ☰ → «Speicherordner wählen» einen Ordner im Firmen-OneDrive wählen.'));
   status('📥 Automatischer Empfang: wartet auf Freigabe durch Ugur Avseren.')}
 async function empfOpen(st,buf,m){const C={name:'ECDH',namedCurve:'P-256'},pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:m.epk.x,y:m.epk.y,ext:true},C,false,[]);
@@ -6299,7 +6306,12 @@ async function pcAdm(p,body){const r=await fetch(APP_ZG.url+p,{method:body?'POST
 async function pcAdminCheck(dev){if(!pcIsAdmin()||!navigator.onLine)return;try{const j=await pcAdm('/admin/list'),me=j.list.find(x=>x.dev===dev);
     if(!me||me.status!=='ok'||!me.admin){localStorage.removeItem('pf_zg_admin');localStorage.removeItem('pf_zg_tok');location.reload()}}
   catch(e){if(e.admin){localStorage.removeItem('pf_zg_admin');$('pZg').hidden=true}}}
-async function pcGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return go();document.title=APP_NAME+' – '+APP_TAG;const dev=pcDev();
+/* Vom Setup gewählter Ablageordner (#ablage=<Pfad>): Der Browser darf Ordner nur nach einem Klick verbinden -> Hinweis mit Knopf */
+function ablageHint(){const p=localStorage.getItem('pf_ablage');if(!p||!fsOk()||FS.root||FS.pending||localStorage.getItem('pf_ablage_ok')===p)return;
+  const w=document.createElement('div');w.className='dlg';w.innerHTML=`<div class="zgv" style="max-width:520px"><h3>📁 Ablageordner verbinden</h3><p class="h">Bei der Installation wurde dieser Ordner für eure Protokolle gewählt:</p><p><b style="word-break:break-all">${esc(p)}</b></p><p class="h">Klickt auf «Ordner verbinden» und wählt im nächsten Fenster genau diesen Ordner. ${APP_NAME} speichert danach alle Projekte automatisch dort.</p><div class="btns"><button data-o>📁 Ordner verbinden</button><button class="s" data-l>Später</button></div></div>`;
+  document.body.appendChild(w);w.querySelector('[data-l]').onclick=()=>w.remove();w.querySelector('[data-o]').onclick=async()=>{w.remove();await chooseRoot();if(FS.root)localStorage.setItem('pf_ablage_ok',p)}}
+async function pcGate(go){{const am=location.hash.match(/[#&]ablage=([^&]+)/);if(am){try{localStorage.setItem('pf_ablage',decodeURIComponent(am[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}const g0=go;go=()=>{g0();setTimeout(ablageHint,2500)}}
+  if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return go();document.title=APP_NAME+' – '+APP_TAG;const dev=pcDev();
   const hm=location.hash.match(/^#admin=([\w-]{16,})/);if(hm){localStorage.setItem('pf_zg_admin',hm[1]);history.replaceState(null,'',location.pathname+location.search);
     try{const r=await pcAdm('/admin/enroll',{dev,name:APP_AUTHOR+' – PC (Admin)'});if(r.token&&await pcVerify(r.token,dev))localStorage.setItem('pf_zg_tok',r.token)}catch(e){localStorage.removeItem('pf_zg_admin');alert('Admin-Einrichtung fehlgeschlagen: '+e.message)}}
   pcZgBtn();$('pZg').onclick=()=>{closeMenu();pcZugang()};
@@ -6307,21 +6319,45 @@ async function pcGate(go){if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)r
   if(tok&&await pcVerify(tok,dev)){go();if(hm)setTimeout(()=>status('🔐 Dieses ADEK ist jetzt dein PC-Admin – ☰ → «Zugänge verwalten».'),1500);const chk=()=>pcIsAdmin()?pcAdminCheck(dev):pcRecheck(dev);chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});return}
   const w=document.createElement('div');w.className='pinlock';document.body.appendChild(w);let timer=0;
   const done=t=>{localStorage.setItem('pf_zg_tok',t);localStorage.removeItem('pf_zg_wait');clearInterval(timer);w.remove();go();pcRecheck(dev)};
-  const top=`<img src="${Firm.logoUrl()}" alt=""><h1>${APP_TAG}</h1>`,foot=`<small class="acopy">${appLogo(18)}<span>${APP_COPY} · ${APP_RIGHTS}</span></small>`;
-  const form=msg=>{clearInterval(timer);w.innerHTML=`<div class="pb">${top}<p>Dieses Programm ist geschützt. Gib deinen Namen und den PIN ein. Danach muss ${APP_AUTHOR} diesen PC freigeben – das ist nur einmal nötig.</p>
+  /* Noch nicht freigeschaltet: ADEK-Logo (nie das Logo einer anderen Firma) */
+  const top=`<div class="alogo">${appLogo(56)}</div><h1>${APP_TAG}</h1>`,foot=`<small class="acopy">${appLogo(18)}<span>${APP_COPY} · ${APP_RIGHTS}</span></small>`;
+  /* Neue Firma registriert sich: Firmenname, Adresse, E-Mail, Kontakt -> Ugur gibt frei -> Firma mit eigenem QR-Code */
+  const regForm=msg=>{clearInterval(timer);const R=lsJson('pf_zg_reg',{});
+    w.innerHTML=`<div class="pb reg">${top}<p><b>Firma registrieren</b><br>Damit ${APP_NAME} auf diesem PC freigeschaltet wird, gebt bitte eure Firmenangaben ein. ${APP_AUTHOR} prüft die Registrierung und schaltet eure Firma frei – das ist nur einmal nötig.</p>
+      <input data-k="firma" maxlength="60" autocomplete="organization" placeholder="Firmenname *" aria-label="Firmenname">
+      <input data-k="strasse" maxlength="80" autocomplete="street-address" placeholder="Strasse und Nr. *" aria-label="Strasse">
+      <div class="rg2"><input data-k="plz" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="PLZ *" aria-label="PLZ"><input data-k="ort" maxlength="50" autocomplete="address-level2" placeholder="Ort *" aria-label="Ort"></div>
+      <input data-k="email" type="email" maxlength="80" autocomplete="email" placeholder="E-Mail-Adresse *" aria-label="E-Mail">
+      <div class="rg2"><input data-k="kontakt" maxlength="60" autocomplete="name" placeholder="Kontaktperson *" aria-label="Kontaktperson"><input data-k="tel" type="tel" maxlength="30" autocomplete="tel" placeholder="Telefon" aria-label="Telefon"></div>
+      <button class="big">Registrierung senden</button><p class="msg" role="alert">${esc(msg||'')}</p>
+      <button class="lnk" data-pin>Ich habe einen PIN von ${APP_AUTHOR}</button>${foot}</div>`;
+    const F=[...w.querySelectorAll('[data-k]')],bt=w.querySelector('.big'),m=w.querySelector('.msg');F.forEach(i=>i.value=R[i.dataset.k]||'');setTimeout(()=>F[0].focus(),100);
+    w.querySelector('[data-pin]').onclick=()=>{localStorage.setItem('pf_zg_mode','pin');form()};
+    const send=async()=>{const d={};F.forEach(i=>d[i.dataset.k]=i.value.trim().replace(/\s+/g,' '));
+      const bad=(k,t)=>{m.textContent=t;w.querySelector(`[data-k="${k}"]`).focus();return true};
+      if(d.firma.length<2&&bad('firma','Bitte den Firmennamen eingeben.')||d.strasse.length<3&&bad('strasse','Bitte Strasse und Hausnummer eingeben.')||!/^\d{4,5}$/.test(d.plz)&&bad('plz','Bitte eine gültige PLZ eingeben.')||d.ort.length<2&&bad('ort','Bitte den Ort eingeben.')||!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email)&&bad('email','Bitte eine gültige E-Mail-Adresse eingeben.')||d.kontakt.length<2&&bad('kontakt','Bitte die Kontaktperson eingeben.'))return;
+      bt.disabled=true;m.textContent='Wird gesendet …';localStorage.setItem('pf_zg_reg',JSON.stringify(d));localStorage.setItem('pf_zg_name',d.kontakt);
+      /* Firmenangaben gleich für Protokolle und PDFs übernehmen (eigenes Text-Logo, kein fremdes Logo) */
+      try{const f=Firm.get();Firm.set(Object.assign(f,{name:d.firma,adr1:d.strasse,adr2:d.plz+' '+d.ort,tel:d.tel,mail:d.email,web:'',logo:f.name===d.firma?f.logo:'',logoInit:1}))}catch(e){}
+      try{const r=await pcApi('/firma-reg',{dev,...d});if(r.status==='ok'&&r.token&&await pcVerify(r.token,dev))return done(r.token);localStorage.setItem('pf_zg_wait','reg');wait()}
+      catch(e){bt.disabled=false;m.textContent=e.message}};
+    bt.onclick=send;F.forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')send()})};
+  const form=msg=>{if(localStorage.getItem('pf_zg_mode')!=='pin')return regForm(msg);clearInterval(timer);w.innerHTML=`<div class="pb">${top}<p>Dieses Programm ist geschützt. Gib deinen Namen und den PIN ein. Danach muss ${APP_AUTHOR} diesen PC freigeben – das ist nur einmal nötig.</p>
       <input class="nm" type="text" autocomplete="name" maxlength="60" placeholder="Vor- und Nachname" aria-label="Name"><input class="pn" type="password" autocomplete="off" maxlength="32" placeholder="PIN" aria-label="PIN">
-      <button class="big">Zugang anfragen</button><p class="msg" role="alert">${esc(msg||'')}</p>${foot}</div>`;
-    const nm=w.querySelector('.nm'),pn=w.querySelector('.pn'),bt=w.querySelector('button'),m=w.querySelector('.msg');nm.value=localStorage.getItem('pf_zg_name')||'';setTimeout(()=>(nm.value?pn:nm).focus(),100);
+      <button class="big">Zugang anfragen</button><p class="msg" role="alert">${esc(msg||'')}</p><button class="lnk" data-reg>Neue Firma registrieren</button>${foot}</div>`;
+    w.querySelector('[data-reg]').onclick=()=>{localStorage.removeItem('pf_zg_mode');form()};
+    const nm=w.querySelector('.nm'),pn=w.querySelector('.pn'),bt=w.querySelector('.big'),m=w.querySelector('.msg');nm.value=localStorage.getItem('pf_zg_name')||'';setTimeout(()=>(nm.value?pn:nm).focus(),100);
     const send=async()=>{const name=nm.value.trim(),pin=pn.value.trim();if(name.length<2){m.textContent='Bitte deinen Namen eingeben.';nm.focus();return}if(!pin){pn.focus();return}
       bt.disabled=true;m.textContent='Wird gesendet …';localStorage.setItem('pf_zg_name',name);
       try{const r=await pcApi('/request',{dev,name:name+' (PC)',pin});if(r.status==='ok'&&r.token&&await pcVerify(r.token,dev))return done(r.token);localStorage.setItem('pf_zg_wait','1');wait()}
       catch(e){bt.disabled=false;pn.value='';m.textContent=e.message;pn.focus()}};
     bt.onclick=send;pn.onkeydown=nm.onkeydown=ev=>{if(ev.key==='Enter')send()}};
-  const wait=()=>{w.innerHTML=`<div class="pb">${top}<div class="spin"></div><p><b>Anfrage gesendet.</b><br>${APP_AUTHOR} muss diesen PC jetzt freigeben. Du kannst das Fenster offen lassen oder später wieder öffnen.</p><p class="msg" role="status"></p><button class="s">Neue Anfrage stellen</button>${foot}</div>`;
+  const wait=()=>{const rg=localStorage.getItem('pf_zg_wait')==='reg',R=lsJson('pf_zg_reg',{});
+    w.innerHTML=`<div class="pb">${top}<div class="spin"></div><p>${rg?`<b>Registrierung gesendet.</b><br>${APP_AUTHOR} prüft die Angaben von <b>${esc(R.firma||'')}</b> und schaltet eure Firma frei. Danach startet ${APP_NAME} hier automatisch. Ihr könnt das Fenster offen lassen oder später wieder öffnen.`:`<b>Anfrage gesendet.</b><br>${APP_AUTHOR} muss diesen PC jetzt freigeben. Du kannst das Fenster offen lassen oder später wieder öffnen.`}</p><p class="msg" role="status"></p><button class="s">${rg?'Angaben korrigieren':'Neue Anfrage stellen'}</button>${foot}</div>`;
     w.querySelector('button').onclick=()=>{localStorage.removeItem('pf_zg_wait');form()};const m=w.querySelector('.msg');
     const poll=async()=>{if(document.hidden)return;try{const r=await pcApi('/status?dev='+dev);m.textContent='';
         if(r.status==='ok'&&r.token&&await pcVerify(r.token,dev))return done(r.token);
-        if(r.status==='no'||r.status==='revoked'){localStorage.removeItem('pf_zg_wait');form(r.status==='no'?'Die Anfrage wurde abgelehnt.':'Der Zugang dieses PCs wurde gesperrt.')}
+        if(r.status==='no'||r.status==='revoked'){localStorage.removeItem('pf_zg_wait');form(r.status==='no'?(rg?'Die Registrierung wurde abgelehnt. Bei Fragen bitte '+APP_AUTHOR+' kontaktieren.':'Die Anfrage wurde abgelehnt.'):'Der Zugang dieses PCs wurde gesperrt.')}
         else if(r.status==='none'){localStorage.removeItem('pf_zg_wait');form()}}catch(e){m.textContent='Keine Verbindung – es wird weiter versucht …'}};
     clearInterval(timer);timer=setInterval(poll,4000);poll()};
   localStorage.getItem('pf_zg_wait')?wait():form()}
@@ -6355,6 +6391,7 @@ async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement
   const row=(x,info,acts,host)=>{const r=document.createElement('div');r.className='zr';r.innerHTML=`<div><b>${x.fadmin?'🏢 ':''}${esc(x.name)}</b>${x.dev===me?'<span class="me">dieser PC</span>':''}${x.admin?'<span class="me">Admin</span>':''}${x.fadmin?'<span class="me">Firmen-Admin</span>':''}${x.active&&x.status==='ok'?'<span class="me">aktiver Empfänger</span>':''}<small>${esc(x.device||'')} · ${info}</small></div><span class="za"></span>`;
     for(const[ns,lab,cls]of acts){if(x.dev===me&&ns!=='ok')continue;const bt=document.createElement('button');if(cls)bt.className=cls;bt.textContent=lab;bt.onclick=()=>act(x,ns,lab);r.querySelector('.za').appendChild(bt)}(host||b).appendChild(r);return r};
   const hd=(t,p,host)=>{const e=document.createElement('h4');e.textContent=t;(host||b).appendChild(e);if(p){const q=document.createElement('p');q.className='h';q.innerHTML=p;(host||b).appendChild(q)}};
+  const regInfo=x=>{const g=x.reg||{};return esc([g.strasse,[g.plz,g.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))+(g.kontakt?' · '+esc(g.kontakt):'')+(g.tel?' · '+esc(g.tel):'')+(g.email?' · <a href="mailto:'+esc(g.email)+'">'+esc(g.email)+'</a>':'')};
   const info=x=>x.status==='pending'?'wartet · angefragt '+dt(x.t):{ok:'freigegeben ',revoked:'gesperrt ',no:'abgelehnt '}[x.status]+dt(x.dt||x.t);
   const SA={pending:[['ok','Freigeben'],['no','Ablehnen','s']],ok:[['revoked','Sperren','s']],revoked:[['ok','Wieder freigeben','s'],['delete','Löschen','s']],no:[['ok','Doch freigeben','s'],['delete','Löschen','s']]};
   const subList=(list,host)=>{const ord={pending:0,ok:1,revoked:2,no:3};for(const y of list.sort((a,c)=>ord[a.status]-ord[c.status]||(c.dt||c.t)-(a.dt||a.t)))row(y,info(y),SA[y.status]||[],host)};
@@ -6369,14 +6406,14 @@ async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement
     const sec=(t,p)=>{const e=document.createElement('div');e.className='zsec';e.innerHTML='<h3>'+t+'</h3>'+(p?'<p class="h">'+p+'</p>':'');b.appendChild(e);return e};
     /* 1) Offene Anfragen (noch keiner Firma zugeordnet) */
     const P=D.filter(x=>x.status==='pending');
-    if(P.length){const e=sec('🔔 Offene Anfragen ('+P.length+')');for(const x of P)row(x,info(x),[['ok','Freigeben'],['no','Ablehnen','s']],e)}
+    if(P.length){const e=sec('🔔 Offene Anfragen ('+P.length+')');for(const x of P)row(x,x.regf?'🆕 <b>Neue Firma</b> · '+regInfo(x)+' · '+info(x):info(x),x.regf?[['ok','Als Firma freischalten'],['no','Ablehnen','s']]:[['ok','Freigeben'],['no','Ablehnen','s']],e)}
     /* 2) Meine Geräte */
     {const M=D.filter(x=>x.admin),e=sec('👤 Meine Geräte ('+M.length+')','Deine Admin-Geräte – sie steuern alles.');
       for(const x of M)row(x,info(x),x.dev===me?[]:[['revoked','Sperren','s'],['delete','Entfernen','s']],e)}
     /* 3) Firmen: Firmen-Admin mit Unterordner seiner Geräte, dazu der Empfänger-PC */
     {const e=sec('🏢 Firmen ('+FIRMS.length+')',FIRMS.length?'Jede Firma verwaltet ihre eigenen Handys über ihren QR-Code. Du siehst und steuerst alles.':'Noch keine Firma. Ein freigegebenes PC-Tool (unten) mit «Zum Firmen-Admin machen» zur Firma machen.');
-      for(const x of FIRMS){row(x,info(x)+(x.fpin?' · 🔑 eigener Firmen-PIN':' · Firmen-PIN: deiner'),x.status==='ok'?[['unfadmin','Firmen-Admin entziehen','s'],['revoked','Sperren','s']].concat(x.fpin?[['unpin','Firmen-PIN aufheben','s']]:[]):[['ok','Wieder freigeben','s'],['delete','Löschen','s']],e);
-        const sub=L.filter(y=>y.org===x.dev),np=sub.filter(y=>y.status==='pending').length,d=document.createElement('details');d.className='zsub';d.open=np>0;
+      for(const x of FIRMS){row(x,(x.reg?regInfo(x)+' · ':'')+info(x)+(x.fpin?' · 🔑 eigener Firmen-PIN':' · Firmen-PIN: deiner'),x.status==='ok'?[['unfadmin','Firmen-Admin entziehen','s'],['revoked','Sperren','s']].concat(x.fpin?[['unpin','Firmen-PIN aufheben','s']]:[]):[['ok','Wieder freigeben','s'],['delete','Löschen','s']],e);
+        const sub=L.filter(y=>y.org===x.dev&&y.role!=='empf'),np=sub.filter(y=>y.status==='pending').length,d=document.createElement('details');d.className='zsub';d.open=np>0;
         d.innerHTML='<summary>📂 Geräte von '+esc(fnm(x.name))+' – '+sub.length+(np?' · <b>'+np+' offen</b>':'')+'</summary>';
         if(x.orgc&&x.status==='ok')d.appendChild(firmQrBox(x.orgc,fnm(x.name)));
         if(!sub.length){const p=document.createElement('p');p.className='h';p.textContent='Noch keine Geräte über den Firmen-QR-Code.';d.appendChild(p)}
@@ -6384,7 +6421,7 @@ async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement
       const h=document.createElement('h4');h.textContent='📥 Empfänger-PC – erhält alle Handy-Protokolle';e.appendChild(h);
       const p=document.createElement('p');p.className='h';p.innerHTML=A?'Die Handys senden automatisch und verschlüsselt an <b>'+esc(A.name)+'</b>.':'Zurzeit ist <b>kein</b> Empfänger aktiv – die Protokolle bleiben auf den Handys. Am Firmen-PC: ☰ → «📥 Automatischer Empfang».';e.appendChild(p);
       const RA={pending:[['empf','Als Empfänger freigeben'],['no','Ablehnen','s']],ok:[['empf','Als Empfänger festlegen','s'],['revoked','Sperren','s']],revoked:[['empf','Wieder freigeben','s'],['delete','Löschen','s']],no:[['empf','Doch freigeben','s'],['delete','Löschen','s']]};
-      for(const x of RV)row(x,{pending:'wartet · angefragt '+dt(x.t),ok:x.active?'aktiv seit '+dt(x.dt||x.t):'freigegeben, nicht aktiv',revoked:'gesperrt '+dt(x.dt),no:'abgelehnt '+dt(x.dt)}[x.status]||x.status,(RA[x.status]||[]).filter(a=>!(a[0]==='empf'&&x.status==='ok'&&x.active)),e)}
+      for(const x of RV)row(x,(x.orgn?'🏢 '+esc(x.orgn)+' · ':'')+({pending:'wartet · angefragt '+dt(x.t),ok:x.active?'aktiv seit '+dt(x.dt||x.t):'freigegeben, nicht aktiv',revoked:'gesperrt '+dt(x.dt),no:'abgelehnt '+dt(x.dt)}[x.status]||x.status),(RA[x.status]||[]).filter(a=>!(a[0]==='empf'&&x.status==='ok'&&x.active)),e)}
     /* 4) Weitere Geräte ohne Firma */
     {const O=D.filter(x=>!x.admin&&!x.fadmin&&x.status!=='pending'),e=sec('📱 Weitere Geräte ohne Firma ('+O.length+')',O.length?'Freigegebene PC-Tools kannst du zur Firma machen, Handys einer Firma zuordnen.':'Keine.');
       const ord={ok:0,revoked:1,no:2};
@@ -6408,8 +6445,8 @@ async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;tr
    und bei Bedarf die neue Datei mit einem Klick an dieselbe Stelle speichern (Daten bleiben, sie liegen im Browser) */
 if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schacht/pc/',stp=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(s||'');return m?+new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):0};
   const lchk=async()=>{if(!navigator.onLine||document.getElementById('lupd'))return;let t='';try{t=(await(await fetch(LURL+'version.txt?x='+Date.now(),{cache:'no-store'})).text()).trim()}catch(e){return}
-    if(!(stp(t)>stp('15.12.2026, 08:04')))return;const b=document.createElement('div');b.id='lupd';
-    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 08:04 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
+    if(!(stp(t)>stp('15.12.2026, 08:33')))return;const b=document.createElement('div');b.id='lupd';
+    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 08:33 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
     const[go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
     go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';alert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
       const fn=decodeURIComponent(location.pathname.split('/').pop()||'Schachtprotokoll-Tool.html'),blob=new Blob([html],{type:'text/html'});
@@ -6419,7 +6456,7 @@ if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schach
       download(blob,fn);b.innerHTML='<span>✓ Neue Datei «'+esc(fn)+'» heruntergeladen. Bitte die alte Datei im ADEK-Ordner damit ersetzen und ADEK neu öffnen.</span>'};
     document.body.appendChild(b)};
   setTimeout(lchk,4000);setInterval(lchk,60*60e3)}
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 08:04')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 08:33')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
@@ -6486,11 +6523,11 @@ async function pcReqWatch(){if(document.hidden||!navigator.onLine||typeof APP_ZG
   pcReqPop(neu,firms)}
 function pcReqPop(list,firms){const w=document.createElement('div');w.className='dlg zgpop';
   const dt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  const kind=x=>x.role==='empf'?'📥 Empfänger-PC':/\(PC\)\s*$/.test(x.name||'')?'🖥 PC-Tool':'📱 Handy';
-  w.innerHTML='<div class="zgpb" role="alertdialog" aria-label="Neue Verbindungsanfrage"><div class="zgph"><span>🔔</span><div><b>'+(list.length===1?'Neues Gerät möchte sich verbinden':list.length+' neue Geräte möchten sich verbinden')+'</b><small>Erst freigeben, wenn du die Person kennst.</small></div></div><div class="zgpl"></div><div class="zgpf"><button class="s" data-all>Alle Geräte ansehen</button><button class="s" data-x>Später</button></div></div>';
+  const kind=x=>x.role==='empf'?'📥 Empfänger-PC':x.regf?'🏢 Neue Firma':/\(PC\)\s*$/.test(x.name||'')?'🖥 PC-Tool':'📱 Handy';
+  w.innerHTML='<div class="zgpb" role="alertdialog" aria-label="Neue Verbindungsanfrage"><div class="zgph"><span>🔔</span><div><b>'+(list.length===1?(list[0].regf?'Neue Firma möchte sich registrieren':'Neues Gerät möchte sich verbinden'):list.length+' neue Anfragen')+'</b><small>'+(list.some(x=>x.regf)?'Freigeben = Firma wird angelegt und bekommt ihren eigenen QR-Code.':'Erst freigeben, wenn du die Person kennst.')+'</small></div></div><div class="zgpl"></div><div class="zgpf"><button class="s" data-all>Alle Geräte ansehen</button><button class="s" data-x>Später</button></div></div>';
   const host=w.querySelector('.zgpl'),close=()=>{w.remove();pcReqWatch()};
   for(const x of list){const r=document.createElement('div');r.className='zgpr';
-    r.innerHTML='<div class="zgpi">'+kind(x).split(' ')[0]+'</div><div class="zgpt"><b>'+esc(fnm(x.name))+'</b><small>'+kind(x).replace(/^\S+\s/,'')+(x.org&&firms[x.org]?' · über '+esc(firms[x.org]):'')+' · '+esc(x.device||'')+' · angefragt '+dt(x.t)+'</small></div><div class="zgpa"><button class="ok">✓ Freigeben</button><button class="s">Ablehnen</button></div>';
+    r.innerHTML='<div class="zgpi">'+kind(x).split(' ')[0]+'</div><div class="zgpt"><b>'+esc(fnm(x.name))+'</b><small>'+kind(x).replace(/^\S+\s/,'')+(x.org&&firms[x.org]?' · über '+esc(firms[x.org]):'')+(x.reg?' · '+esc([x.reg.plz,x.reg.ort].join(' '))+' · '+esc(x.reg.kontakt||'')+' · '+esc(x.reg.email||''):' · '+esc(x.device||''))+' · angefragt '+dt(x.t)+'</small></div><div class="zgpa"><button class="ok">'+(x.regf?'✓ Als Firma freischalten':'✓ Freigeben')+'</button><button class="s">Ablehnen</button></div>';
     const[ok,no]=r.querySelectorAll('button');
     const go=async st=>{ok.disabled=no.disabled=true;try{if(pcIsAdmin())await pcAdm('/admin/set',{dev:x.dev,status:st==='ok'&&x.role==='empf'?'empf':st});else await pcFirmApi('/firma/set',{dev:x.dev,status:st});
         r.querySelector('.zgpa').innerHTML='<span class="zgpd '+(st==='ok'?'y':'n')+'">'+(st==='ok'?'✓ freigegeben':'abgelehnt')+'</span>';status((st==='ok'?'✓ Freigegeben: ':'Abgelehnt: ')+fnm(x.name));ZGN=Math.max(0,ZGN-1);try{navSync()}catch(e){}
