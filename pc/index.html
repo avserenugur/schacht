@@ -442,7 +442,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 12:29<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 15:52<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -458,7 +458,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 12:29. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 15:52. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -4170,7 +4170,14 @@ const TYP_NN='nicht notwendig',TYP_KR=['Durchlaufrinne','Bankett'],
   /* Schlammsammler und Ölabscheider: nach Schweizer Norm ohne Steigleiter, Einstiegshilfe, Rinne und Bankett */
   TYP_SA=[...TYP_KR,'Steigleiter','Einstiegshilfe'];
 /* Einstiegshilfe: Option «nicht notwendig» (eigene Spalte, damit die Zeilenhöhe im PDF gleich bleibt) */
-{const c=COMP.find(x=>x[0]==='Einstiegshilfe');if(c&&!c[1].flat().includes(TYP_NN)){const e=c[1].find(x=>!x.length);if(e)e.push(TYP_NN);else c[1].push([TYP_NN]);if(typeof ALLOWED==='object')ALLOWED['Einstiegshilfe']=c[1].flat()}}
+/* Zusätzliche Optionen (nicht auf dem Papierformular): Spalte = 0..2; leere Spalte wird bevorzugt gefüllt, damit die Zeilenhöhe im PDF gleich bleibt */
+function addOpt(n,o,col){const c=COMP.find(x=>x[0]===n);if(!c||c[1].flat().includes(o))return;const cols=c[1];let t=cols.find(x=>!x.length);if(!t)t=cols[Math.min(col,cols.length-1)];t.push(o);if(typeof ALLOWED==='object')ALLOWED[n]=cols.flat()}
+addOpt('Einstiegshilfe',TYP_NN,2);          /* Einstiegshilfe nicht notwendig */
+addOpt('Schacht','Mängel vorhanden',2);     /* Schacht: Mängel vorhanden (Details im Zusatztext/Bemerkung) */
+addOpt('Schachtdeckel','andere',2);         /* Schachtdeckel: andere Bauart – Text im Zusatzfeld */
+addOpt('Konus','kein Konus vorhanden',0);
+/* Bei diesen Optionen gleich den Zusatztext anbieten (Cursor ins Feld, passender Hinweis) */
+const EXTXT={'Schachtdeckel|andere':'Welcher Deckel? z. B. Kunststoff, Stahl, Belüftungsdeckel','Schacht|Mängel vorhanden':'Welche Mängel? kurz beschreiben'};   /* Konus: kein Konus vorhanden (z. B. Flachdeckel) */
 const TYPEN=[
   /* Standard- und Kontrollschächte: Eingabemaske wie bisher */
   {id:'kontroll',n:'Kontrollschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
@@ -4516,6 +4523,35 @@ const S3D=(()=>{
   return{open,model}})();
 function show3D(d){return S3D.open(d)}
 
+/* ---------- Eigene Rückfragen statt alert/confirm/prompt des Browsers ----------
+   Die Browser-Dialoge zeigen immer die Web-Adresse der App («… meldet:»). Diese hier erscheinen im ADEK-Design, ohne Adresse.
+   uiConfirm(text,{ok,cancel,danger}) → Promise<boolean> · uiPrompt(text,vorgabe) → Promise<string|null> · uiAlert(text) → Promise */
+function uiDialog(msg,o){return new Promise(res=>{const w=document.createElement('div');w.className='uidlg';
+  if(!document.getElementById('uidlg-css')){const st=document.createElement('style');st.id='uidlg-css';st.textContent=
+    '.uidlg{position:fixed;inset:0;z-index:2147483000;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px;animation:uidlgIn .15s ease}'+
+    '@keyframes uidlgIn{from{opacity:0}to{opacity:1}}'+
+    '.uidlg .ub{background:var(--cd,#fff);color:var(--tx,#1a1a1a);border-radius:16px;max-width:460px;width:100%;padding:20px 20px 16px;box-shadow:0 18px 50px #0006;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}'+
+    '.uidlg .ut{white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto}'+
+    '.uidlg input{display:block;width:100%;box-sizing:border-box;margin:14px 0 0;padding:10px 12px;font-size:16px;border-radius:10px;border:1px solid var(--ln,#ccc);background:var(--bg,#fff);color:var(--tx,#1a1a1a)}'+
+    '.uidlg .uk{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}'+
+    '.uidlg .uk button{min-width:96px;min-height:42px;padding:8px 16px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer;border:1px solid var(--ln,#ccc);background:transparent;color:var(--tx,#1a1a1a);box-shadow:none;width:auto;margin:0}'+
+    '.uidlg .uk button.p{background:var(--ac,#8c2a5a);border-color:var(--ac,#8c2a5a);color:#fff}.uidlg .uk button.p.d{background:var(--er,#c0392b);border-color:var(--er,#c0392b)}';
+    document.head.appendChild(st)}
+  const b=document.createElement('div');b.className='ub';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');
+  const t=document.createElement('div');t.className='ut';t.textContent=String(msg==null?'':msg);b.appendChild(t);
+  let inp=null;if(o.input){inp=document.createElement('input');inp.type='text';inp.value=o.def==null?'':String(o.def);b.appendChild(inp)}
+  const k=document.createElement('div');k.className='uk';b.appendChild(k);
+  const done=v=>{document.removeEventListener('keydown',key,true);w.remove();res(v)};
+  const mk=(lb,cls,v)=>{const x=document.createElement('button');x.type='button';x.textContent=lb;if(cls)x.className=cls;x.onclick=()=>done(typeof v==='function'?v():v);k.appendChild(x);return x};
+  if(o.cancel!==false)mk(o.cancel||'Abbrechen','',o.input?null:false);
+  if(o.alt)mk(o.alt,'','alt');                 /* dritte Wahl: liefert 'alt' */
+  const okB=mk(o.ok||'OK','p'+(o.danger?' d':''),o.input?()=>inp.value:true);
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(o.input?null:o.cancel===false?true:false)}else if(e.key==='Enter'&&(!inp||document.activeElement===inp)){e.preventDefault();e.stopPropagation();okB.click()}};
+  document.addEventListener('keydown',key,true);
+  w.appendChild(b);w.onclick=e=>{if(e.target===w&&o.cancel===false)done(true)};document.body.appendChild(w);setTimeout(()=>{(inp||okB).focus();if(inp)inp.select()},30)})}
+const uiConfirm=(m,o={})=>uiDialog(m,{danger:/lösch|entfern|sperren|ablehnen|leeren/i.test(String(m))&&o.danger!==false,ok:/lösch/i.test(String(m))?'Löschen':undefined,...o});
+const uiPrompt=(m,def)=>uiDialog(m,{input:true,def});
+const uiAlert=m=>uiDialog(m,{cancel:false});
 /* ---------- Firmendaten, Logo und Mitarbeiter (mit Unterschrift) ----------
    Gemeinsam für PC-Tool und Handy-App (wird von build.js in beide eingefügt). Gespeichert im Browser (localStorage).
    Übertragung zwischen Geräten: «Einstellungen exportieren» (JSON) bzw. automatisch: Handy-Dateien enthalten
@@ -4577,7 +4613,7 @@ function sigPad(title){return new Promise(res=>{const w=document.createElement('
   w.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==='clr'){x.clearRect(0,0,cv.width,cv.height);ink=false}
     else if(a==='x')done(null);
-    else if(a==='img'){const f=await pickImage();if(!f)return;try{done(await fileToPng(f,600,200))}catch(e){alert(e.message)}}
+    else if(a==='img'){const f=await pickImage();if(!f)return;try{done(await fileToPng(f,600,200))}catch(e){uiAlert(e.message)}}
     else if(a==='ok'){if(!ink){done('');return}
       const d=x.getImageData(0,0,cv.width,cv.height).data;let x0=cv.width,y0=cv.height,x1=0,y1=0;
       for(let yy=0;yy<cv.height;yy+=2)for(let xx=0;xx<cv.width;xx+=2)if(d[(yy*cv.width+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
@@ -4680,7 +4716,7 @@ function themeUI(box){if(!document.getElementById('thmCss')){const s=document.cr
 /* ---------- Zustand eines Schachts aus den angekreuzten Bauteil-Zuständen (gemeinsam) ----------
    ok = alle Bauteile beurteilt, keine Mängel · def = mindestens ein Mangel · na = nicht zugänglich
    part = teilweise beurteilt · new = noch nichts beurteilt */
-const OK_OPTS=new Set(['i.o.','nichts zu beanstanden','nicht notwendig','nicht notwendig <1.2m','kein Einlauf','Guss','Beton','600mm','800mm','andere','ventiliert','verschraubt','kein Wasser vor Entleerung']);
+const OK_OPTS=new Set(['i.o.','nichts zu beanstanden','nicht notwendig','nicht notwendig <1.2m','kein Konus vorhanden','kein Einlauf','Guss','Beton','600mm','800mm','andere','ventiliert','verschraubt','kein Wasser vor Entleerung']);
 const NO_ACCESS=new Set(['kann nicht geöffnet werden','kann nicht gefunden werden','überdeckt']);
 const ST_TXT={ok:'ohne Mängel',def:'mit Mängeln',na:'erledigt – nicht zugänglich',part:'unvollständig',new:'nicht beurteilt'};
 /* Schacht nicht zugänglich (kann nicht geöffnet / nicht gefunden werden, überdeckt): Zustand, Anschlüsse und Diagramm sind gesperrt, der Schacht gilt als erledigt */
@@ -4803,13 +4839,13 @@ function drawAufmass(doc,F,logo,items,cv,at){const{rgb}=PDFLib,G=rgb(.86,.86,.86
 const fnPart=s=>String(s==null?'':s).trim().replace(/[\\/:*?"<>|#%&{}$!'@+=`]+/g,' ').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^[_.]+|[_.]+$/g,'');
 function pdfNameProject(name,nr){return[nr,'Schachtprotokolle',name].map(fnPart).filter(Boolean).join('_')+'.pdf'}
 function pdfNameOne(d){return[d.nr||'ohne_Nr',d.str,d.gem].map(fnPart).filter(Boolean).join('_')+'.pdf'}
-async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc=await PDFDocument.create();doc.setTitle(opt.title||(items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle'));doc.setAuthor(Firm.get().name);doc.setCreator('Schachtprotokoll-Tool');
+async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc=await PDFDocument.create();doc.setTitle(opt.title||(items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle'));doc.setAuthor(Firm.get().name);doc.setCreator('ADEK');doc.setProducer('ADEK');
   const F={R:await doc.embedFont(StandardFonts.Helvetica),B:await doc.embedFont(StandardFonts.HelveticaBold),I:await doc.embedFont(StandardFonts.HelveticaOblique)};
   const lb=dataUrlBytes(Firm.logoUrl()),logo=lb[0]===0xFF?await doc.embedJpg(lb):await doc.embedPng(lb),pm=opt.photoMode==='never'?'never':'ifany'/* keine leeren Fotoseiten: ohne Fotos geht es direkt zum nächsten Schacht */,sigs={};let n=0;
   const sigOf=async v=>{const w=Firm.byVis(v);if(!w||!w.sig)return null;if(!(w.sig in sigs)){try{sigs[w.sig]=await doc.embedPng(dataUrlBytes(w.sig))}catch(e){sigs[w.sig]=null}}return sigs[w.sig]};
   const starts=[];
   for(const d of items){starts.push(doc.getPageCount());drawProtocol(doc,F,logo,d,await sigOf(d.vis));if(pm==='always'||(pm==='ifany'&&d.ph.length))await drawPhotos(doc,F,logo,d);n++;if(opt.onProgress)await opt.onProgress(n,items.length)}
-  const nb=doc.getPageCount();let first=0;if(opt.cover&&items.length>1)first=drawCoverToc(doc,F,logo,items,starts,opt.cover);if(opt.layout)opt.layout({first:doc.getPageCount()-nb,starts:starts.slice(),total:doc.getPageCount()});
+  const nb=doc.getPageCount();let first=0;if(opt.cover&&(items.length>1||opt.cover.force))first=drawCoverToc(doc,F,logo,items,starts,opt.cover);if(opt.layout)opt.layout({first:doc.getPageCount()-nb,starts:starts.slice(),total:doc.getPageCount()});
   doc.getPages().forEach((p,i)=>{if(i>=first){p.drawText('Seite '+(i+1),{x:MR-36,y:16,size:8,font:F.R});if(opt.prjNr)p.drawText('Projekt-Nr. '+String(opt.prjNr).slice(0,40),{x:ML,y:16,size:8,font:F.R})}});return doc.save()}
 
 /* Titelblatt + Inhaltsverzeichnis (für Projekt-PDFs). Werden vorne eingefügt; gibt 1 zurück (Titelblatt ohne Seitenzahl). */
@@ -4824,7 +4860,7 @@ function drawCoverToc(doc,F,logo,items,starts,cv){const{rgb}=PDFLib,AC=rgb(.55,.
   const ds=items.map(d=>dmy(d.dat)).filter(Boolean).sort(),fd=n=>{const s=String(n);return s.slice(6,8)+'.'+s.slice(4,6)+'.'+s.slice(0,4)};
   const cnt=(a)=>{const m={};a.filter(Boolean).forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
   const who=cnt(items.map(d=>d.vis)).map(v=>{const w=Firm.byVis(v);return w&&w.name?w.name:v});
-  const info=[['Projekt',cv.project],['Projekt-Nr.',cv.nr],['Ort',cnt(items.map(d=>d.gem)).slice(0,3).join(', ')],['Zeitraum',ds.length?(ds[0]===ds[ds.length-1]?fd(ds[0]):fd(ds[0])+' – '+fd(ds[ds.length-1])):''],
+  const info=[['Projekt',cv.project],['Liegenschaft',cv.lieg||''],['Projekt-Nr.',cv.nr],['Ort',cnt(items.map(d=>d.gem)).slice(0,3).join(', ')],['Zeitraum',ds.length?(ds[0]===ds[ds.length-1]?fd(ds[0]):fd(ds[0])+' – '+fd(ds[ds.length-1])):''],
     ['Anzahl Schächte',String(items.length)],['Fotos',String(items.reduce((a,d)=>a+(d.ph||[]).length,0))],['Erfasst von',who.slice(0,4).join(', ')+(who.length>4?' …':'')],['Erstellt am',new Date().toLocaleDateString('de-CH')]].filter(x=>x[1]);
   const x0=PW/2-150;info.forEach(([a,b])=>{g.T(a,x0,y,11,F.R);g.T(b,x0+120,y,11,F.B,0,180);g.Ln(x0,y-6,x0+300,y-6,.4,G);y-=24});
   {let yy=120;g.T(fm.name,PW/2,yy,11,F.B,1);Firm.lines(fm).forEach(t=>{yy-=14;g.T(t,PW/2,yy,9,F.R,1)})}
@@ -4966,19 +5002,19 @@ async function connectFolder(h,ask){try{let p=await h.queryPermission({mode:'rea
 async function afterSync(r){const keep=PRJ&&PRJ.id;await flushSave();const ps=await loadProjects();
   const pick=(keep&&ps.find(p=>p.id===keep))||ps.find(p=>p.id===LS.get('pf_last',''))||ps[0];if(pick)await openProject(pick.id);else await createProject('Projekt 1');
   if(r)status(`Speicherordner «${FS.root.name}» verbunden: ${r.imp} Projekt(e) geladen, ${r.upd} aktualisiert${r.miss?`, ${r.miss} Bild(er) fehlten im Ordner`:''}. Änderungen werden ab jetzt automatisch dort gespeichert.`,r.miss>0);dirMsg();setTimeout(scanInbox,300)}
-async function chooseRoot(){if(!fsOk()){alert('Dieser Browser unterstützt keinen Speicherordner. Bitte Chrome oder Edge verwenden – oder «Projekt exportieren (ZIP)».');return}
+async function chooseRoot(){if(!fsOk()){uiAlert('Dieser Browser unterstützt keinen Speicherordner. Bitte Chrome oder Edge verwenden – oder «Projekt exportieren (ZIP)».');return}
   let h;try{h=await showDirectoryPicker({id:'pf-schachtprotokolle',mode:'readwrite',startIn:'documents'})}catch(e){return}
-  if(await readProjectJson(h)){alert(`«${h.name}» ist selbst ein Projektordner.\n\nWähle den übergeordneten Ordner, in dem die Projektordner liegen sollen – oder lade dieses Projekt über «⋯ → Projekt aus Ordner laden».`);return}
+  if(await readProjectJson(h)){uiAlert(`«${h.name}» ist selbst ein Projektordner.\n\nWähle den übergeordneten Ordner, in dem die Projektordner liegen sollen – oder lade dieses Projekt über «⋯ → Projekt aus Ordner laden».`);return}
   await flushSave();if(!await connectFolder(h,true))return;await META.set('root',h);
   await guard(async()=>{const r=await syncFolder();await afterSync(r)},'Speicherordner wird eingelesen …')}
 async function rescanRoot(){if(!FS.root){if(FS.pending){if(await connectFolder(FS.pending,true))return guard(async()=>afterSync(await syncFolder()),'Speicherordner wird eingelesen …');return}return chooseRoot()}
   await flushSave();await META.set('ignored',[]);await guard(async()=>afterSync(await syncFolder()),'Speicherordner wird eingelesen …')}
 /* einzelnen Projektordner (irgendwo, z. B. USB-Stick) laden */
-async function loadProjectFolder(){if(!fsOk()){alert('Dafür bitte Chrome oder Edge verwenden.');return}
+async function loadProjectFolder(){if(!fsOk()){uiAlert('Dafür bitte Chrome oder Edge verwenden.');return}
   let h;try{h=await showDirectoryPicker({id:'pf-projekt',mode:'read'})}catch(e){return}
-  const j=await readProjectJson(h);if(!j){alert(`Im Ordner «${h.name}» liegt keine projekt.json.\nWähle einen Projektordner (darin: projekt.json und der Ordner «bilder»).`);return}
+  const j=await readProjectJson(h);if(!j){uiAlert(`Im Ordner «${h.name}» liegt keine projekt.json.\nWähle einen Projektordner (darin: projekt.json und der Ordner «bilder»).`);return}
   const ex=await IDB.get('projects',j.project.id);
-  if(ex&&!confirm(`Das Projekt «${ex.name}» gibt es schon im Tool.\n\nOK = mit dem Stand aus dem Ordner ersetzen (${(j.entries||[]).length} Einträge, gespeichert ${String(j.saved||'').slice(0,16).replace('T',' ')})\nAbbrechen = nichts ändern`))return;
+  if(ex&&!await uiConfirm(`Das Projekt «${ex.name}» gibt es schon im Tool.\n\nOK = mit dem Stand aus dem Ordner ersetzen (${(j.entries||[]).length} Einträge, gespeichert ${String(j.saved||'').slice(0,16).replace('T',' ')})\nAbbrechen = nichts ändern`))return;
   let inRoot=false;if(FS.root){try{const p=await FS.root.resolve(h);inRoot=!!(p&&p.length===1)}catch(e){}}
   await flushSave();await guard(async()=>{const ign=((await META.get('ignored'))||[]).filter(x=>x!==j.project.id);await META.set('ignored',ign);
     const r=await loadFolderProject(h,j,inRoot);delete FS.dirs[j.project.id];delete FS.names[j.project.id];await loadProjects();await openProject(j.project.id);folderSoon(j.project.id);
@@ -5016,19 +5052,19 @@ function firmUI(){const box=$('firmBox');if(!box)return;const f=Firm.get(),W=Fir
     ${W.map((w,i)=>`<tr><td><input type="text" data-w="${i}" data-k="name" value="${esc(w.name||'')}" placeholder="Vorname Name"></td><td style="width:110px"><input type="text" data-w="${i}" data-k="vis" value="${esc(w.vis||'')}" placeholder="z. B. NF"></td>
       <td>${w.sig?`<img class="sg" src="${w.sig}" alt="Unterschrift">`:'<span class="hint">keine</span>'} <button class="s sm" data-sig="${i}">${w.sig?'ändern':'Unterschrift …'}</button></td><td><button class="d sm" data-del="${i}" title="Mitarbeiter entfernen">✕</button></td></tr>`).join('')}</table>
     <div class="fl"><button class="s sm" id="fWAdd">＋ Mitarbeiter</button><span style="flex:1"></span><button class="s sm" id="fExp">Einstellungen exportieren (für Handys / andere PCs)</button><button class="s sm" id="fImp">Einstellungen importieren …</button></div>`;
-  const save=fn=>{try{fn();applyFirm()}catch(e){alert(e.message);firmUI()}};
+  const save=fn=>{try{fn();applyFirm()}catch(e){uiAlert(e.message);firmUI()}};
   /* Firmendaten: erst mit «Übernehmen» speichern, dann die ganze Maske neu zeichnen */
   const fOk=$('fOk'),fH=$('fOkH');box.querySelectorAll('[data-f]').forEach(i=>{i.oninput=()=>{fOk.classList.add('pulse');fH.textContent='⚠ Noch nicht übernommen.'};i.onkeydown=e=>{if(e.key==='Enter')fOk.click()}});
-  fOk.onclick=()=>{const x=Firm.get();box.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.value.trim()});if(!x.name){alert('Bitte einen Firmennamen eingeben.');return}save(()=>Firm.set(x));refreshMask();fOk.classList.remove('pulse');fH.textContent='✓ Übernommen – die Maske ist angepasst.';status('Firmendaten übernommen.')};
+  fOk.onclick=()=>{const x=Firm.get();box.querySelectorAll('[data-f]').forEach(i=>{x[i.dataset.f]=i.value.trim()});if(!x.name){uiAlert('Bitte einen Firmennamen eingeben.');return}save(()=>Firm.set(x));refreshMask();fOk.classList.remove('pulse');fH.textContent='✓ Übernommen – die Maske ist angepasst.';status('Firmendaten übernommen.')};
   box.querySelectorAll('[data-w]').forEach(i=>i.oninput=()=>save(()=>{const w=Firm.workers();w[+i.dataset.w][i.dataset.k]=i.value.trim();Firm.setWorkers(w)}));
   box.querySelectorAll('[data-sig]').forEach(b=>b.onclick=async()=>{const w=Firm.workers(),x=w[+b.dataset.sig];const s=await sigPad('Unterschrift '+(x.name||x.vis||''));if(s===null)return;x.sig=s;save(()=>Firm.setWorkers(w));firmUI()});
-  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const w=Firm.workers(),x=w[+b.dataset.del];if(!confirm(`Mitarbeiter «${x.name||x.vis||'?'}» entfernen?`))return;w.splice(+b.dataset.del,1);save(()=>Firm.setWorkers(w));firmUI()});
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async ()=>{const w=Firm.workers(),x=w[+b.dataset.del];if(!await uiConfirm(`Mitarbeiter «${x.name||x.vis||'?'}» entfernen?`))return;w.splice(+b.dataset.del,1);save(()=>Firm.setWorkers(w));firmUI()});
   $('fWAdd').onclick=()=>{const w=Firm.workers();w.push({id:uid(),name:'',vis:'',sig:''});save(()=>Firm.setWorkers(w));firmUI();const l=box.querySelectorAll('[data-k=name]');l[l.length-1].focus()};
-  $('fLogoL').onclick=async()=>{const fl=await pickImage();if(!fl)return;try{const u=await fileToPng(fl,900,360);save(()=>{const x=Firm.get();x.logo=u;Firm.set(x)});firmUI();refreshMask()}catch(e){alert(e.message)}};
+  $('fLogoL').onclick=async()=>{const fl=await pickImage();if(!fl)return;try{const u=await fileToPng(fl,900,360);save(()=>{const x=Firm.get();x.logo=u;Firm.set(x)});firmUI();refreshMask()}catch(e){uiAlert(e.message)}};
   if($('fLogoD'))$('fLogoD').onclick=()=>{save(()=>{const x=Firm.get();x.logo='';Firm.set(x)});firmUI();refreshMask()};
   $('fExp').onclick=()=>download(new Blob([JSON.stringify(Firm.pack())],{type:'application/json'}),'Einstellungen_'+Firm.get().name.replace(/[^\w\-äöüÄÖÜ]+/g,'_')+'.json');
   $('fImp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const fl=i.files[0];if(!fl)return;
-    try{Firm.unpack(JSON.parse(await fl.text()));firmUI();refreshMask();status('Einstellungen übernommen (Firma, Logo, Mitarbeiter).')}catch(e){alert(e.message)}};i.click()}}
+    try{Firm.unpack(JSON.parse(await fl.text()));firmUI();refreshMask();status('Einstellungen übernommen (Firma, Logo, Mitarbeiter).')}catch(e){uiAlert(e.message)}};i.click()}}
 applyFirm();firmUI();
 /* Maske nach geänderten Firmendaten neu zeichnen */
 function refreshMask(){applyFirm();try{topBar()}catch(e){}try{if(HOME)renderHome();else{renderList();renderEditor()}}catch(e){console.warn(e)}}
@@ -5055,20 +5091,20 @@ async function openProject(id){await flushSave();const p=await IDB.get('projects
 async function createProject(name){const p={id:uid(),name:name||'Neues Projekt',created:Date.now(),updated:Date.now(),files:[],by:'Büro (PC)'};await IDB.put('projects',p);await loadProjects();await openProject(p.id);folderSoon(p.id);return p}
 $('prjSel').onchange=()=>openProject($('prjSel').value);
 const closeMenu=()=>{document.querySelectorAll('details.menu').forEach(m=>m.open=false)};
-$('pNew').onclick=async()=>{closeMenu();const n=prompt('Name des neuen Projekts (z. B. «GEP Suhr Frohdörfli»):','');if(n&&n.trim())await createProject(n.trim())};
-$('pRen').onclick=async()=>{closeMenu();if(!PRJ)return;const n=prompt('Neuer Projektname:',PRJ.name);if(!n||!n.trim())return;PRJ.name=n.trim();PRJ.updated=Date.now();await IDB.put('projects',PRJ);await loadProjects();$('prjSel').value=PRJ.id;folderSoon(PRJ.id);
+$('pNew').onclick=async()=>{closeMenu();const n=await uiPrompt('Name des neuen Projekts (z. B. «GEP Suhr Frohdörfli»):','');if(n&&n.trim())await createProject(n.trim())};
+$('pRen').onclick=async()=>{closeMenu();if(!PRJ)return;const n=await uiPrompt('Neuer Projektname:',PRJ.name);if(!n||!n.trim())return;PRJ.name=n.trim();PRJ.updated=Date.now();await IDB.put('projects',PRJ);await loadProjects();$('prjSel').value=PRJ.id;folderSoon(PRJ.id);
   if(FS.root&&PRJ.dir)status(`Projekt umbenannt. Der Ordner heisst weiterhin «${PRJ.dir}» (du kannst ihn bei geschlossenem Tool im Explorer umbenennen).`)};
 /* Projekt löschen – aus dem Menü (offenes Projekt) oder direkt auf der Startseite */
 async function deleteProject(p,nE,nPh,fromHome){
-  if(!confirm(`Projekt «${p.name}» mit ${nE} Seiten/Schächten und ${nPh} Fotos endgültig löschen?\n\nDas kann nicht rückgängig gemacht werden (ausser du hast eine Projekt-Sicherung als ZIP).`))return false;
+  if(!await uiConfirm(`Projekt «${p.name}» mit ${nE} Seiten/Schächten und ${nPh} Fotos endgültig löschen?\n\nDas kann nicht rückgängig gemacht werden (ausser du hast eine Projekt-Sicherung als ZIP).`))return false;
   const id=p.id,dirName=p.dir;clearTimeout(FS.timers[id]);FS.timers[id]=null;
-  if(FS.root&&dirName){if(confirm(`Auch den Projektordner «${FS.root.name}\\${dirName}» (Daten + Bilder) löschen?\n\nOK = Ordner ebenfalls löschen\nAbbrechen = Ordner behalten (Projekt lässt sich später mit «⋯ → Projekt aus Ordner laden» zurückholen)`)){try{await FS.root.removeEntry(dirName,{recursive:true})}catch(e){alert('Ordner konnte nicht gelöscht werden: '+e.message)}}
+  if(FS.root&&dirName){if(await uiConfirm(`Auch den Projektordner «${FS.root.name}\\${dirName}» (Daten + Bilder) löschen?\n\nOK = Ordner ebenfalls löschen\nAbbrechen = Ordner behalten (Projekt lässt sich später mit «⋯ → Projekt aus Ordner laden» zurückholen)`)){try{await FS.root.removeEntry(dirName,{recursive:true})}catch(e){uiAlert('Ordner konnte nicht gelöscht werden: '+e.message)}}
     else{const ign=(await META.get('ignored'))||[];ign.push(id);await META.set('ignored',ign)}}
   delete FS.dirs[id];delete FS.names[id];if(PRJ&&PRJ.id===id){PRJ=null;D=[];DIRTY.clear()}await IDB.delProject(id);const ps=await loadProjects();
   if(fromHome){await renderHome();topBar()}else if(ps.length)await openProject(ps[0].id);else await createProject('Projekt 1');
   status('Projekt «'+p.name+'» gelöscht.');return true}
 $('pDone').onclick=async()=>{closeMenu();if(!PRJ)return;await setDone(PRJ,!PRJ.done);if(PRJ.done)await showHome(true)};
-$('pNr').onclick=async()=>{closeMenu();if(!PRJ)return;const v=prompt('Projektnummer (erscheint im PDF und im Dateinamen, z. B. «2026-118»):',PRJ.nr||'');if(v===null)return;PRJ.nr=v.trim();PRJ.updated=Date.now();await IDB.put('projects',PRJ);folderSoon(PRJ.id);topBar();status(PRJ.nr?'Projektnummer «'+PRJ.nr+'» gespeichert.':'Projektnummer entfernt.')};
+$('pNr').onclick=async()=>{closeMenu();if(!PRJ)return;const v=await uiPrompt('Projektnummer (erscheint im PDF und im Dateinamen, z. B. «2026-118»):',PRJ.nr||'');if(v===null)return;PRJ.nr=v.trim();PRJ.updated=Date.now();await IDB.put('projects',PRJ);folderSoon(PRJ.id);topBar();status(PRJ.nr?'Projektnummer «'+PRJ.nr+'» gespeichert.':'Projektnummer entfernt.')};
 $('pView').onclick=()=>{closeMenu();viewerExport()};
 $('pMerge').onclick=()=>{closeMenu();mergeProjects()};
 $('pDel').onclick=async()=>{closeMenu();if(!PRJ)return;await deleteProject(PRJ,D.length,D.reduce((s,d)=>s+d.ph.length,0),false)};
@@ -5122,7 +5158,7 @@ async function renderHome(){const ps=await IDB.all('projects'),es=await IDB.all(
     const no=document.createElement('button');no.textContent='Ablehnen';no.onclick=()=>hreqDecline(r.hid);x.append(ok,lk,no);H.appendChild(x)}
   homeFeed(feed,ps,est)}
 /* Fertige Projekte: eigene Sparte auf der Startseite (aufklappbar), damit die Übersicht schlank bleibt */
-async function setDone(p,on){if(on&&!confirm('Projekt «'+p.name+'» als FERTIG ablegen?\n\nEs verschwindet aus der Projektliste und liegt danach auf der Startseite unten unter «✓ Fertige Projekte» (aufklappen). Von dort lässt es sich jederzeit öffnen oder mit ↺ zurückholen.'))return;const x=await IDB.get('projects',p.id);if(!x)return;x.done=!!on;x.updated=Date.now();await IDB.put('projects',x);if(PRJ&&PRJ.id===x.id)PRJ.done=x.done;
+async function setDone(p,on){if(on&&!await uiConfirm('Projekt «'+p.name+'» als FERTIG ablegen?\n\nEs verschwindet aus der Projektliste und liegt danach auf der Startseite unten unter «✓ Fertige Projekte» (aufklappen). Von dort lässt es sich jederzeit öffnen oder mit ↺ zurückholen.'))return;const x=await IDB.get('projects',p.id);if(!x)return;x.done=!!on;x.updated=Date.now();await IDB.put('projects',x);if(PRJ&&PRJ.id===x.id)PRJ.done=x.done;
   try{folderSoon(x.id)}catch(e){}await loadProjects();if(HOME)await renderHome();topBar();status(on?'✓ «'+x.name+'» liegt jetzt bei den fertigen Projekten.':'↺ «'+x.name+'» ist wieder bei den aktiven Projekten.')}
 /* Projekt-Anfragen: eröffnet ein Arbeiter auf dem Handy ein Projekt, das es am PC noch nicht gibt, fragt der PC zuerst nach.
    Bis zur Antwort werden die Protokolle dieses Projekts hier auf dem PC zurückgehalten (nicht verloren), beim Aufnehmen alle eingelesen. */
@@ -5136,21 +5172,21 @@ async function hreqAccept(hid,into){const R=(await META.get('hreq'))||[],r=R.fin
     await META.set('hreq',((await META.get('hreq'))||[]).filter(x=>x.hid!==hid));if(!PRJ||PRJ.id!==pid)await openProject(pid);
     status((into?'🔗 Handy-Projekt «'+r.name+'» mit «'+PRJ.name+'» verbunden':'✓ Projekt «'+r.name+'» aufgenommen')+(n?' – '+n+' Protokoll(e) übernommen':'')+(FS.root?' und im Speicherordner abgelegt':'')+'. Weitere Protokolle dieses Projekts kommen ab jetzt automatisch.')},'📱 Projekt «'+r.name+'» wird aufgenommen …')}
 async function hreqLink(hid){const R=(await META.get('hreq'))||[],r=R.find(x=>x.hid===hid);if(!r||busy)return;
-  const ps=(await IDB.all('projects')).sort((x,y)=>(x.done?1:0)-(y.done?1:0)||String(x.name).localeCompare(String(y.name),'de'));if(!ps.length){alert('Es gibt noch kein Projekt am PC.');return}
+  const ps=(await IDB.all('projects')).sort((x,y)=>(x.done?1:0)-(y.done?1:0)||String(x.name).localeCompare(String(y.name),'de'));if(!ps.length){uiAlert('Es gibt noch kein Projekt am PC.');return}
   const c=await choose('Mit bestehendem Projekt verbinden','Das Handy-Projekt <b>«'+esc(r.name)+'»</b> von '+esc(r.who)+' wird mit einem Projekt verbunden, das es am PC schon gibt.<br>Alle Protokolle von diesem Handy-Projekt – auch spätere – landen automatisch dort. Neue Schächte vom Handy sind mit <b>NEU</b> markiert.',ps.map(p=>[p.id,p.name+(p.done?' (fertig)':'')]),PRJ&&ps.some(p=>p.id===PRJ.id)?PRJ.id:ps[0].id);
   if(!c)return;await hreqAccept(hid,c.value)}
 /* Zwei Projekte am PC zusammenführen (z. B. am PC begonnen + vom Handy neu angelegt): Schächte und Fotos wandern ins aktuelle Projekt,
    die Verbindung zum Handy-Projekt wird übernommen – spätere Protokolle kommen automatisch hierher. Schächte vom Handy werden als NEU markiert. */
 /* Startseite: zwei Projekte verbinden – zuerst das Projekt wählen, das bleibt, dann das, das hineinkommt */
 async function homeMerge(){if(busy)return;const all=(await IDB.all('projects')).sort((x,y)=>(x.done?1:0)-(y.done?1:0)||String(x.name).localeCompare(String(y.name),'de'));
-  if(all.length<2){alert('Zum Verbinden braucht es mindestens zwei Projekte.');return}
+  if(all.length<2){uiAlert('Zum Verbinden braucht es mindestens zwei Projekte.');return}
   const c=await choose('Projekte verbinden – Schritt 1 von 2','Welches Projekt soll <b>bleiben</b>? Hierhin kommen alle Schächte und Fotos des anderen Projekts.',all.map(p=>[p.id,p.name+(p.done?' (fertig)':'')]),(all.find(p=>!p.done)||all[0]).id);
   if(!c)return;await openProject(c.value);await mergeProjects(true)}
 async function mergeProjects(fromHome){if(!PRJ||busy)return;const ps=(await IDB.all('projects')).filter(p=>p.id!==PRJ.id).sort((x,y)=>String(x.name).localeCompare(String(y.name),'de'));
-  if(!ps.length){alert('Es gibt kein anderes Projekt zum Zusammenführen.');return}
+  if(!ps.length){uiAlert('Es gibt kein anderes Projekt zum Zusammenführen.');return}
   const c=await choose(fromHome?'Projekte verbinden – Schritt 2 von 2':'Projekte zusammenführen','Alle Schächte und Fotos des gewählten Projekts kommen in <b>«'+esc(PRJ.name)+'»</b>. Das gewählte Projekt wird danach aufgelöst.<br>Ist es mit einem Handy-Projekt verbunden, kommen dessen weitere Protokolle ab jetzt automatisch hierher. Schächte vom Handy sind mit <b>NEU</b> markiert.',ps.map(p=>[p.id,p.name+(p.done?' (fertig)':'')]),ps[0].id);
   if(!c){if(fromHome)await showHome(true);return}const X=ps.find(p=>p.id===c.value);if(!X)return;const xe=await IDB.byPid('entries',X.id);
-  if(!confirm('«'+X.name+'» ('+xe.filter(e=>e.st!=='x').length+' Schächte) in «'+PRJ.name+'» übernehmen und «'+X.name+'» danach auflösen?'))return;
+  if(!await uiConfirm('«'+X.name+'» ('+xe.filter(e=>e.st!=='x').length+' Schächte) in «'+PRJ.name+'» übernehmen und «'+X.name+'» danach auflösen?'))return;
   await guard(async()=>{await flushSave();const pid=PRJ.id,xb=await IDB.byPid('blobs',X.id);let n=0,dup=[];
     for(const b of xb){b.pid=pid;await IDB.put('blobs',b)}
     for(const e of xe){e.pid=pid;if(e.st!=='x'&&(e.hupd!=null||e.fname==='Handy')&&!e.nh){e.nh=Date.now();e.nhw='Handy'}
@@ -5158,12 +5194,12 @@ async function mergeProjects(fromHome){if(!PRJ||busy)return;const ps=(await IDB.
       await IDB.put('entries',e);n++}
     PRJ.handy=[...new Set([...(PRJ.handy||[]),...(X.handy||[])])];PRJ.updated=Date.now();await IDB.put('projects',PRJ);
     clearTimeout(FS.timers[X.id]);FS.timers[X.id]=null;
-    if(FS.root&&X.dir){if(confirm('Den alten Projektordner «'+FS.root.name+'\\'+X.dir+'» löschen?\n\nOK = löschen (alles ist jetzt in «'+PRJ.name+'»)\nAbbrechen = Ordner behalten'))try{await FS.root.removeEntry(X.dir,{recursive:true})}catch(e){}
+    if(FS.root&&X.dir){if(await uiConfirm('Den alten Projektordner «'+FS.root.name+'\\'+X.dir+'» löschen?\n\nOK = löschen (alles ist jetzt in «'+PRJ.name+'»)\nAbbrechen = Ordner behalten'))try{await FS.root.removeEntry(X.dir,{recursive:true})}catch(e){}
       else{const ign=(await META.get('ignored'))||[];ign.push(X.id);await META.set('ignored',ign)}}
     delete FS.dirs[X.id];delete FS.names[X.id];await IDB.delProject(X.id);await loadProjects();await openProject(pid);folderSoon(pid);
     status('🔗 «'+X.name+'» in «'+PRJ.name+'» zusammengeführt: '+n+' Schächte übernommen.'+(dup.length?' Achtung, doppelte Schachtnummern: '+dup.join(', ')+' (mit ⚠ markiert).':''),dup.length>0)},'🔗 Projekte werden zusammengeführt …')}
 async function hreqDecline(hid){const R=(await META.get('hreq'))||[],r=R.find(x=>x.hid===hid);if(!r)return;
-  if(!confirm('Projekt «'+r.name+'» von '+r.who+' NICHT aufnehmen?\n\nDie Protokolle dieses Handy-Projekts werden auf diesem PC nicht übernommen – sie bleiben auf dem Handy und können dort jederzeit von Hand gesendet werden.'))return;
+  if(!await uiConfirm('Projekt «'+r.name+'» von '+r.who+' NICHT aufnehmen?\n\nDie Protokolle dieses Handy-Projekts werden auf diesem PC nicht übernommen – sie bleiben auf dem Handy und können dort jederzeit von Hand gesendet werden.'))return;
   for(const k of r.keys)await META.set(k,null);const dc=(await META.get('hdecl'))||[];dc.push(hid);await META.set('hdecl',dc);
   await META.set('hreq',R.filter(x=>x.hid!==hid));if(HOME)renderHome();status('Projekt «'+r.name+'» wird nicht aufgenommen.')}
 /* «Aktualisieren»: neue Protokolle der Handys sofort abholen */
@@ -5272,16 +5308,16 @@ async function pbDialog(){if(!PRJ)return;const w=document.createElement('div');w
     b.innerHTML='<i>📱</i><span><b>'+esc(x.name)+'</b><small>'+esc(x.ready?(x.device||'Handy'):'Kann noch nicht empfangen – die App auf diesem Handy einmal öffnen (neueste Version)')+'</small></span><em>›</em>';
     b.onclick=()=>pbSend(x,phC.checked,S,close);L.appendChild(b)});
   pbStatus(S)}
-async function pbSend(x,withPh,S,close){if(!confirm('Projekt «'+PRJ.name+'» jetzt an «'+x.name+'» senden?'+(withPh?'':'\n(ohne Fotos)')))return;
+async function pbSend(x,withPh,S,close){if(!await uiConfirm('Projekt «'+PRJ.name+'» jetzt an «'+x.name+'» senden?'+(withPh?'':'\n(ohne Fotos)')))return;
   handoverExport.ph=withPh;let out;try{out=await handoverExport(2)}finally{handoverExport.ph=undefined}if(!out)return;
   await guard(async()=>{status('Wird verschlüsselt …');const bytes=new Uint8Array(await out.z.arrayBuffer());
-    if(bytes.length>23e6){alert('Das Projekt ist mit Fotos zu gross für die direkte Übertragung ('+Math.round(bytes.length/1e6)+' MB, höchstens 23 MB).\n\nOhne Fotos senden oder «Ans Handy übergeben (Datei)» verwenden.');status('');return}
+    if(bytes.length>23e6){uiAlert('Das Projekt ist mit Fotos zu gross für die direkte Übertragung ('+Math.round(bytes.length/1e6)+' MB, höchstens 23 MB).\n\nOhne Fotos senden oder «Ans Handy übergeben (Datei)» verwenden.');status('');return}
     const z=await pbSeal(bytes,x.epub),n=D.filter(d=>d.st!=='x').length,ph=withPh?D.reduce((a,d)=>a+d.ph.length,0):0;status('Wird gesendet …');
     const r=await pbFetch('/pbox/put?to='+x.dev,{body:z.ct,meta:{epk:z.epk,iv:z.iv,prj:PRJ.name,n,ph}});const j=await r.json().catch(()=>({}));
-    if(!r.ok){alert('Senden fehlgeschlagen: '+(j.err||r.status));status('');return}
+    if(!r.ok){uiAlert('Senden fehlgeschlagen: '+(j.err||r.status));status('');return}
     const a=PB.get();a.push({k:j.k,to:x.name,prj:PRJ.name,t:Date.now(),st:'wait'});PB.save(a);
     status('📲 «'+PRJ.name+'» an «'+x.name+'» gesendet – erscheint auf dem Handy, sobald die App offen ist.');close();
-    alert('Gesendet an «'+x.name+'».\n\nSobald die App auf dem Handy offen ist (mit Internet), erscheint dort die Meldung zum Übernehmen. Das Paket bleibt höchstens 30 Tage auf dem Server und wird nach dem Abholen gelöscht.')},'Wird gesendet …')}
+    uiAlert('Gesendet an «'+x.name+'».\n\nSobald die App auf dem Handy offen ist (mit Internet), erscheint dort die Meldung zum Übernehmen. Das Paket bleibt höchstens 30 Tage auf dem Server und wird nach dem Abholen gelöscht.')},'Wird gesendet …')}
 async function pbStatus(S){const a=PB.get();if(!a.length)return;const open=a.filter(x=>x.st==='wait').map(x=>x.k);
   if(open.length)try{const r=await pbFetch('/pbox/check',{json:1,body:{keys:open}});if(r.ok){const st=(await r.json()).st||{};a.forEach(x=>{if(st[x.k])x.st=st[x.k]});PB.save(a)}}catch(e){}
   const L={wait:'⏳ noch nicht abgeholt',ok:'✓ übernommen',no:'✕ abgelehnt',lost:'– abgelaufen'};
@@ -5334,7 +5370,7 @@ $('fDirImp').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.l
 async function importFolder(fl){
   const jsons=[],imgs=fl.filter(f=>IMGX.test(f.name));
   for(const f of fl.filter(f=>/\.(json|txt)$/i.test(f.name))){try{const j=JSON.parse(await f.text());if(j&&j.format==='pfister-schachtprotokolle'&&Array.isArray(j.entries))jsons.push({f,j})}catch(e){}}
-  if(!jsons.length){alert('In diesem Ordner liegt keine ADEK-Datei (projekt.json oder Handy_….json).\n\nBitte den Ordner wählen, in dem die JSON-Datei und der Unterordner «bilder» liegen.');return}
+  if(!jsons.length){uiAlert('In diesem Ordner liegt keine ADEK-Datei (projekt.json oder Handy_….json).\n\nBitte den Ordner wählen, in dem die JSON-Datei und der Unterordner «bilder» liegen.');return}
   const used=new Set();
   for(const{f,j}of jsons){const zip=new JSZip(),b=j.bilder||{};delete j.bilder;for(const[id,data]of Object.entries(b))zip.file('bilder/'+id+'.jpg',data,{base64:true});
     const want=new Set();(j.entries||[]).forEach(d=>{if(d.img)want.add(d.img);(d.ph||[]).forEach(p=>want.add(p.id))});
@@ -5349,7 +5385,7 @@ async function importFolder(fl){
     if(!hit){none.push(im.name);continue}const r=await addPhotoBlobs(hit.d,[im],im.name);ok+=r.added;dup+=r.dup}
   renderList();renderEditor();
   status(`Ordner eingelesen: ${used.size+ok} Bild(er) zugeordnet${dup?', '+dup+' schon vorhanden':''}${none.length?', '+none.length+' ohne passenden Schacht':''}.`,!!none.length);
-  if(none.length)alert(none.length+' Bild(er) konnten keinem Schacht zugeordnet werden (keine passende Schachtnummer im Dateinamen):\n\n'+none.slice(0,15).join('\n')+(none.length>15?'\n…':'')+'\n\nDu kannst sie im Schacht über «Fotos hinzufügen» von Hand anhängen.')}
+  if(none.length)uiAlert(none.length+' Bild(er) konnten keinem Schacht zugeordnet werden (keine passende Schachtnummer im Dateinamen):\n\n'+none.slice(0,15).join('\n')+(none.length>15?'\n…':'')+'\n\nDu kannst sie im Schacht über «Fotos hinzufügen» von Hand anhängen.')}
 
 /* Handy-Protokolle (ZIP aus der Handy-App) in ein Projekt übernehmen: neue Schächte anlegen, geänderte aktualisieren */
 /* opt.auto (Handy-Eingang): ist das Handy-Projekt schon einem Projekt zugeordnet oder gleich benannt, ohne Rückfrage übernehmen.
@@ -5426,26 +5462,26 @@ const empfHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).j
 const empfB64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-x.length%4)%4)),c=>c.charCodeAt(0));
 async function empfApi(p,o={}){const st=await META.get('empf'),h=Object.assign({},o.json?{'content-type':'application/json'}:{},st&&o.auth?{authorization:'Bearer '+st.dev+'.'+st.sec}:{});
   const r=await fetch(EMPF.url+p,{method:o.json?'POST':'GET',cache:'no-store',headers:h,body:o.json?JSON.stringify(o.json):undefined});return r}
-async function empfSetup(){if(!EMPF.url){alert('In dieser Version ist kein Zugangs-Server eingetragen.');return}
+async function empfSetup(){if(!EMPF.url){uiAlert('In dieser Version ist kein Zugangs-Server eingetragen.');return}
   let st=await META.get('empf');
   if(st){let s='?',act=false;try{const j=await(await empfApi('/status?dev='+st.dev)).json();s=j.status;act=!!j.active}catch(e){s='offline'}
     const txt={ok:act?'✅ AKTIV – dieser PC empfängt die Protokolle der Handys automatisch.':'Freigegeben, aber zurzeit NICHT der aktive Empfänger (ein anderer PC wurde bestimmt).',pending:'⏳ Wartet auf Aktivierung durch '+APP_OPERATOR+'.',no:'❌ Die Anfrage wurde abgelehnt.',revoked:'⛔ Dieser PC wurde als Empfänger gesperrt.',none:'Die Anmeldung wurde gelöscht.',offline:'Keine Internetverbindung.'}[s]||s;
     const more=FS.root?'\n\nEmpfangene Protokolle werden im Speicherordner «'+FS.root.name+'» abgelegt.':'\n\nTipp: Unter ☰ → «Speicherordner wählen» einen Ordner im Firmen-OneDrive wählen – dann landen alle Protokolle automatisch dort.';
-    if(s==='ok'&&act){alert('Automatischer Empfang «'+st.name+'»\n\n'+txt+more);empfPoll(true);return}
-    if(!confirm('Automatischer Empfang «'+st.name+'»\n\n'+txt+more+'\n\nAnmeldung auf diesem PC löschen und neu anfragen?'))return;
+    if(s==='ok'&&act){uiAlert('Automatischer Empfang «'+st.name+'»\n\n'+txt+more);empfPoll(true);return}
+    if(!await uiConfirm('Automatischer Empfang «'+st.name+'»\n\n'+txt+more+'\n\nAnmeldung auf diesem PC löschen und neu anfragen?'))return;
     await META.set('empf',null);st=null}
   /* Firmen-PC: Empfänger der eigenen Firma, ohne PIN und sofort aktiv (nur die Handys dieser Firma) */
   const fa=typeof pcFa==='function'&&pcFa()&&localStorage.getItem('pf_zg_tok');
-  const name=(prompt(fa?'Dieser PC soll die Protokolle der Handys eurer Firma automatisch erhalten.\n\nName dieses Empfängers:':'Dieser PC soll die Protokolle aller Handys automatisch erhalten.\n'+APP_OPERATOR+' muss das aktivieren.\n\nName dieses Empfängers (z. B. «Franz Pfister AG – Büro»):',(Firm.get().name||'')+(fa?' – Büro':''))||'').trim();if(name.length<2)return;
-  const pin=fa?'':(prompt('PIN der App:')||'').trim();if(!fa&&!pin)return;
+  const name=(await uiPrompt(fa?'Dieser PC soll die Protokolle der Handys eurer Firma automatisch erhalten.\n\nName dieses Empfängers:':'Dieser PC soll die Protokolle aller Handys automatisch erhalten.\n'+APP_OPERATOR+' muss das aktivieren.\n\nName dieses Empfängers (z. B. «Franz Pfister AG – Büro»):',(Firm.get().name||'')+(fa?' – Büro':''))||'').trim();if(name.length<2)return;
+  const pin=fa?'':(await uiPrompt('PIN der App:')||'').trim();if(!fa&&!pin)return;
   const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']),j=await crypto.subtle.exportKey('jwk',kp.publicKey);
   const dev=empfHex(crypto.getRandomValues(new Uint8Array(16))),sec=empfHex(crypto.getRandomValues(new Uint8Array(24))),rh=empfHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sec)));
-  let r;try{r=await fetch(EMPF.url+'/empf/request',{method:'POST',headers:Object.assign({'content-type':'application/json'},fa?{authorization:'Bearer '+fa}:{}),body:JSON.stringify({dev,name,pin,rh,epub:{kty:'EC',crv:'P-256',x:j.x,y:j.y},...(fa?{fdev:pcDev()}:{})})})}catch(e){alert('Keine Internetverbindung.');return}
+  let r;try{r=await fetch(EMPF.url+'/empf/request',{method:'POST',headers:Object.assign({'content-type':'application/json'},fa?{authorization:'Bearer '+fa}:{}),body:JSON.stringify({dev,name,pin,rh,epub:{kty:'EC',crv:'P-256',x:j.x,y:j.y},...(fa?{fdev:pcDev()}:{})})})}catch(e){uiAlert('Keine Internetverbindung.');return}
   const o=await r.json().catch(()=>({}));
-  if(!r.ok){alert({pin:'Falscher PIN.',wait:'Zu viele Fehlversuche – bitte 15 Minuten warten.',name:'Bitte einen Namen eingeben.'}[o.err]||('Fehler ('+r.status+')'));return}
+  if(!r.ok){uiAlert({pin:'Falscher PIN.',wait:'Zu viele Fehlversuche – bitte 15 Minuten warten.',name:'Bitte einen Namen eingeben.'}[o.err]||('Fehler ('+r.status+')'));return}
   await META.set('empf',{dev,sec,name,priv:kp.privateKey,t:Date.now()});
-  if(o.status==='ok'){alert('✅ Automatischer Empfang ist aktiv.\n\nDieser PC empfängt ab jetzt die Protokolle der Handys eurer Firma automatisch und verschlüsselt.'+(FS.root?'\n\nSie werden im Speicherordner «'+FS.root.name+'» abgelegt.':'\n\nTipp: Unter ☰ → «Speicherordner wählen» den Ablageordner verbinden.'));status('📥 Automatischer Empfang aktiv.');empfPoll(true);return}
-  alert('Anfrage gesendet.\n\nSobald '+APP_OPERATOR+' diesen PC aktiviert, empfängt er die Protokolle der Handys automatisch.'+(FS.root?'':'\n\nTipp: Unter ☰ → «Speicherordner wählen» einen Ordner im Firmen-OneDrive wählen.'));
+  if(o.status==='ok'){uiAlert('✅ Automatischer Empfang ist aktiv.\n\nDieser PC empfängt ab jetzt die Protokolle der Handys eurer Firma automatisch und verschlüsselt.'+(FS.root?'\n\nSie werden im Speicherordner «'+FS.root.name+'» abgelegt.':'\n\nTipp: Unter ☰ → «Speicherordner wählen» den Ablageordner verbinden.'));status('📥 Automatischer Empfang aktiv.');empfPoll(true);return}
+  uiAlert('Anfrage gesendet.\n\nSobald '+APP_OPERATOR+' diesen PC aktiviert, empfängt er die Protokolle der Handys automatisch.'+(FS.root?'':'\n\nTipp: Unter ☰ → «Speicherordner wählen» einen Ordner im Firmen-OneDrive wählen.'));
   status('📥 Automatischer Empfang: wartet auf Aktivierung durch '+APP_OPERATOR+'.')}
 async function empfOpen(st,buf,m){const C={name:'ECDH',namedCurve:'P-256'},pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:m.epk.x,y:m.epk.y,ext:true},C,false,[]);
   const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pk},st.priv,256),hk=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
@@ -5966,7 +6002,7 @@ function zvAnschl(d){const c=document.createElement('div');c.className='zc zan';
       const ins=['Material','DN mm','Tiefe cm'].map((p,j)=>{const i=document.createElement('input');i.placeholder=p;i.value=j===2?tiefeTxt(arr[j]):(arr[j]||'');if(j===0)i.setAttribute('list','zvMat');if(j===2)i.inputMode='decimal';r.appendChild(i);return i});
       if(!document.getElementById('zvMat')){const dl=document.createElement('datalist');dl.id='zvMat';dl.innerHTML=MAT.map(m=>'<option value="'+m[0]+'">'+esc(m[1])+'</option>').join('');document.body.appendChild(dl)}
       const ok=document.createElement('button');ok.textContent='✓ Speichern';ok.onclick=()=>{ins.forEach((i,j)=>{arr[j]=j===2?tiefeInput(i):i.value.trim()});touch(d);zvRer()};
-      const del=document.createElement('button');del.className='s sm';del.textContent='✕';del.title='Anschluss leeren';del.onclick=()=>{if(!confirm(l+' leeren?'))return;arr[0]=arr[1]=arr[2]='';touch(d);zvRer()};
+      const del=document.createElement('button');del.className='s sm';del.textContent='✕';del.title='Anschluss leeren';del.onclick=async ()=>{if(!await uiConfirm(l+' leeren?'))return;arr[0]=arr[1]=arr[2]='';touch(d);zvRer()};
       ins[2].onkeydown=e=>{if(e.key==='Enter')ok.click()};r.append(ok,del);ins[0].focus()};
     draw();t.appendChild(r);if(ZV_EDIT===k){ZV_EDIT='';setTimeout(edit,0)}if(!has(arr)&&!na&&typ==='aus')r.classList.add('miss')});
   if(!rows.length)t.insertAdjacentHTML('beforeend','<div class="r"><small>Noch keine Anschlüsse erfasst.</small></div>');
@@ -5991,7 +6027,7 @@ async function renderEditor(){const E=$('E'),tok=++edToken;E.classList.remove('n
   else{B('PDF exportieren','',()=>exportOne(d),!ok);B('Vorschau','s',()=>previewOne(d),!ok);
     if(d.st==='u')B('Geprüft ✓','s',()=>{d.st='k';d.unsure=[];save(d);renderList();renderEditor()});
     if(d.img)B('Neu lesen (API)','s',()=>readPages([d.id]),reading||busy,S.key?'Handschrift dieser Seite über die API neu lesen':'API-Schlüssel nötig');
-    B('Löschen','s',async()=>{if(!confirm(`Schacht ${d.nr||'(ohne Nr.)'} mit ${d.ph.length} Foto(s) aus dem Projekt löschen?`))return;const ids=[...d.ph.map(p=>p.id)];
+    B('Löschen','s',async()=>{if(!await uiConfirm(`Schacht ${d.nr||'(ohne Nr.)'} mit ${d.ph.length} Foto(s) aus dem Projekt löschen?`))return;const ids=[...d.ph.map(p=>p.id)];
       /* Scan-Bild behalten wir als «ausgelassen», damit dieselbe Seite beim erneuten Laden nicht wieder auftaucht */
       if(d.img&&d.hash){d.st='x';d.note='Vom Benutzer gelöscht.';d.ph=[];save(d)}else{D=D.filter(x=>x!==d);if(d.img)ids.push(d.img);await IDB.delMany('entries',[d.id]);folderSoon(PRJ.id)}
       await IDB.delMany('blobs',ids);const f=D.find(x=>x.st!=='x');cur=f?f.id:null;renderList();renderEditor();updBtns()})}
@@ -6028,7 +6064,7 @@ function touch(d){if(d.st==='e'||d.st==='w')d.st='u';save(d)}
 function photoBox(d,tok){const box=document.createElement('div');box.className='box drop';
   box.innerHTML=`<h3><span>Fotos (${d.ph.length})</span><button class="s sm">Fotos wählen …</button>${d.ph.length?'<button class="s sm">Alle entfernen</button>':''}</h3>`;
   const[bAdd,bClr]=box.querySelectorAll('h3 button');bAdd.onclick=()=>$('fPh').click();
-  if(bClr)bClr.onclick=async()=>{if(!confirm(`Alle ${d.ph.length} Fotos dieses Schachts entfernen?`))return;const ids=d.ph.map(p=>p.id);d.ph=[];save(d);await IDB.delMany('blobs',ids);renderList();renderEditor()};
+  if(bClr)bClr.onclick=async()=>{if(!await uiConfirm(`Alle ${d.ph.length} Fotos dieses Schachts entfernen?`))return;const ids=d.ph.map(p=>p.id);d.ph=[];save(d);await IDB.delMany('blobs',ids);renderList();renderEditor()};
   const g=document.createElement('div');g.className='phg';
   d.ph.forEach((p,i)=>{const t=document.createElement('div');t.className='pt';t.innerHTML=`<img alt=""><span class="n">${i+1}</span><div class="pb"><button title="nach vorne">◀</button><button title="nach hinten">▶</button><button title="Entfernen">✕</button></div>`;
     const im=t.querySelector('img');urlFor(p.id).then(u=>{if(tok===edToken){im.src=u;im.onclick=()=>showModal(u)}});im.title=p.name||'';
@@ -6067,7 +6103,7 @@ function dgBox(d){if(!Array.isArray(d.dg))d.dg=[];const box=document.createEleme
     tools.querySelectorAll('button')[3].onclick=()=>show3D(d);
     const[bA,bS,bC]=tools.querySelectorAll('button');bA.onclick=()=>{d.dg.push([nextLabel(),6]);dgSel=d.dg.length-1;touch(d);draw();rows()};
     bS.disabled=!d.img||d.src!=='scan';bS.onclick=async()=>{bS.disabled=true;bS.textContent='sucht …';const r=await redetect(d);if(r&&r.dg.length){d.dg=r.dg;d.cv=d.cv||{};d.cv.ring=r.ring;d.dgAuto=r.dg;touch(d);status(`Diagramm: ${r.dg.length} Anschluss/Anschlüsse erkannt – bitte prüfen und Beschriftung anpassen.`)}else status('Im Scan wurde kein Diagramm/keine blauen Striche sicher erkannt. Bitte von Hand setzen.',true);renderEditor()};
-    bC.onclick=()=>{if(d.dg.length&&!confirm('Alle Anschlüsse im Diagramm entfernen?'))return;d.dg=[];dgSel=-1;touch(d);draw();rows()};list.appendChild(tools);
+    bC.onclick=async ()=>{if(d.dg.length&&!await uiConfirm('Alle Anschlüsse im Diagramm entfernen?'))return;d.dg=[];dgSel=-1;touch(d);draw();rows()};list.appendChild(tools);
     const hn=document.createElement('div');hn.className='hint';hn.style.marginTop='6px';hn.textContent='Klick auf den Ring = neuer Anschluss · Punkt ziehen = verschieben · 12 = oben (A), 3 = rechts, 6 = unten, 9 = links.';list.appendChild(hn)};
   const nextLabel=()=>{for(let k=1;;k++)if(!d.dg.some(x=>x[0]==='E'+k))return'E'+k};
   svg.addEventListener('pointerdown',ev=>{const i=ev.target.dataset&&ev.target.dataset.i;if(i!=null){drag=+i;dgSel=drag;svg.setPointerCapture(ev.pointerId);draw();rows();ev.preventDefault();return}
@@ -6144,7 +6180,7 @@ function fieldEditor(d){const det=document.createElement('details');det.classNam
   typSync(d);COMP.forEach(([n,cols])=>{const z=zsOf(d,n),lb=n==='Schachtdeckel Grösse'?'Deckelgrösse':n;
     if(z){const nb=document.createElement('button');nb.type='button';nb.className='nzc';nb.innerHTML=esc(lb)+' <small>'+({nz:'nicht zutreffend',nv:'nicht vorhanden',unb:'unbekannt'}[z])+'</small>';nb.title='Klicken zum Ändern';nb.onclick=()=>zsDialog(d,n,rer);nzl.appendChild(nb);return}
     const box=document.createElement('div');box.className='comp';box.innerHTML=`<div class="ch"><b>${esc(lb)}</b><button type="button" class="zsb" title="Zustand: vorhanden / nicht vorhanden / nicht zutreffend / unbekannt">⋯</button></div>`;box.querySelector('.zsb').onclick=()=>zsDialog(d,n,rer);
-    if(!naOpt(n))box.classList.add('nag');const S=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>S().includes(o),o=>{const a=S();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);if(NO_ACCESS.has(o))status('Schacht nicht zugänglich: Zustand, Anschlüsse und Diagramm gesperrt – gilt als erledigt.');else{if(steigLink(d,n,o)){const e=comps.find(c=>c[0]==='Einstiegshilfe');if(e)e[2]();status('Einstiegshilfe ebenfalls «nicht notwendig» gesetzt.')}advance(box)}}naUpd()});
+    if(!naOpt(n))box.classList.add('nag');const S=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>S().includes(o),o=>{const a=S();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);if(NO_ACCESS.has(o))status('Schacht nicht zugänglich: Zustand, Anschlüsse und Diagramm gesperrt – gilt als erledigt.');else if(EXTXT[n+'|'+o]){x.placeholder=EXTXT[n+'|'+o];setTimeout(()=>x.focus(),60)}else{if(steigLink(d,n,o)){const e=comps.find(c=>c[0]==='Einstiegshilfe');if(e)e[2]();status('Einstiegshilfe ebenfalls «nicht notwendig» gesetzt.')}advance(box)}}naUpd()});
     const x=document.createElement('input');x.className='ex';x.type='text';x.placeholder='Zusatztext (optional)';x.value=d.ex[n]||'';x.oninput=()=>{d.ex[n]=x.value;T(d)};box.appendChild(x);
     if(n==='Schachtdeckel Grösse'){const bt=document.createElement('button');bt.type='button';bt.className='s';bt.style.margin='0 0 6px';bt.textContent='☰ Weitere Deckelgrössen';
       bt.onclick=()=>listDialog('Deckelgrösse','Wird als «andere» angekreuzt und die Grösse daneben eingetragen (im PDF sichtbar).',DECKEL_EXT.map(([g,l])=>[g,l.map(([v,h])=>[v,v,h])]),d.ex[n]||'',v=>{setDeckel(d,v);x.value=v;redraw();T(d);advance(box)});box.insertBefore(bt,x)}
@@ -6226,8 +6262,8 @@ const previewOne=d=>guard(async()=>{const b=pdfBlob(await buildPdf([d]));const l
 /* Startseite: PDF des ganzen Projekts erstellen, als Vorschau zeigen und bei Wunsch speichern – ohne das Projekt zu öffnen */
 const PDF_ASK='Sind Sie sicher, dass Sie das PDF des gesamten Projekts erstellen wollen?';
 async function homePdf(p){if(busy)return;await flushSave();const es=(await IDB.byPid('entries',p.id)).filter(d=>d.st==='k'||d.st==='u');
-  if(!es.length){alert('Im Projekt «'+p.name+'» gibt es noch keine fertigen Schachtprotokolle für ein PDF.');return}
-  if(!confirm(PDF_ASK+'\n\n«'+p.name+'»'+(p.nr?' (Nr. '+p.nr+')':'')+' – '+es.length+' Schächte'))return;
+  if(!es.length){uiAlert('Im Projekt «'+p.name+'» gibt es noch keine fertigen Schachtprotokolle für ein PDF.');return}
+  const nL=liegGroups(es).length,ans=await uiConfirm(PDF_ASK+'\n\n«'+p.name+'»'+(p.nr?' (Nr. '+p.nr+')':'')+' – '+es.length+' Schächte'+(nL>1?'\n\nDas Projekt umfasst '+nL+' Liegenschaften – mit «Pro Liegenschaft» entsteht je Haus ein eigenes PDF (und auf Wunsch ein Viewer).':''),nL>1?{ok:'Ganzes Projekt',alt:'🏠 Pro Liegenschaft …'}:{});if(ans==='alt')return liegDialog(p);if(!ans)return;
   let bytes=null;await guard(async()=>{const l=sorted(es);bytes=await makePdf(l,{cover:l.length>1?{project:p.name,nr:p.nr||''}:null,prjNr:p.nr||'',photoMode:$('photoMode').value,title:pdfNameProject(p.name,p.nr).slice(0,-4),
     onProgress:async(n,t)=>{if(t>1){progress(n,t);if(n%5===0){status('PDF wird erstellt: '+n+' / '+t);await sleep(0)}}}});progress(0,null);status('PDF erstellt – Vorschau geöffnet.')},'PDF wird erstellt …');
   if(bytes)pdfPreview(bytes,pdfNameProject(p.name,p.nr))}
@@ -6241,29 +6277,63 @@ async function pdfPreview(bytes,name){const w=document.createElement('div');w.cl
       if(!open)break;B.appendChild(c);N.textContent=(i<doc.numPages?'Seite '+i+' von '+doc.numPages+' geladen …':doc.numPages+' Seiten')}
     doc.destroy()}catch(e){console.error(e);w.querySelector('.pvn').textContent='Vorschau nicht möglich – das PDF lässt sich trotzdem speichern.'}}
 /* ADEK-Viewer: eine einzige HTML-Datei nur zum Ansehen – Projektinfos, Statistik, fertige PDF-Seiten als Vorschau, Fotos, Drucken mit Auswahl */
-async function viewerExport(){if(!PRJ||busy)return;await flushSave();const l=usable();if(!l.length){alert('Noch keine fertigen Schachtprotokolle für eine ADEK-Viewer.');return}
+async function viewerExport(){if(!PRJ||busy)return;await flushSave();const l=usable();if(!l.length){uiAlert('Noch keine fertigen Schachtprotokolle für eine ADEK-Viewer.');return}
   const nPh=l.reduce((s,d)=>s+(d.ph||[]).length,0);
-  if(!confirm('ADEK-Viewer für «'+PRJ.name+'» erstellen?\n\nDer ADEK-Viewer ist eine eigenständige Projektmappe in einer einzigen Datei. Sie öffnet sich per Doppelklick im Browser – ohne Installation, ohne Konto und ohne Internet. Der Empfänger blättert bequem durch alle Schächte und sieht Zustand, Anschlüsse, Diagramm, '+nPh+' Fotos und die Projektstatistik auf einen Blick. Gedruckt wird wahlweise das ganze Projekt oder nur ausgewählte Protokolle. Die Daten sind schreibgeschützt.\n\n'+l.length+' Protokolle – das dauert einen Moment.'))return;
-  await guard(async()=>{let lay=null;const name=pdfNameProject(PRJ.name,PRJ.nr);
-    status('ADEK-Viewer: PDF wird erstellt …');
-    const bytes=await makePdf(l,{cover:l.length>1?{project:PRJ.name,nr:PRJ.nr||'',aufmass:true}:null,prjNr:PRJ.nr||'',photoMode:$('photoMode').value,title:name.slice(0,-4),layout:x=>lay=x,
-      onProgress:async(n,t)=>{progress(n,t*2);if(n%5===0){status('ADEK-Viewer: PDF '+n+' / '+t);await sleep(0)}}});
+  const nL=liegGroups(l).length,ans=await uiConfirm('ADEK-Viewer für «'+PRJ.name+'» erstellen?\n\nDer ADEK-Viewer ist eine eigenständige Projektmappe in einer einzigen Datei. Sie öffnet sich per Doppelklick im Browser – ohne Installation, ohne Konto und ohne Internet. Der Empfänger blättert bequem durch alle Schächte und sieht Zustand, Anschlüsse, Diagramm, '+nPh+' Fotos und die Projektstatistik auf einen Blick. Gedruckt wird wahlweise das ganze Projekt oder nur ausgewählte Protokolle. Die Daten sind schreibgeschützt.\n\n'+l.length+' Protokolle – das dauert einen Moment.'+(nL>1?'\n\nDas Projekt umfasst '+nL+' Liegenschaften – mit «Pro Liegenschaft» entsteht je Haus ein eigener Viewer (und auf Wunsch ein eigenes PDF).':''),nL>1?{ok:'Ganzes Projekt',alt:'🏠 Pro Liegenschaft …'}:{});if(ans==='alt')return liegDialog(PRJ);if(!ans)return;
+  await guard(async()=>{const r=await viewerBuild(l,PRJ);
+    progress(0,null);const fn=r.name.replace(/\.pdf$/,'_ADEK-Viewer.html');download(new Blob([r.html],{type:'text/html'}),fn);
+    status('🖥 ADEK-Viewer «'+fn+'» gespeichert ('+(r.html.length/1048576).toFixed(1)+' MB) – diese Datei kann direkt an den Kunden gesendet werden.')},'ADEK-Viewer wird erstellt …')}
+async function viewerBuild(l,P,o={}){let lay=null;const name=o.name||pdfNameProject(P.name,P.nr),tag=o.tag||'ADEK-Viewer',nPh=l.reduce((s,d)=>s+(d.ph||[]).length,0);
+    status(tag+': PDF wird erstellt …');
+    const bytes=await makePdf(l,{cover:l.length>1||o.lieg?{project:P.name,nr:P.nr||'',aufmass:true,lieg:o.lieg||'',force:!!o.lieg}:null,prjNr:P.nr||'',photoMode:$('photoMode').value,title:name.slice(0,-4),layout:x=>lay=x,
+      onProgress:async(n,t)=>{progress(n,t*2);if(n%5===0){status(tag+': PDF '+n+' / '+t);await sleep(0)}}});
     const lib=await getPdfjs(),doc=await lib.getDocument({data:new Uint8Array(bytes).slice()}).promise,pg=[];
     for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i),vp=p.getViewport({scale:1.7}),c=canvasOf(vp.width,vp.height),cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,vp.width,vp.height);
-      await p.render({canvas:c,canvasContext:cx,viewport:vp,intent:'print'}).promise;pg.push(c.toDataURL('image/jpeg',.82));progress(l.length+Math.round(i/doc.numPages*l.length*.5),l.length*2);if(i%4===0){status('ADEK-Viewer: Seite '+i+' / '+doc.numPages);await sleep(0)}}
+      await p.render({canvas:c,canvasContext:cx,viewport:vp,intent:'print'}).promise;pg.push(c.toDataURL('image/jpeg',.82));progress(l.length+Math.round(i/doc.numPages*l.length*.5),l.length*2);if(i%4===0){status(tag+': Seite '+i+' / '+doc.numPages);await sleep(0)}}
     try{doc.destroy&&doc.destroy()}catch(e){}const F0=lay?lay.first:0,st=lay?lay.starts:[0],T=lay?lay.total:pg.length;
     const small=async b=>{try{const bm=await createImageBitmap(b),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=canvasOf(Math.round(bm.width*k),Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();return c.toDataURL('image/jpeg',.8)}catch(e){return null}};
     const items=[];let k=0;
     for(let i=0;i<l.length;i++){const d=l[i],a=assess(d),ph=[];
-      for(const p of d.ph||[]){const b=await getBlob(p.id);const s=b&&await small(b);if(s)ph.push({src:s,name:p.name||'Foto'});if(++k%5===0){status('ADEK-Viewer: Foto '+k+' / '+nPh);progress(Math.round(l.length*1.5+k/Math.max(1,nPh)*l.length*.5),l.length*2);await sleep(0)}}
+      for(const p of d.ph||[]){const b=await getBlob(p.id);const s=b&&await small(b);if(s)ph.push({src:s,name:p.name||'Foto'});if(++k%5===0){status(tag+': Foto '+k+' / '+nPh);progress(Math.round(l.length*1.5+k/Math.max(1,nPh)*l.length*.5),l.length*2);await sleep(0)}}
       const na=Object.values(d.sel||{}).flat().find(o=>NO_ACCESS.has(o))||'';
       items.push({nr:d.nr||'',str:d.str||'',gem:d.gem||'',art:d.art||'',lage:d.lage||'',gr:d.gr||'',abw:d.abw||'',dat:d.dat||'',vis:d.vis||'',bem:d.bem||'',st:a.st,def:a.def,na,done:a.done,total:a.total,
         ein:(d.ein||[]).filter(r=>r&&r.some(Boolean)),aus:ausNz(d)?[]:(d.aus||[]),ue:d.ue||[],ausL:anLabel(d,'aus'),ueL:anLabel(d,'ue'),comps:vwComps(d),dg:(d.dg||[]).length||dgDecor(d).out?vwDiagram(d):'',pages:pg.slice(F0+st[i],F0+(i+1<st.length?st[i+1]:T-F0)),photos:ph})}
     const f=Firm.get(),pdfB64=bytes.length<40e6?'data:application/pdf;base64,'+b64(bytes):'';
-    const data={showDef:SHDEF(),app:APP_NAME+' © '+APP_YEAR+' '+APP_AUTHOR,firm:{name:f.name||'',logo:await logoClear(Firm.logoUrl(f))},project:{name:PRJ.name,nr:PRJ.nr||'',date:new Date().toLocaleDateString('de-CH',{day:'numeric',month:'long',year:'numeric'})},cover:pg.slice(0,F0),items,pdf:pdfB64,pdfName:name};
+    const data={showDef:SHDEF(),app:APP_NAME+' © '+APP_YEAR+' '+APP_AUTHOR,firm:{name:f.name||'',logo:await logoClear(Firm.logoUrl(f))},project:{name:o.lieg?P.name+' · '+o.lieg:P.name,nr:P.nr||'',date:new Date().toLocaleDateString('de-CH',{day:'numeric',month:'long',year:'numeric'})},cover:pg.slice(0,F0),items,pdf:pdfB64,pdfName:name};
     const html=VIEWER_TPL.split('__VIEWER_DATA__').join(JSON.stringify(data).replace(/<\//g,'<\\/'));
-    progress(0,null);const fn=name.replace(/\.pdf$/,'_ADEK-Viewer.html');download(new Blob([html],{type:'text/html'}),fn);
-    status('🖥 ADEK-Viewer «'+fn+'» gespeichert ('+(html.length/1048576).toFixed(1)+' MB) – diese Datei kann direkt an den Kunden gesendet werden.')},'ADEK-Viewer wird erstellt …')}
+  return{html,bytes,name}}
+
+/* ---------- Export pro Liegenschaft: Projektordner mit je einem Unterordner pro Haus (Viewer und/oder PDF mit Titelblatt + Aufmassliste) ---------- */
+const liegName=d=>{const s=String(d.str||'').trim().replace(/\s+/g,' ');return s?s+(d.gem?', '+String(d.gem).trim():''):'Ohne Adresse'};
+function liegGroups(l){const m=new Map();for(const d of l){const n=liegName(d),k=n.toLowerCase().replace(/str\.?(?=\s|,|$)/g,'strasse');if(!m.has(k))m.set(k,{name:n,l:[]});m.get(k).l.push(d)}
+  return[...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'de',{numeric:true}))}
+const dirSafe=s=>String(s).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').replace(/[. ]+$/,'').trim().slice(0,90)||'Liegenschaft';
+const fileSafe=s=>String(s).replace(/[^\w.\-äöüÄÖÜ]+/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'').slice(0,110);
+async function liegDialog(p){p=p||PRJ;if(!p||busy)return;await flushSave();
+  const es=p===PRJ?usable():sorted((await IDB.byPid('entries',p.id)).filter(d=>d.st==='k'||d.st==='u'));
+  if(!es.length){uiAlert('Im Projekt «'+p.name+'» gibt es noch keine fertigen Schachtprotokolle.');return}
+  const G=liegGroups(es),w=document.createElement('div');w.className='dlg';
+  w.innerHTML=`<div style="max-width:620px"><h3>🏠 Export pro Liegenschaft</h3><p>Jede gewählte Liegenschaft bekommt einen eigenen Unterordner – alle zusammen im Projektordner «${esc(dirSafe((p.nr?p.nr+' ':'')+p.name))}» (als ZIP).</p>
+    <div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${G.length} Liegenschaft${G.length>1?'en':''}</b><button class="s sm" data-all>Alle</button><button class="s sm" data-none>Keine</button></div>
+    <div style="max-height:40vh;overflow:auto;border:1px solid var(--ln);border-radius:10px;padding:4px 12px;margin:8px 0 12px">${G.map((g,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln);cursor:pointer"><input type="checkbox" data-i="${i}" checked style="width:18px;height:18px"><span style="flex:1"><b>${esc(g.name)}</b><br><small style="color:var(--mu)">${g.l.length} ${g.l.length>1?'Schächte':'Schacht'}: ${esc(g.l.slice(0,8).map(d=>d.nr||'?').join(', ')+(g.l.length>8?' …':''))}</small></span></label>`).join('')}</div>
+    <b>Pro Liegenschaft erstellen:</b>
+    <label style="display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer"><input type="checkbox" data-v checked style="width:18px;height:18px"> 🖥 ADEK-Viewer</label>
+    <label style="display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer"><input type="checkbox" data-p checked style="width:18px;height:18px"> 📄 PDF nur dieser Liegenschaft – mit Titelblatt und Aufmassliste</label>
+    <div class="btns"><button class="s" data-x>Abbrechen</button><button data-go>Exportieren</button></div></div>`;
+  const q=x=>w.querySelector(x),cb=()=>[...w.querySelectorAll('[data-i]')];
+  q('[data-all]').onclick=()=>cb().forEach(c=>c.checked=true);q('[data-none]').onclick=()=>cb().forEach(c=>c.checked=false);q('[data-x]').onclick=()=>w.remove();
+  q('[data-go]').onclick=async()=>{const sel=cb().filter(c=>c.checked).map(c=>G[+c.dataset.i]),o={viewer:q('[data-v]').checked,pdf:q('[data-p]').checked};
+    if(!sel.length){await uiAlert('Bitte mindestens eine Liegenschaft auswählen.');return}if(!o.viewer&&!o.pdf){await uiAlert('Bitte «ADEK-Viewer» und/oder «PDF» auswählen.');return}
+    w.remove();await liegExport(p,sel,o)};
+  document.body.appendChild(w)}
+async function liegExport(p,G,o){await guard(async()=>{const zip=new JSZip(),top=dirSafe((p.nr?p.nr+' ':'')+p.name);let i=0,nV=0,nP=0;
+    for(const g of G){i++;const tag='Liegenschaft '+i+'/'+G.length,dir=top+'/'+dirSafe(g.name)+'/',base=fileSafe((p.nr?p.nr+'_':'')+'Schachtprotokolle_'+g.name);let bytes=null;
+      if(o.viewer){const r=await viewerBuild(g.l,p,{lieg:g.name,tag,name:base+'.pdf'});bytes=r.bytes;zip.file(dir+base+'_ADEK-Viewer.html',r.html,{compression:'DEFLATE',compressionOptions:{level:3}});nV++}
+      if(o.pdf){if(!bytes){status(tag+': PDF wird erstellt …');progress(i-1,G.length);bytes=await makePdf(g.l,{cover:{project:p.name,nr:p.nr||'',aufmass:true,lieg:g.name,force:true},prjNr:p.nr||'',photoMode:$('photoMode').value,title:base})}zip.file(dir+base+'.pdf',bytes);nP++}
+      await sleep(0)}
+    status('ZIP wird gepackt …');const z=await zip.generateAsync({type:'blob',compression:'STORE'},m=>progress(Math.round(m.percent),100));progress(0,null);
+    const zn=fileSafe(top)+'_pro_Liegenschaft.zip';download(z,zn);
+    status('🏠 «'+zn+'» gespeichert – '+G.length+' Liegenschaft'+(G.length>1?'en':'')+(nV?', '+nV+' Viewer':'')+(nP?', '+nP+' PDF':'')+'. Nach dem Entpacken: Projektordner mit einem Unterordner pro Liegenschaft.')},'Export pro Liegenschaft …')}
 /* ADEK-Viewer: Zustand je Bauteil [Name, Text, ok|def|nz|na|open] und das Anschluss-Diagramm als SVG */
 function vwComps(d){return COMP.map(([n])=>{const lab=n==='Schachtdeckel Grösse'?'Deckelgrösse':n,z=zsOf(d,n),a=(d.sel&&d.sel[n])||[],ex=String((d.ex&&d.ex[n])||'').trim();
   if(z)return[lab,{nz:'nicht zutreffend',nv:'nicht vorhanden',unb:'unbekannt'}[z]||'nicht zutreffend','nz'];
@@ -6291,7 +6361,7 @@ async function logoClear(url){try{const im=new Image();im.src=url;await im.decod
   x.putImageData(d,0,0);return c.toDataURL('image/png')}catch(e){return url}}
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
 const prjFile=s=>(PRJ?PRJ.name:'Suhr').replace(/[^\w.\-äöüÄÖÜ]+/g,'_');
-$('bAll').onclick=()=>{if(!confirm(PDF_ASK))return;guard(async()=>{await flushSave();const l=usable();download(pdfBlob(await buildPdf(l,true)),pdfNameProject(PRJ.name,PRJ.nr));status(`Projekt-PDF mit Titelblatt, Inhaltsverzeichnis, Aufmassliste und ${l.length} Schächten exportiert.`)},'PDF wird erstellt …')};
+$('bAll').onclick=async ()=>{if(!await uiConfirm(PDF_ASK))return;guard(async()=>{await flushSave();const l=usable();download(pdfBlob(await buildPdf(l,true)),pdfNameProject(PRJ.name,PRJ.nr));status(`Projekt-PDF mit Titelblatt, Inhaltsverzeichnis, Aufmassliste und ${l.length} Schächten exportiert.`)},'PDF wird erstellt …')};
 $('bZip').onclick=()=>guard(async()=>{await flushSave();const l=usable(),zip=new JSZip(),used={};let n=0;
   for(const d of l){let nm=fname(d);if(used[nm]){used[nm]++;nm=nm.replace(/\.pdf$/,'_'+used[nm]+'.pdf')}else used[nm]=1;zip.file(nm,await buildPdf([d]));status(`ZIP wird erstellt: ${++n} / ${l.length}`);progress(n,l.length);await sleep(0)}
   const z=await zip.generateAsync({type:'blob',compression:'STORE'});progress(0,null);download(z,pdfNameProject(PRJ.name,PRJ.nr).replace(/\.pdf$/,'_einzeln.zip'));status(`${l.length} einzelne PDFs als ZIP exportiert.`)},'ZIP wird erstellt …');
@@ -6374,7 +6444,7 @@ function ablageHint(){const p=localStorage.getItem('pf_ablage');if(!p||!fsOk()||
 async function pcGate(go){{const am=location.hash.match(/[#&]ablage=([^&]+)/);if(am){try{localStorage.setItem('pf_ablage',decodeURIComponent(am[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}const g0=go;go=()=>{g0();setTimeout(ablageHint,2500)}}
   if(typeof APP_ZG==='undefined'||!APP_ZG||!APP_ZG.url)return go();document.title=APP_NAME+' – '+APP_TAG;const dev=pcDev();
   const hm=location.hash.match(/^#admin=([\w-]{16,})/);if(hm){localStorage.setItem('pf_zg_admin',hm[1]);history.replaceState(null,'',location.pathname+location.search);
-    try{const r=await pcAdm('/admin/enroll',{dev,name:APP_AUTHOR+' – PC (Admin)'});if(r.token&&await pcVerify(r.token,dev))localStorage.setItem('pf_zg_tok',r.token)}catch(e){localStorage.removeItem('pf_zg_admin');alert('Admin-Einrichtung fehlgeschlagen: '+e.message)}}
+    try{const r=await pcAdm('/admin/enroll',{dev,name:APP_AUTHOR+' – PC (Admin)'});if(r.token&&await pcVerify(r.token,dev))localStorage.setItem('pf_zg_tok',r.token)}catch(e){localStorage.removeItem('pf_zg_admin');uiAlert('Admin-Einrichtung fehlgeschlagen: '+e.message)}}
   pcZgBtn();$('pZg').onclick=()=>{closeMenu();pcZugang()};
   const tok=localStorage.getItem('pf_zg_tok');
   if(tok&&await pcVerify(tok,dev)){go();if(hm)setTimeout(()=>status('🔐 Dieses ADEK ist jetzt dein PC-Admin – ☰ → «Zugänge verwalten».'),1500);const chk=()=>pcIsAdmin()?pcAdminCheck(dev):pcRecheck(dev);chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});return}
@@ -6435,8 +6505,8 @@ function qrSvg(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const n=q
 function firmQrBox(code,name){const url=APP_HANDY_URL+'#f='+code,w=document.createElement('div');w.className='fqr';
   w.innerHTML=`<div class="fqi">${qrSvg(url,200)}</div><div><b>QR-Code für die Handys von ${esc(name)}</b><small>Mit dem Handy scannen → App öffnen → «Zum Startbildschirm hinzufügen» → Name + PIN eingeben. Die Anfrage erscheint dann hier und kann direkt freigegeben werden.</small>
     <div class="za"><button class="s" data-p>🖨 QR-Code drucken</button><button class="s" data-c>🔗 Link kopieren</button></div></div>`;
-  w.querySelector('[data-c]').onclick=async()=>{try{await navigator.clipboard.writeText(url);status('Link kopiert.')}catch(e){prompt('Link:',url)}};
-  w.querySelector('[data-p]').onclick=()=>{const p=window.open('','_blank');if(!p)return alert('Bitte Pop-ups erlauben.');p.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(APP_NAME)} – QR-Code ${esc(name)}</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:30px}svg{width:330px;height:330px}h1{margin:.2em 0}p{font-size:17px;max-width:520px;margin:10px auto}small{color:#666}</style></head><body>
+  w.querySelector('[data-c]').onclick=async()=>{try{await navigator.clipboard.writeText(url);status('Link kopiert.')}catch(e){await uiPrompt('Link:',url)}};
+  w.querySelector('[data-p]').onclick=()=>{const p=window.open('','_blank');if(!p)return uiAlert('Bitte Pop-ups erlauben.');p.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(APP_NAME)} – QR-Code ${esc(name)}</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:30px}svg{width:330px;height:330px}h1{margin:.2em 0}p{font-size:17px;max-width:520px;margin:10px auto}small{color:#666}</style></head><body>
     <h1>${esc(APP_NAME)} – ${esc(APP_TAG)}</h1><p><b>${esc(name)}</b></p>${qrSvg(url,330)}<p>1. QR-Code mit dem Handy scannen und die App öffnen<br>2. Im Browser-Menü «Zum Startbildschirm hinzufügen»<br>3. Namen und PIN eingeben → warten, bis die Firma freigibt</p><small>${esc(APP_COPY)}</small><script>setTimeout(()=>print(),300)<\/script></body></html>`);p.document.close()};
   return w}
 async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement('div');w.className='dlg';
@@ -6446,9 +6516,9 @@ async function pcZugang(){const firm=!pcIsAdmin();const w=document.createElement
   const set=(dev,st,extra)=>firm?pcFirmApi('/firma/set',{dev,status:st}):pcAdm('/admin/set',{dev,status:st,...(extra||{})});
   let FIRMS=[];
   const act=async(x,ns,lab)=>{let extra;
-    if(ns==='org'){if(!FIRMS.length)return alert('Es gibt noch keinen Firmen-Admin.');const opts=FIRMS.map((f,i)=>(i+1)+' = '+f.name).join('\n');const a=prompt(x.name+' welcher Firma zuordnen?\n\n'+opts+'\n0 = keiner Firma','1');if(a===null)return;const k=+a;if(!(k>=0&&k<=FIRMS.length))return;extra={org:k?FIRMS[k-1].dev:''}}
+    if(ns==='org'){if(!FIRMS.length)return uiAlert('Es gibt noch keinen Firmen-Admin.');const opts=FIRMS.map((f,i)=>(i+1)+' = '+f.name).join('\n');const a=await uiPrompt(x.name+' welcher Firma zuordnen?\n\n'+opts+'\n0 = keiner Firma','1');if(a===null)return;const k=+a;if(!(k>=0&&k<=FIRMS.length))return;extra={org:k?FIRMS[k-1].dev:''}}
     const q={admin:x.name+' zum Admin machen? Dieses Gerät kann dann selbst ALLE Zugänge freigeben und sperren. Nur für deine eigenen Geräte!',fadmin:x.name+' zum FIRMEN-ADMIN machen?\n\nDieser PC bekommt einen eigenen QR-Code für die Handys seiner Firma und kann diese Handys selbst freigeben und sperren. Du behältst die Kontrolle über alles.',unpin:'Den eigenen PIN von '+x.name+' aufheben? Ihre Handys melden sich dann wieder mit deinem PIN an.',unfadmin:x.name+' die Firmen-Verwaltung wegnehmen? Der Firmen-QR-Code funktioniert dann nicht mehr (die Geräte bleiben freigegeben).',revoked:x.name+' sperren?'+(x.role==='empf'?' Er bekommt sofort keine Protokolle mehr.':' Das Gerät kann '+APP_NAME+' dann nicht mehr öffnen.'),delete:'Eintrag von '+x.name+' löschen?'+(x.admin?' Das Gerät verliert damit auch die Admin-Rechte.':''),empf:x.name+' als EMPFÄNGER festlegen? Dieser PC erhält dann automatisch alle Protokolle und Fotos aller Handys.'}[ns];
-    if(q&&!confirm(q))return;try{await set(x.dev,ns,extra);status(lab+': '+x.name);draw()}catch(e){alert(e.message)}};
+    if(q&&!await uiConfirm(q))return;try{await set(x.dev,ns,extra);status(lab+': '+x.name);draw()}catch(e){uiAlert(e.message)}};
   const row=(x,info,acts,host)=>{const r=document.createElement('div');r.className='zr';r.innerHTML=`<div><b>${x.fadmin?'🏢 ':''}${esc(x.name)}</b>${x.dev===me?'<span class="me">dieser PC</span>':''}${x.admin?'<span class="me">Admin</span>':''}${x.fadmin?'<span class="me">Firmen-Admin</span>':''}${x.active&&x.status==='ok'?'<span class="me">aktiver Empfänger</span>':''}<small>${esc(x.device||'')} · ${info}</small></div><span class="za"></span>`;
     for(const[ns,lab,cls]of acts){if(x.dev===me&&ns!=='ok')continue;const bt=document.createElement('button');if(cls)bt.className=cls;bt.textContent=lab;bt.onclick=()=>act(x,ns,lab);r.querySelector('.za').appendChild(bt)}(host||b).appendChild(r);return r};
   const hd=(t,p,host)=>{const e=document.createElement('h4');e.textContent=t;(host||b).appendChild(e);if(p){const q=document.createElement('p');q.className='h';q.innerHTML=p;(host||b).appendChild(q)}};
@@ -6496,7 +6566,7 @@ function firmPinBox(fpin,after){const w=document.createElement('div');w.classNam
     <div class="za"><input type="password" inputmode="numeric" maxlength="12" placeholder="Neuer PIN (4–12 Ziffern)" class="p1"><input type="password" inputmode="numeric" maxlength="12" placeholder="PIN wiederholen" class="p2"><button data-s>${fpin?'PIN ändern':'PIN festlegen'}</button></div><p class="msg"></p></div>`;
   const p1=w.querySelector('.p1'),p2=w.querySelector('.p2'),m=w.querySelector('.msg'),bt=w.querySelector('[data-s]');
   bt.onclick=async()=>{const a=p1.value.trim(),c=p2.value.trim();if(!/^\d{4,12}$/.test(a)){m.textContent='Der PIN muss 4 bis 12 Ziffern haben.';p1.focus();return}if(a!==c){m.textContent='Die beiden PINs stimmen nicht überein.';p2.focus();return}
-    if(!confirm(fpin?'PIN ändern?\n\nALLE Handys eurer Firma müssen danach den neuen PIN eingeben, bevor sie die App wieder benutzen können.':'Eigenen Firmen-PIN festlegen?\n\nAlle Handys eurer Firma müssen ihn danach einmal eingeben.'))return;
+    if(!await uiConfirm(fpin?'PIN ändern?\n\nALLE Handys eurer Firma müssen danach den neuen PIN eingeben, bevor sie die App wieder benutzen können.':'Eigenen Firmen-PIN festlegen?\n\nAlle Handys eurer Firma müssen ihn danach einmal eingeben.'))return;
     bt.disabled=true;try{await pcFirmApi('/firma/pin',{pin:a});p1.value=p2.value='';status('🔑 Firmen-PIN '+(fpin?'geändert':'festgelegt')+' – die Handys fragen jetzt nach dem neuen PIN.');after&&after()}catch(e){m.textContent=e.message;bt.disabled=false}};
   p2.onkeydown=e=>{if(e.key==='Enter')bt.click()};return w}
 /* Firmen-Admin: beim Start/Fokus auf neue Anfragen hinweisen */
@@ -6506,18 +6576,18 @@ async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;tr
    und bei Bedarf die neue Datei mit einem Klick an dieselbe Stelle speichern (Daten bleiben, sie liegen im Browser) */
 if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schacht/pc/',stp=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(s||'');return m?+new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):0};
   const lchk=async()=>{if(!navigator.onLine||document.getElementById('lupd'))return;let t='';try{t=(await(await fetch(LURL+'version.txt?x='+Date.now(),{cache:'no-store'})).text()).trim()}catch(e){return}
-    if(!(stp(t)>stp('15.12.2026, 12:29')))return;const b=document.createElement('div');b.id='lupd';
-    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 12:29 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
+    if(!(stp(t)>stp('15.12.2026, 15:52')))return;const b=document.createElement('div');b.id='lupd';
+    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 15:52 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
     const[go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
-    go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';alert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
+    go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';uiAlert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
       const fn=decodeURIComponent(location.pathname.split('/').pop()||'Schachtprotokoll-Tool.html'),blob=new Blob([html],{type:'text/html'});
-      if(window.showSaveFilePicker){alert('Gleich öffnet sich ein Speichern-Fenster.\n\nBitte die bisherige Datei «'+fn+'» auswählen und ERSETZEN. Deine Projekte bleiben erhalten.\n\nDanach ADEK schliessen und über die Verknüpfung neu öffnen.');
+      if(window.showSaveFilePicker){uiAlert('Gleich öffnet sich ein Speichern-Fenster.\n\nBitte die bisherige Datei «'+fn+'» auswählen und ERSETZEN. Deine Projekte bleiben erhalten.\n\nDanach ADEK schliessen und über die Verknüpfung neu öffnen.');
         try{const h=await showSaveFilePicker({suggestedName:fn,types:[{description:'ADEK PC-Tool',accept:{'text/html':['.html']}}]});const w=await h.createWritable();await w.write(blob);await w.close();
           b.innerHTML='<span>✓ <b>Neue Version gespeichert.</b> Jetzt ADEK schliessen und über die Verknüpfung neu öffnen.</span>';return}catch(e){if(e&&e.name==='AbortError'){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';return}}}
       download(blob,fn);b.innerHTML='<span>✓ Neue Datei «'+esc(fn)+'» heruntergeladen. Bitte die alte Datei im ADEK-Ordner damit ersetzen und ADEK neu öffnen.</span>'};
     document.body.appendChild(b)};
   setTimeout(lchk,4000);setInterval(lchk,60*60e3)}
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 12:29')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 15:52')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
@@ -6544,14 +6614,15 @@ function hub(o){closeMenu();const w=document.createElement('div');w.className='h
     g.items.filter(Boolean).forEach(it=>{if(it.node){G.appendChild(it.node);return}const b=document.createElement('button');b.type='button';b.className='hubt'+(it.main?' main':'');b.disabled=!!it.off;
       b.innerHTML='<i>'+it.i+'</i><span><b>'+esc(it.t)+'</b><small>'+esc(it.h||'')+'</small></span>';b.onclick=()=>{close();it.on()};G.appendChild(b)});B.appendChild(s)});
   w.onclick=e=>{if(e.target===w)close()};w.querySelector('.hubx').onclick=close;document.addEventListener('keydown',k);document.body.appendChild(w);return w}
-function exportHub(){if(!PRJ||HOME){alert('Bitte zuerst ein Projekt öffnen.');return}const n=usable().length,all=D.filter(d=>d.st!=='x').length;
+function exportHub(){if(!PRJ||HOME){uiAlert('Bitte zuerst ein Projekt öffnen.');return}const n=usable().length,all=D.filter(d=>d.st!=='x').length;
   const tg=document.createElement('label');tg.className='hubchk';tg.innerHTML='<input type="checkbox"> Projekt-PDF in die Sicherung legen';const ti=tg.firstChild;ti.checked=$('pExpPdf').checked;ti.onchange=()=>{$('pExpPdf').checked=ti.checked};
   hub({icon:'⤓',title:'Export & PDF',sub:esc(PRJ.name)+(PRJ.nr?' · Nr. '+esc(PRJ.nr):'')+' · '+n+' von '+all+' Schächten fertig',
     foot:n<all?'Nur fertige Schachtprotokolle kommen ins PDF. Noch offene Schächte zuerst ergänzen.':'Dateinamen: Projektnummer_Schachtprotokolle_Projektname bzw. Schachtnummer_Adresse_Ort.',
     groups:[{t:'Für den Kunden',items:[
       {i:'📄',t:'Projekt-PDF erstellen',h:'Titelblatt, Inhaltsverzeichnis, Aufmassliste und alle Schächte – zuerst Vorschau, dann speichern',main:1,off:!n,on:()=>homePdf(PRJ)},
       {i:'🗂',t:'Einzel-PDFs (ZIP)',h:'Ein PDF pro Schacht, mit Schachtnummer und Adresse benannt',off:!n,on:()=>$('bZip').click()},
-      {i:'🖥',t:'ADEK-Viewer',h:'Projektmappe in einer Datei: durchblättern, Fotos ansehen, drucken – öffnet sich ohne Installation',off:!n,on:()=>$('pView').click()}]},
+      {i:'🖥',t:'ADEK-Viewer',h:'Projektmappe in einer Datei: durchblättern, Fotos ansehen, drucken – öffnet sich ohne Installation',off:!n,on:()=>$('pView').click()},
+      {i:'🏠',t:'Pro Liegenschaft …',h:'Je Haus ein eigener Viewer und/oder ein eigenes PDF mit Titelblatt und Aufmassliste – Projektordner mit Unterordnern (ZIP)',off:!n,on:()=>liegDialog(PRJ)}]},
      {t:'Weitergeben & sichern',items:[
       {i:'📨',t:'Projekt versenden …',h:'Wählen, was mitgeht – SwissTransfer, USB-Stick, E-Mail',on:()=>$('hSend').click()},
       {i:'📲',t:'Direkt an ein Handy senden',h:'Gezielt an ein bestimmtes Handy – verschlüsselt, der Arbeiter übernimmt es mit einem Tipp und arbeitet weiter',main:1,off:!(typeof APP_ZG!=='undefined'&&APP_ZG&&APP_ZG.url),on:()=>pbDialog()},
@@ -6593,8 +6664,8 @@ function pcReqPop(list,firms){const w=document.createElement('div');w.className=
     const go=async st=>{ok.disabled=no.disabled=true;try{if(pcIsAdmin())await pcAdm('/admin/set',{dev:x.dev,status:st==='ok'&&x.role==='empf'?'empf':st});else await pcFirmApi('/firma/set',{dev:x.dev,status:st});
         r.querySelector('.zgpa').innerHTML='<span class="zgpd '+(st==='ok'?'y':'n')+'">'+(st==='ok'?'✓ freigegeben':'abgelehnt')+'</span>';status((st==='ok'?'✓ Freigegeben: ':'Abgelehnt: ')+fnm(x.name));ZGN=Math.max(0,ZGN-1);try{navSync()}catch(e){}
         if(![...host.querySelectorAll('.zgpa button')].length)setTimeout(close,900)}
-      catch(e){ok.disabled=no.disabled=false;alert(e.message)}};
-    ok.onclick=()=>go('ok');no.onclick=()=>{if(confirm(fnm(x.name)+' ablehnen?'))go('no')};host.appendChild(r)}
+      catch(e){ok.disabled=no.disabled=false;uiAlert(e.message)}};
+    ok.onclick=()=>go('ok');no.onclick=async ()=>{if(await uiConfirm(fnm(x.name)+' ablehnen?'))go('no')};host.appendChild(r)}
   w.querySelector('[data-x]').onclick=close;w.querySelector('[data-all]').onclick=()=>{w.remove();pcZugang()};document.body.appendChild(w)}
 setTimeout(pcReqWatch,2500);setInterval(pcReqWatch,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pcReqWatch()});
 

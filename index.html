@@ -374,7 +374,14 @@ const TYP_NN='nicht notwendig',TYP_KR=['Durchlaufrinne','Bankett'],
   /* Schlammsammler und Ölabscheider: nach Schweizer Norm ohne Steigleiter, Einstiegshilfe, Rinne und Bankett */
   TYP_SA=[...TYP_KR,'Steigleiter','Einstiegshilfe'];
 /* Einstiegshilfe: Option «nicht notwendig» (eigene Spalte, damit die Zeilenhöhe im PDF gleich bleibt) */
-{const c=COMP.find(x=>x[0]==='Einstiegshilfe');if(c&&!c[1].flat().includes(TYP_NN)){const e=c[1].find(x=>!x.length);if(e)e.push(TYP_NN);else c[1].push([TYP_NN]);if(typeof ALLOWED==='object')ALLOWED['Einstiegshilfe']=c[1].flat()}}
+/* Zusätzliche Optionen (nicht auf dem Papierformular): Spalte = 0..2; leere Spalte wird bevorzugt gefüllt, damit die Zeilenhöhe im PDF gleich bleibt */
+function addOpt(n,o,col){const c=COMP.find(x=>x[0]===n);if(!c||c[1].flat().includes(o))return;const cols=c[1];let t=cols.find(x=>!x.length);if(!t)t=cols[Math.min(col,cols.length-1)];t.push(o);if(typeof ALLOWED==='object')ALLOWED[n]=cols.flat()}
+addOpt('Einstiegshilfe',TYP_NN,2);          /* Einstiegshilfe nicht notwendig */
+addOpt('Schacht','Mängel vorhanden',2);     /* Schacht: Mängel vorhanden (Details im Zusatztext/Bemerkung) */
+addOpt('Schachtdeckel','andere',2);         /* Schachtdeckel: andere Bauart – Text im Zusatzfeld */
+addOpt('Konus','kein Konus vorhanden',0);
+/* Bei diesen Optionen gleich den Zusatztext anbieten (Cursor ins Feld, passender Hinweis) */
+const EXTXT={'Schachtdeckel|andere':'Welcher Deckel? z. B. Kunststoff, Stahl, Belüftungsdeckel','Schacht|Mängel vorhanden':'Welche Mängel? kurz beschreiben'};   /* Konus: kein Konus vorhanden (z. B. Flachdeckel) */
 const TYPEN=[
   /* Standard- und Kontrollschächte: Eingabemaske wie bisher */
   {id:'kontroll',n:'Kontrollschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
@@ -720,6 +727,35 @@ const S3D=(()=>{
   return{open,model}})();
 function show3D(d){return S3D.open(d)}
 
+/* ---------- Eigene Rückfragen statt alert/confirm/prompt des Browsers ----------
+   Die Browser-Dialoge zeigen immer die Web-Adresse der App («… meldet:»). Diese hier erscheinen im ADEK-Design, ohne Adresse.
+   uiConfirm(text,{ok,cancel,danger}) → Promise<boolean> · uiPrompt(text,vorgabe) → Promise<string|null> · uiAlert(text) → Promise */
+function uiDialog(msg,o){return new Promise(res=>{const w=document.createElement('div');w.className='uidlg';
+  if(!document.getElementById('uidlg-css')){const st=document.createElement('style');st.id='uidlg-css';st.textContent=
+    '.uidlg{position:fixed;inset:0;z-index:2147483000;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px;animation:uidlgIn .15s ease}'+
+    '@keyframes uidlgIn{from{opacity:0}to{opacity:1}}'+
+    '.uidlg .ub{background:var(--cd,#fff);color:var(--tx,#1a1a1a);border-radius:16px;max-width:460px;width:100%;padding:20px 20px 16px;box-shadow:0 18px 50px #0006;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}'+
+    '.uidlg .ut{white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto}'+
+    '.uidlg input{display:block;width:100%;box-sizing:border-box;margin:14px 0 0;padding:10px 12px;font-size:16px;border-radius:10px;border:1px solid var(--ln,#ccc);background:var(--bg,#fff);color:var(--tx,#1a1a1a)}'+
+    '.uidlg .uk{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}'+
+    '.uidlg .uk button{min-width:96px;min-height:42px;padding:8px 16px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer;border:1px solid var(--ln,#ccc);background:transparent;color:var(--tx,#1a1a1a);box-shadow:none;width:auto;margin:0}'+
+    '.uidlg .uk button.p{background:var(--ac,#8c2a5a);border-color:var(--ac,#8c2a5a);color:#fff}.uidlg .uk button.p.d{background:var(--er,#c0392b);border-color:var(--er,#c0392b)}';
+    document.head.appendChild(st)}
+  const b=document.createElement('div');b.className='ub';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');
+  const t=document.createElement('div');t.className='ut';t.textContent=String(msg==null?'':msg);b.appendChild(t);
+  let inp=null;if(o.input){inp=document.createElement('input');inp.type='text';inp.value=o.def==null?'':String(o.def);b.appendChild(inp)}
+  const k=document.createElement('div');k.className='uk';b.appendChild(k);
+  const done=v=>{document.removeEventListener('keydown',key,true);w.remove();res(v)};
+  const mk=(lb,cls,v)=>{const x=document.createElement('button');x.type='button';x.textContent=lb;if(cls)x.className=cls;x.onclick=()=>done(typeof v==='function'?v():v);k.appendChild(x);return x};
+  if(o.cancel!==false)mk(o.cancel||'Abbrechen','',o.input?null:false);
+  if(o.alt)mk(o.alt,'','alt');                 /* dritte Wahl: liefert 'alt' */
+  const okB=mk(o.ok||'OK','p'+(o.danger?' d':''),o.input?()=>inp.value:true);
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(o.input?null:o.cancel===false?true:false)}else if(e.key==='Enter'&&(!inp||document.activeElement===inp)){e.preventDefault();e.stopPropagation();okB.click()}};
+  document.addEventListener('keydown',key,true);
+  w.appendChild(b);w.onclick=e=>{if(e.target===w&&o.cancel===false)done(true)};document.body.appendChild(w);setTimeout(()=>{(inp||okB).focus();if(inp)inp.select()},30)})}
+const uiConfirm=(m,o={})=>uiDialog(m,{danger:/lösch|entfern|sperren|ablehnen|leeren/i.test(String(m))&&o.danger!==false,ok:/lösch/i.test(String(m))?'Löschen':undefined,...o});
+const uiPrompt=(m,def)=>uiDialog(m,{input:true,def});
+const uiAlert=m=>uiDialog(m,{cancel:false});
 /* ---------- Firmendaten, Logo und Mitarbeiter (mit Unterschrift) ----------
    Gemeinsam für PC-Tool und Handy-App (wird von build.js in beide eingefügt). Gespeichert im Browser (localStorage).
    Übertragung zwischen Geräten: «Einstellungen exportieren» (JSON) bzw. automatisch: Handy-Dateien enthalten
@@ -781,7 +817,7 @@ function sigPad(title){return new Promise(res=>{const w=document.createElement('
   w.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==='clr'){x.clearRect(0,0,cv.width,cv.height);ink=false}
     else if(a==='x')done(null);
-    else if(a==='img'){const f=await pickImage();if(!f)return;try{done(await fileToPng(f,600,200))}catch(e){alert(e.message)}}
+    else if(a==='img'){const f=await pickImage();if(!f)return;try{done(await fileToPng(f,600,200))}catch(e){uiAlert(e.message)}}
     else if(a==='ok'){if(!ink){done('');return}
       const d=x.getImageData(0,0,cv.width,cv.height).data;let x0=cv.width,y0=cv.height,x1=0,y1=0;
       for(let yy=0;yy<cv.height;yy+=2)for(let xx=0;xx<cv.width;xx+=2)if(d[(yy*cv.width+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
@@ -884,7 +920,7 @@ function themeUI(box){if(!document.getElementById('thmCss')){const s=document.cr
 /* ---------- Zustand eines Schachts aus den angekreuzten Bauteil-Zuständen (gemeinsam) ----------
    ok = alle Bauteile beurteilt, keine Mängel · def = mindestens ein Mangel · na = nicht zugänglich
    part = teilweise beurteilt · new = noch nichts beurteilt */
-const OK_OPTS=new Set(['i.o.','nichts zu beanstanden','nicht notwendig','nicht notwendig <1.2m','kein Einlauf','Guss','Beton','600mm','800mm','andere','ventiliert','verschraubt','kein Wasser vor Entleerung']);
+const OK_OPTS=new Set(['i.o.','nichts zu beanstanden','nicht notwendig','nicht notwendig <1.2m','kein Konus vorhanden','kein Einlauf','Guss','Beton','600mm','800mm','andere','ventiliert','verschraubt','kein Wasser vor Entleerung']);
 const NO_ACCESS=new Set(['kann nicht geöffnet werden','kann nicht gefunden werden','überdeckt']);
 const ST_TXT={ok:'ohne Mängel',def:'mit Mängeln',na:'erledigt – nicht zugänglich',part:'unvollständig',new:'nicht beurteilt'};
 /* Schacht nicht zugänglich (kann nicht geöffnet / nicht gefunden werden, überdeckt): Zustand, Anschlüsse und Diagramm sind gesperrt, der Schacht gilt als erledigt */
@@ -1007,13 +1043,13 @@ function drawAufmass(doc,F,logo,items,cv,at){const{rgb}=PDFLib,G=rgb(.86,.86,.86
 const fnPart=s=>String(s==null?'':s).trim().replace(/[\\/:*?"<>|#%&{}$!'@+=`]+/g,' ').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^[_.]+|[_.]+$/g,'');
 function pdfNameProject(name,nr){return[nr,'Schachtprotokolle',name].map(fnPart).filter(Boolean).join('_')+'.pdf'}
 function pdfNameOne(d){return[d.nr||'ohne_Nr',d.str,d.gem].map(fnPart).filter(Boolean).join('_')+'.pdf'}
-async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc=await PDFDocument.create();doc.setTitle(opt.title||(items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle'));doc.setAuthor(Firm.get().name);doc.setCreator('Schachtprotokoll-Tool');
+async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc=await PDFDocument.create();doc.setTitle(opt.title||(items.length===1?'Schachtprotokoll '+items[0].nr:'Schachtprotokolle'));doc.setAuthor(Firm.get().name);doc.setCreator('ADEK');doc.setProducer('ADEK');
   const F={R:await doc.embedFont(StandardFonts.Helvetica),B:await doc.embedFont(StandardFonts.HelveticaBold),I:await doc.embedFont(StandardFonts.HelveticaOblique)};
   const lb=dataUrlBytes(Firm.logoUrl()),logo=lb[0]===0xFF?await doc.embedJpg(lb):await doc.embedPng(lb),pm=opt.photoMode==='never'?'never':'ifany'/* keine leeren Fotoseiten: ohne Fotos geht es direkt zum nächsten Schacht */,sigs={};let n=0;
   const sigOf=async v=>{const w=Firm.byVis(v);if(!w||!w.sig)return null;if(!(w.sig in sigs)){try{sigs[w.sig]=await doc.embedPng(dataUrlBytes(w.sig))}catch(e){sigs[w.sig]=null}}return sigs[w.sig]};
   const starts=[];
   for(const d of items){starts.push(doc.getPageCount());drawProtocol(doc,F,logo,d,await sigOf(d.vis));if(pm==='always'||(pm==='ifany'&&d.ph.length))await drawPhotos(doc,F,logo,d);n++;if(opt.onProgress)await opt.onProgress(n,items.length)}
-  const nb=doc.getPageCount();let first=0;if(opt.cover&&items.length>1)first=drawCoverToc(doc,F,logo,items,starts,opt.cover);if(opt.layout)opt.layout({first:doc.getPageCount()-nb,starts:starts.slice(),total:doc.getPageCount()});
+  const nb=doc.getPageCount();let first=0;if(opt.cover&&(items.length>1||opt.cover.force))first=drawCoverToc(doc,F,logo,items,starts,opt.cover);if(opt.layout)opt.layout({first:doc.getPageCount()-nb,starts:starts.slice(),total:doc.getPageCount()});
   doc.getPages().forEach((p,i)=>{if(i>=first){p.drawText('Seite '+(i+1),{x:MR-36,y:16,size:8,font:F.R});if(opt.prjNr)p.drawText('Projekt-Nr. '+String(opt.prjNr).slice(0,40),{x:ML,y:16,size:8,font:F.R})}});return doc.save()}
 
 /* Titelblatt + Inhaltsverzeichnis (für Projekt-PDFs). Werden vorne eingefügt; gibt 1 zurück (Titelblatt ohne Seitenzahl). */
@@ -1028,7 +1064,7 @@ function drawCoverToc(doc,F,logo,items,starts,cv){const{rgb}=PDFLib,AC=rgb(.55,.
   const ds=items.map(d=>dmy(d.dat)).filter(Boolean).sort(),fd=n=>{const s=String(n);return s.slice(6,8)+'.'+s.slice(4,6)+'.'+s.slice(0,4)};
   const cnt=(a)=>{const m={};a.filter(Boolean).forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
   const who=cnt(items.map(d=>d.vis)).map(v=>{const w=Firm.byVis(v);return w&&w.name?w.name:v});
-  const info=[['Projekt',cv.project],['Projekt-Nr.',cv.nr],['Ort',cnt(items.map(d=>d.gem)).slice(0,3).join(', ')],['Zeitraum',ds.length?(ds[0]===ds[ds.length-1]?fd(ds[0]):fd(ds[0])+' – '+fd(ds[ds.length-1])):''],
+  const info=[['Projekt',cv.project],['Liegenschaft',cv.lieg||''],['Projekt-Nr.',cv.nr],['Ort',cnt(items.map(d=>d.gem)).slice(0,3).join(', ')],['Zeitraum',ds.length?(ds[0]===ds[ds.length-1]?fd(ds[0]):fd(ds[0])+' – '+fd(ds[ds.length-1])):''],
     ['Anzahl Schächte',String(items.length)],['Fotos',String(items.reduce((a,d)=>a+(d.ph||[]).length,0))],['Erfasst von',who.slice(0,4).join(', ')+(who.length>4?' …':'')],['Erstellt am',new Date().toLocaleDateString('de-CH')]].filter(x=>x[1]);
   const x0=PW/2-150;info.forEach(([a,b])=>{g.T(a,x0,y,11,F.R);g.T(b,x0+120,y,11,F.B,0,180);g.Ln(x0,y-6,x0+300,y-6,.4,G);y-=24});
   {let yy=120;g.T(fm.name,PW/2,yy,11,F.B,1);Firm.lines(fm).forEach(t=>{yy-=14;g.T(t,PW/2,yy,9,F.R,1)})}
@@ -1104,13 +1140,13 @@ async function route(){await flush();if(cur&&cur.id!==ausSkip&&ausMiss(cur)&&(cu
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
 async function showStorage(){const el=$('stor');if(!el||!navigator.storage||!navigator.storage.estimate)return;try{const e=await navigator.storage.estimate();el.textContent='Belegt auf dem Handy: '+mb(e.usage||0)}catch(x){}}
 /* Einzelnes Schachtprotokoll löschen (aus der Liste, nach Rückfrage) */
-async function delEntry(e){if(!confirm('Schachtprotokoll '+(e.nr?'«'+e.nr+'» ':'(ohne Nummer) ')+'mit '+(e.ph||[]).length+' Foto(s) wirklich vom Handy löschen?'+(unsent(e)?'\n\nACHTUNG: Es wurde noch NICHT gesendet und geht verloren!':'\n\nIm PC-Tool bleibt es erhalten.')+'\n\nLöschen kann nicht rückgängig gemacht werden.'))return false;
+async function delEntry(e){if(!await uiConfirm('Schachtprotokoll '+(e.nr?'«'+e.nr+'» ':'(ohne Nummer) ')+'mit '+(e.ph||[]).length+' Foto(s) wirklich vom Handy löschen?'+(unsent(e)?'\n\nACHTUNG: Es wurde noch NICHT gesendet und geht verloren!':'\n\nIm PC-Tool bleibt es erhalten.')+'\n\nLöschen kann nicht rückgängig gemacht werden.'))return false;
   try{await DB.delMany('blobs',(e.ph||[]).map(p=>p.id));await DB.delMany('entries',[e.id])}catch(x){toast('Löschen fehlgeschlagen: '+(x.message||x),5000);return false}
   toast('Schacht '+(e.nr||'(ohne Nummer)')+' gelöscht.');route();return true}
 /* Projekt mit allen Protokollen und Fotos vom Handy löschen – gibt den Speicher frei */
 async function delProject(p,list,sz){const n=list.filter(unsent).length;
-  if(!confirm('Projekt «'+p.name+'» mit '+list.length+' Protokoll(en) und allen Fotos ('+mb(sz)+') vom Handy löschen?'+(n?'\n\nACHTUNG: '+n+' Protokoll(e) wurden noch NICHT gesendet und gehen verloren!':'')+'\n\nIm PC-Tool bereits eingelesene Protokolle bleiben dort erhalten. Löschen kann nicht rückgängig gemacht werden.'))return false;
-  if(n&&!confirm('Wirklich löschen? '+n+' Protokoll(e) sind noch nicht am PC.'))return false;
+  if(!await uiConfirm('Projekt «'+p.name+'» mit '+list.length+' Protokoll(en) und allen Fotos ('+mb(sz)+') vom Handy löschen?'+(n?'\n\nACHTUNG: '+n+' Protokoll(e) wurden noch NICHT gesendet und gehen verloren!':'')+'\n\nIm PC-Tool bereits eingelesene Protokolle bleiben dort erhalten. Löschen kann nicht rückgängig gemacht werden.'))return false;
+  if(n&&!await uiConfirm('Wirklich löschen? '+n+' Protokoll(e) sind noch nicht am PC.'))return false;
   busyOn('Projekt wird gelöscht …');try{await DB.delProject(p.id);dropUrls()}catch(e){busyOff();toast('Löschen fehlgeschlagen: '+(e.message||e),5000);return false}
   busyOff();toast('Projekt «'+p.name+'» gelöscht – '+mb(sz)+' Speicher frei.',4000);if(!location.hash||location.hash==='#')route();return true}
 /* Nach links wischen → «Löschen» erscheint (Löschen selbst fragt immer nach) */
@@ -1135,7 +1171,7 @@ function segBar(c,n){return n?'<div class="sb">'+['ok','def','na','part','new'].
 const dday=t=>{if(!t)return'';const d=new Date(t),n=new Date(),k=x=>x.toDateString();if(k(d)===k(n))return'heute';if(k(d)===k(new Date(n-864e5)))return'gestern';return d.toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})};
 function pChips(mine,n,c){if(!mine.length)return'<span class="stc mu">leer</span>';const o=c.part+c.new;let s='';
   if(c.def)s+=`<span class="stc er">${c.def} mit Mängeln</span>`;if(n)s+=`<span class="stc nw">${n} neu</span>`;if(!s)s=o?`<span class="stc wa">${o} offen</span>`:'<span class="stc ok">fertig</span>';return s}
-async function newProject(){const n=prompt('Name des Projekts (wie im PC-Tool, z. B. «GEP Suhr Frohdörfli»):','');if(!n||!n.trim())return null;
+async function newProject(){const n=await uiPrompt('Name des Projekts (wie im PC-Tool, z. B. «GEP Suhr Frohdörfli»):','');if(!n||!n.trim())return null;
   const p={id:uid(),name:n.trim(),created:Date.now(),upd:Date.now(),lastStr:'',lastGem:'Suhr'};await DB.put('projects',p);return p}
 async function viewProjects(){P=null;E=[];head(APP_NAME,APP_TAG+' · für '+Firm.get().name,false);
   const ps=(await DB.all('projects')).sort((a,b)=>(b.upd||0)-(a.upd||0)||nat(a.name,b.name)),es=await DB.all('entries'),size={};
@@ -1172,7 +1208,7 @@ function projectMenu(){const open=E.filter(unsent).length;
   sheetMenu(P.name,`${E.length} Schachtprotokolle${open?` · ${open} noch nicht gesendet`:''}`,[
     {i:'📊',t:'Statistik',h:'Inspizierte Schächte, Mängel, häufigste Schäden',on:()=>go('st='+P.id)},
     {i:'⤓',t:'Speichern, Senden & PDF …',h:'Export für die PC-Version, Projekt-PDF',on:exportMenu},'-',
-    {i:'✎',t:'Projekt umbenennen',on:async()=>{const n=prompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()}},
+    {i:'✎',t:'Projekt umbenennen',on:async()=>{const n=await uiPrompt('Neuer Projektname:',P.name);if(!n||!n.trim())return;P.name=n.trim();await DB.put('projects',P);route()}},
     {i:'🗑',t:'Projekt vom Handy löschen',d:1,on:async()=>{let sz=0;for(const b of await DB.byPid('blobs',P.id))sz+=b.blob&&b.blob.size||0;if(await delProject(P,E,sz))go('')}}])}
 /* Export-Menü (Symbol oben rechts): Senden, Speichern, PDF */
 const EXP_ICON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
@@ -1269,7 +1305,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='15.12.2026, 12:29';
+const BUILD='15.12.2026, 15:52';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1318,7 +1354,7 @@ async function viewSettings(sec){const M=MENU.find(x=>x[0]===sec);head(M?M[2]:'M
       const[bs,bm,bx]=sg.querySelectorAll('button');
       bs.onclick=async()=>{const s=await sigPad('Unterschrift '+(Firm.workers()[i].name||Firm.workers()[i].vis||''));if(s===null)return;const x=Firm.workers();x[i].sig=s;if(safe(()=>Firm.setWorkers(x)))draw()};
       bm.onclick=()=>{LS.set('h_me',me===w.id?'':w.id);const x=Firm.workers()[i];if(me!==w.id&&(x.vis||x.name))LS.set('h_vis',x.vis||x.name);draw()};
-      bx.onclick=()=>{const x=Firm.workers();if(!confirm(`Mitarbeiter «${x[i].name||x[i].vis||'?'}» entfernen?`))return;x.splice(i,1);if(safe(()=>Firm.setWorkers(x)))draw()};
+      bx.onclick=async ()=>{const x=Firm.workers();if(!await uiConfirm(`Mitarbeiter «${x[i].name||x[i].vis||'?'}» entfernen?`))return;x.splice(i,1);if(safe(()=>Firm.setWorkers(x)))draw()};
       box.appendChild(sg);b.appendChild(box)});
     const add=document.createElement('button');add.className='s';add.style.width='100%';add.textContent='＋ Mitarbeiter';
     add.onclick=()=>{const x=Firm.workers();x.push({id:uid(),name:'',vis:'',sig:''});if(safe(()=>Firm.setWorkers(x))){draw();const l=b.querySelectorAll('input');if(l.length>1)l[l.length-2].focus()}};b.appendChild(add)};
@@ -1495,7 +1531,7 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   typSync(d);COMP.forEach(([n,cols])=>{const z=zsOf(d,n),lab=n==='Schachtdeckel Grösse'?'Deckelgrösse':n;
     if(z){const nb=document.createElement('button');nb.type='button';nb.className='nzc'+(z==='unb'?' unb':'');nb.innerHTML=esc(lab)+' <small>'+({nz:'n. z.',nv:'nicht vorh.',unb:'unbekannt'}[z])+'</small>';nb.onclick=()=>zsMenu(n);nzl.appendChild(nb);return}
     const box=document.createElement('div');box.className='comp';box.innerHTML=`<div class="ch"><b>${esc(lab)}</b><button type="button" class="zsb" aria-label="Zustand ändern" title="vorhanden / nicht vorhanden / nicht zutreffend / unbekannt">⋯</button></div>`;box.querySelector('.zsb').onclick=()=>zsMenu(n);
-    if(!naOpt(n))box.classList.add('nag');const s=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>s().includes(o),o=>{const a=s();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);if(NO_ACCESS.has(o)){naUpd();toast('Nicht zugänglich: Zustand und Anschlüsse gesperrt – der Schacht gilt als erledigt. Fotos gehen weiterhin.',4200);setTimeout(()=>{const f=[...V.querySelectorAll('.card')].find(x=>/Fotos/.test(x.textContent));if(f)centerOn(f)},400)}else{if(steigLink(d,n,o)){const e=comps.find(c=>c[0]==='Einstiegshilfe');if(e)e[2]();toast('Einstiegshilfe ebenfalls «nicht notwendig» gesetzt.')}advance(box)}}naUpd()});
+    if(!naOpt(n))box.classList.add('nag');const s=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>s().includes(o),o=>{const a=s();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);if(NO_ACCESS.has(o)){naUpd();toast('Nicht zugänglich: Zustand und Anschlüsse gesperrt – der Schacht gilt als erledigt. Fotos gehen weiterhin.',4200);setTimeout(()=>{const f=[...V.querySelectorAll('.card')].find(x=>/Fotos/.test(x.textContent));if(f)centerOn(f)},400)}else if(EXTXT[n+'|'+o]){x.placeholder=EXTXT[n+'|'+o];setTimeout(()=>{x.focus();centerOn(x)},60)}else{if(steigLink(d,n,o)){const e=comps.find(c=>c[0]==='Einstiegshilfe');if(e)e[2]();toast('Einstiegshilfe ebenfalls «nicht notwendig» gesetzt.')}advance(box)}}naUpd()});
     const x=document.createElement('input');x.className='ex';x.type='text';x.placeholder='Zusatztext (optional)';x.value=(d.ex&&d.ex[n])||'';x.oninput=()=>{d.ex=d.ex||{};d.ex[n]=x.value;touch()};box.appendChild(x);
     if(n==='Schachtdeckel Grösse'){const bt=document.createElement('button');bt.type='button';bt.className='s extb';bt.style.marginTop='8px';bt.textContent='☰ Weitere Deckelgrössen';
       bt.onclick=()=>{const cur=(d.ex&&d.ex[n])||'',items=[];for(const[g,l]of DECKEL_EXT){items.push({g});l.forEach(([v,h])=>items.push({i:cur===v?'✓':'',t:v,h,now:true,on:()=>{setDeckel(d,v);x.value=v;redraw();touch();advance(box)}}))}
@@ -1554,10 +1590,10 @@ async function viewForm(id){const d=await DB.get('entries',id);if(!d){go('');ret
   c=card('Bemerkungen');b=inner(c);{const t=document.createElement('textarea');t.value=d.bem||'';t.oninput=()=>{d.bem=t.value;touch()};b.appendChild(t)}
 
   const del=document.createElement('button');del.className='d';del.style.width='100%';del.textContent='Protokoll löschen';
-  del.onclick=async()=>{if(!confirm(`Dieses Schachtprotokoll${d.nr?' ('+d.nr+')':''} mit ${d.ph.length} Foto(s) vom Handy löschen?`+(unsent(d)?'\n\nEs wurde noch nicht gesendet!':'\n\nIm PC-Tool bleibt es erhalten.')))return;
+  del.onclick=async()=>{if(!await uiConfirm(`Dieses Schachtprotokoll${d.nr?' ('+d.nr+')':''} mit ${d.ph.length} Foto(s) vom Handy löschen?`+(unsent(d)?'\n\nEs wurde noch nicht gesendet!':'\n\nIm PC-Tool bleibt es erhalten.')))return;
     clearTimeout(saveT);dirty=false;await DB.delMany('blobs',d.ph.map(p=>p.id));await DB.delMany('entries',[d.id]);cur=null;history.back()};V.appendChild(del);
-  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big s" style="flex:0 0 34%">📄 PDF</button><button class="big">✓ Fertig</button>';const ausAsk=()=>{if(!ausMiss(d))return true;if(confirm('Keine Angaben zum Auslauf erfasst.\n\nTrotzdem fortfahren?')){ausSkip=d.id;return true}const w=V.querySelector('.ausw');if(w)centerOn(w.parentNode);return false};
-  bar.children[0].onclick=()=>{if(ausAsk())pdfOut([d])};bar.children[1].onclick=()=>{if(ausAsk())history.back()};V.appendChild(bar)}
+  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<button class="big s" style="flex:0 0 34%">📄 PDF</button><button class="big">✓ Fertig</button>';const ausAsk=async ()=>{if(!ausMiss(d))return true;if(await uiConfirm('Keine Angaben zum Auslauf erfasst.\n\nTrotzdem fortfahren?')){ausSkip=d.id;return true}const w=V.querySelector('.ausw');if(w)centerOn(w.parentNode);return false};
+  bar.children[0].onclick=async ()=>{if(await ausAsk())pdfOut([d])};bar.children[1].onclick=async ()=>{if(await ausAsk())history.back()};V.appendChild(bar)}
 
 /* ---------- Diagramm-Editor (wie im PC-Tool) ---------- */
 addEventListener('hashchange',()=>{const u=document.getElementById('undo');if(u)u.classList.remove('on')});let dgScrollT=0;addEventListener('scroll',()=>{dgScrollT=Date.now()},{passive:true,capture:true});
@@ -1588,7 +1624,7 @@ function dgBox(box,d){if(!Array.isArray(d.dg))d.dg=[];const NS='http://www.w3.or
       const[lb,cl]=r.querySelectorAll('input');lb.oninput=()=>{it[0]=lb.value;draw();touch()};cl.oninput=()=>{const v=parseFloat(cl.value);if(isNaN(v))return;it[1]=((v%12)+12)%12;draw();touch()};
       lb.onfocus=cl.onfocus=()=>{dgSel=i;draw()};r.querySelector('button').onclick=()=>{d.dg.splice(i,1);dgSel=-1;touch();draw();rows()};list.appendChild(r)});
     const t=document.createElement('div');t.className='row';t.innerHTML='<button class="s">＋ Anschluss</button><button class="s">Leeren</button>';const[bA,bC]=t.querySelectorAll('button');
-    bA.onclick=()=>{d.dg.push([nextLabel(),6]);dgSel=d.dg.length-1;touch();draw();rows()};bC.onclick=()=>{if(d.dg.length&&!confirm('Alle Anschlüsse im Diagramm entfernen?'))return;d.dg=[];dgSel=-1;touch();draw();rows()};list.appendChild(t);
+    bA.onclick=()=>{d.dg.push([nextLabel(),6]);dgSel=d.dg.length-1;touch();draw();rows()};bC.onclick=async ()=>{if(d.dg.length&&!await uiConfirm('Alle Anschlüsse im Diagramm entfernen?'))return;d.dg=[];dgSel=-1;touch();draw();rows()};list.appendChild(t);
     const hn=document.createElement('p');hn.className='hint';hn.textContent='Kurz auf den Ring tippen = neuer Anschluss (Wischen legt nichts an) · Punkt ziehen = verschieben · Zahl = Uhrzeit (12 = oben bei A, 3 = rechts, 6 = unten, 9 = links).';list.appendChild(hn)};
   /* Neuer Anschluss nur bei einem echten, kurzen Antippen: Wischen/Scrollen über das Diagramm legt nichts an.
      Kurz nach dem Scrollen (Antippen zum Anhalten) wird ebenfalls nichts angelegt; jeder neue Anschluss kann sofort rückgängig gemacht werden. */
@@ -1615,7 +1651,7 @@ function photoBox(box,d,cardEl){
       const im=e.querySelector('img');urlFor(p.id).then(u=>{im.src=u;im.onclick=()=>{const m=document.createElement('div');m.id='modal';m.innerHTML=`<img src="${u}">`;m.onclick=()=>m.remove();document.body.appendChild(m)}});
       const[bl,bx,br]=e.querySelectorAll('button');bl.disabled=i===0;br.disabled=i===d.ph.length-1;
       bl.onclick=()=>{[d.ph[i-1],d.ph[i]]=[d.ph[i],d.ph[i-1]];touch();render()};br.onclick=()=>{[d.ph[i+1],d.ph[i]]=[d.ph[i],d.ph[i+1]];touch();render()};
-      bx.onclick=async()=>{if(!confirm('Foto entfernen?'))return;d.ph.splice(i,1);touch();await DB.delMany('blobs',[p.id]);render()};g.appendChild(e)})};
+      bx.onclick=async()=>{if(!await uiConfirm('Foto entfernen?'))return;d.ph.splice(i,1);touch();await DB.delMany('blobs',[p.id]);render()};g.appendChild(e)})};
   box._render=render;render()}
 async function toJpeg(file){let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Bild nicht lesbar'))};im.src=u})}
   const w=src.width||src.naturalWidth,h=src.height||src.naturalHeight,sc=Math.min(1,2000/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
@@ -1852,14 +1888,14 @@ async function readHandover(f){let j,img={};
 function pickHandover(){const i=document.createElement('input');i.type='file';i.accept='.zip,.txt,.json,application/zip,text/plain,application/json';i.onchange=()=>{if(i.files[0])importHandover(i.files[0])};i.click()}
 async function importHandover(f,noAsk){busyOn('Datei wird gelesen …');let d;try{d=await readHandover(f)}catch(x){busyOff();toast(x.message||String(x),6000);return}busyOff();
   const p=d.project,old=await DB.get('projects',p.id);
-  if((old||!noAsk)&&!confirm(old?`Das Projekt «${old.name}» ist schon auf diesem Handy.\n\nZusammenführen? Von jedem Protokoll wird der neuere Stand behalten, fehlende Protokolle und Fotos kommen dazu. Nichts wird gelöscht.`
+  if((old||!noAsk)&&!await uiConfirm(old?`Das Projekt «${old.name}» ist schon auf diesem Handy.\n\nZusammenführen? Von jedem Protokoll wird der neuere Stand behalten, fehlende Protokolle und Fotos kommen dazu. Nichts wird gelöscht.`
     :`Projekt «${p.name}» mit ${d.entries.length} Protokoll(en) und ${Object.keys(d.img).length} Foto(s) übernehmen?`))return;
   busyOn('Projekt wird übernommen …');let add=0,upd=0,same=0,ph=0;
   try{const now=Date.now();
     for(const e of d.entries){e.pid=p.id;const ex=await DB.get('entries',e.id);if(ex&&d.noPhotos)e.ph=[...(e.ph||[]),...(ex.ph||[]).filter(x=>!(e.ph||[]).some(y=>y.id===x.id))];if(!ex){await DB.put('entries',e);add++}else if((e.upd||0)>(ex.upd||0)){await DB.put('entries',e);upd++}else same++;
       for(const x of e.ph||[]){const b=d.img[x.id];if(b&&!(await DB.get('blobs',x.id))){await DB.put('blobs',{id:x.id,pid:p.id,blob:b});ph++}}}
     await DB.put('projects',old?{...old,upd:now}:{...p,upd:now});
-    if(d.settings&&!Firm.workers().length){busyOff();if(confirm('Auf diesem Handy sind noch keine Firma und Mitarbeiter eingerichtet.\nDie Einstellungen aus der Datei übernehmen (Firma, Logo, Mitarbeiter)?'))try{Firm.unpack(d.settings)}catch(x){}}}
+    if(d.settings&&!Firm.workers().length){busyOff();if(await uiConfirm('Auf diesem Handy sind noch keine Firma und Mitarbeiter eingerichtet.\nDie Einstellungen aus der Datei übernehmen (Firma, Logo, Mitarbeiter)?'))try{Firm.unpack(d.settings)}catch(x){}}}
   catch(x){busyOff();toast('Übernehmen fehlgeschlagen: '+quota(x),6000);return}
   busyOff();toast(old?`Zusammengeführt: ${add} neu, ${upd} aktualisiert, ${same} unverändert, ${ph} Foto(s) dazu.`:`Projekt «${p.name}» übernommen – ${add} Protokoll(e), ${ph} Foto(s). Du kannst direkt weitermachen.`,6000);
   if(location.hash==='#p='+p.id)route();else go('p='+p.id);return true}
@@ -1947,7 +1983,7 @@ async function zgWatch(){if(document.hidden||!navigator.onLine||!zgIsAdmin())ret
     const go2=async st=>{ok.disabled=no.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:st==='ok'&&x.role==='empf'?'empf':st},true);
         r.querySelector('.zgpa').innerHTML='<span class="zgpd '+(st==='ok'?'y':'n')+'">'+(st==='ok'?'✓ freigegeben':'abgelehnt')+'</span>';toast((st==='ok'?'✓ Freigegeben: ':'Abgelehnt: ')+x.name);
         if(!host.querySelector('.zgpa button'))setTimeout(()=>w.remove(),900)}catch(e){ok.disabled=no.disabled=false;toast(e.message,5000)}};
-    ok.onclick=()=>go2('ok');no.onclick=()=>{if(confirm(x.name+' ablehnen?'))go2('no')};host.appendChild(r)}
+    ok.onclick=()=>go2('ok');no.onclick=async ()=>{if(await uiConfirm(x.name+' ablehnen?'))go2('no')};host.appendChild(r)}
   w.querySelector('[data-x]').onclick=()=>w.remove();w.querySelector('[data-all]').onclick=()=>{w.remove();go('s=zugang')};document.body.appendChild(w)}
 /* Verwaltung (nur Admin-Geräte): ☰ → Geräte */
 async function zgAdminView(){const c=card('Geräte & Zugänge');const b=inner(c);b.innerHTML='<p class="hint">Wird geladen …</p>';let L;
@@ -1966,9 +2002,9 @@ async function zgAdminView(){const c=card('Geräte & Zugänge');const b=inner(c)
       const lab={pending:'wartet auf Freigabe · angefragt '+dt(x.t),ok:x.active?'AKTIV seit '+dt(x.dt||x.t):'freigegeben, nicht aktiv',revoked:'gesperrt '+dt(x.dt),no:'abgelehnt '+dt(x.dt)}[x.status]||x.status;
       r.innerHTML=`<div><b>📥 ${esc(x.name)}</b>${x.active&&x.status==='ok'?' <span class="zgme">aktiv</span>':''}<small>${esc(x.device||'')}<br>${lab}</small></div><span class="zga"></span>`;
       for(const[ns,lb,cls]of RA[x.status]||[]){if(ns==='empf'&&x.status==='ok'&&x.active)continue;const bt=document.createElement('button');bt.className=cls;bt.textContent=lb;
-        bt.onclick=async()=>{if(ns==='empf'&&!confirm(x.name+' als EMPFÄNGER festlegen?\n\nDieser PC erhält dann automatisch alle Protokolle und Fotos aller Handys.'+(act&&act.dev!==x.dev?'\n\n«'+act.name+'» bekommt danach nichts mehr.':'')))return;
-          if(ns==='revoked'&&!confirm(x.name+' als Empfänger sperren?\n\nEr bekommt sofort keine Protokolle mehr. Die Handys behalten ihre Daten, bis wieder ein Empfänger freigegeben ist.'))return;
-          if(ns==='delete'&&!confirm('Eintrag von '+x.name+' löschen?'))return;
+        bt.onclick=async()=>{if(ns==='empf'&&!await uiConfirm(x.name+' als EMPFÄNGER festlegen?\n\nDieser PC erhält dann automatisch alle Protokolle und Fotos aller Handys.'+(act&&act.dev!==x.dev?'\n\n«'+act.name+'» bekommt danach nichts mehr.':'')))return;
+          if(ns==='revoked'&&!await uiConfirm(x.name+' als Empfänger sperren?\n\nEr bekommt sofort keine Protokolle mehr. Die Handys behalten ihre Daten, bis wieder ein Empfänger freigegeben ist.'))return;
+          if(ns==='delete'&&!await uiConfirm('Eintrag von '+x.name+' löschen?'))return;
           bt.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:ns},true);toast(lb+': '+x.name);viewSettings('zugang')}catch(e){bt.disabled=false;toast(e.message)}};
         r.querySelector('.zga').appendChild(bt)}
       b.appendChild(r)}}
@@ -1976,7 +2012,7 @@ async function zgAdminView(){const c=card('Geräte & Zugänge');const b=inner(c)
   const row=(x,acts,host)=>{const r=document.createElement('div');r.className='zgr';
       r.innerHTML=`<div><b>${x.fadmin?'🏢 ':''}${esc(x.name)}</b>${x.dev===me?' <span class="zgme">dieses Gerät</span>':''}${x.admin?' <span class="zgme">Admin</span>':''}${x.fadmin?' <span class="zgme">Firmen-Admin</span>':''}<small>${esc(x.device||'')}<br>${x.status==='pending'?'angefragt '+dt(x.t):dt(x.dt||x.t)}</small></div><span class="zga"></span>`;
       for(const[ns,lab,cls]of acts){if(x.dev===me&&ns!=='ok')continue;const bt=document.createElement('button');bt.className=cls;bt.textContent=lab;
-        bt.onclick=async()=>{const q={admin:x.name+' zum Admin machen? Dieses Gerät kann dann selbst Zugänge freigeben und sperren. Nur für deine eigenen Geräte verwenden!',fadmin:x.name+' zum FIRMEN-ADMIN machen?\n\nDieser PC bekommt einen eigenen QR-Code für die Handys seiner Firma und kann diese Handys selbst freigeben und sperren. Du behältst die Kontrolle über alles.',unfadmin:x.name+' die Firmen-Verwaltung wegnehmen? Der Firmen-QR-Code funktioniert dann nicht mehr.',revoked:x.name+' sperren? Das Gerät kann die App dann nicht mehr öffnen.',delete:'Eintrag von '+x.name+' löschen?'}[ns];if(q&&!confirm(q))return;
+        bt.onclick=async()=>{const q={admin:x.name+' zum Admin machen? Dieses Gerät kann dann selbst Zugänge freigeben und sperren. Nur für deine eigenen Geräte verwenden!',fadmin:x.name+' zum FIRMEN-ADMIN machen?\n\nDieser PC bekommt einen eigenen QR-Code für die Handys seiner Firma und kann diese Handys selbst freigeben und sperren. Du behältst die Kontrolle über alles.',unfadmin:x.name+' die Firmen-Verwaltung wegnehmen? Der Firmen-QR-Code funktioniert dann nicht mehr.',revoked:x.name+' sperren? Das Gerät kann die App dann nicht mehr öffnen.',delete:'Eintrag von '+x.name+' löschen?'}[ns];if(q&&!await uiConfirm(q))return;
           bt.disabled=true;try{await zgApi('/admin/set',{dev:x.dev,status:ns},true);toast(lab+': '+x.name);viewSettings('zugang')}catch(e){bt.disabled=false;toast(e.message)}};
         r.querySelector('.zga').appendChild(bt)}
       host.appendChild(r)};
@@ -2067,7 +2103,7 @@ async function pbPoll(){if(PBX.busy||document.hidden||!navigator.onLine||typeof 
       '<p class="hint" style="margin:10px 0 0">Übernehmen und direkt weiterarbeiten. Ist das Projekt schon auf dem Handy, wird zusammengeführt – nichts geht verloren.</p><div class="zgpa"><button class="big">✓ Übernehmen</button><button class="s">Ablehnen</button></div></div></div><button class="lnk" data-x>Später</button></div>';
     const[ok,no]=w.querySelectorAll('.zgpa button');
     ok.onclick=async()=>{w.remove();if(await importHandover(file,true))del(false);else PBX.skip.add(it.k)};
-    no.onclick=async()=>{if(!confirm('Projekt «'+(it.prj||'')+'» ablehnen? Es wird vom Server gelöscht.'))return;w.remove();await del(true);toast('Abgelehnt.')};
+    no.onclick=async()=>{if(!await uiConfirm('Projekt «'+(it.prj||'')+'» ablehnen? Es wird vom Server gelöscht.'))return;w.remove();await del(true);toast('Abgelehnt.')};
     w.querySelector('[data-x]').onclick=()=>{PBX.skip.add(it.k);w.remove();toast('Kommt beim nächsten Öffnen der App wieder.')};
     document.body.appendChild(w)}
   catch(e){console.warn('Projekt-Empfang',e)}finally{PBX.busy=false}}
