@@ -442,7 +442,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 09:48<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 11:45<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -458,7 +458,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 09:48. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 11:45. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -4166,7 +4166,11 @@ const APP_COPY=APP_NAME+' © '+APP_YEAR+' '+APP_AUTHOR,APP_RIGHTS='Alle Rechte v
    ================================================================================================== */
 const TYP_CATS=[['std','Standard- und Kontrollschächte'],['vor','Sammler und Vorbehandlungsanlagen'],['vers','Versickerungs- und Rückhalteanlagen'],
   ['hyd','Hydraulische Sonderbauwerke'],['sond','Weitere Sonderbauwerke']];
-const TYP_NN='nicht notwendig',TYP_KR=['Durchlaufrinne','Bankett'];
+const TYP_NN='nicht notwendig',TYP_KR=['Durchlaufrinne','Bankett'],
+  /* Schlammsammler und Ölabscheider: nach Schweizer Norm ohne Steigleiter, Einstiegshilfe, Rinne und Bankett */
+  TYP_SA=[...TYP_KR,'Steigleiter','Einstiegshilfe'];
+/* Einstiegshilfe: Option «nicht notwendig» (eigene Spalte, damit die Zeilenhöhe im PDF gleich bleibt) */
+{const c=COMP.find(x=>x[0]==='Einstiegshilfe');if(c&&!c[1].flat().includes(TYP_NN)){const e=c[1].find(x=>!x.length);if(e)e.push(TYP_NN);else c[1].push([TYP_NN]);if(typeof ALLOWED==='object')ALLOWED['Einstiegshilfe']=c[1].flat()}}
 const TYPEN=[
   /* Standard- und Kontrollschächte: Eingabemaske wie bisher */
   {id:'kontroll',n:'Kontrollschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
@@ -4180,16 +4184,16 @@ const TYPEN=[
   {id:'gsa',n:'Grundstücksanschlussschacht',cat:'std',pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN}},
   {id:'einlauf',n:'Einlaufschacht',cat:'std'},
   /* Sammler und Vorbehandlung: keine klassische Durchlaufrinne, kein Kanalbankett */
-  {id:'ss',n:'Schlammsammler',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
-  {id:'ss_gv',n:'Schlammsammler mit Geruchsverschluss',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
-  {id:'ss_ogv',n:'Schlammsammler ohne Geruchsverschluss',cat:'vor',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'sammler'},
+  {id:'ss',n:'Schlammsammler',cat:'vor',hide:TYP_SA,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
+  {id:'ss_gv',n:'Schlammsammler mit Geruchsverschluss',cat:'vor',hide:TYP_SA,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
+  {id:'ss_ogv',n:'Schlammsammler ohne Geruchsverschluss',cat:'vor',hide:TYP_SA,pre:{'Tauchbogen':TYP_NN,'Schlammeimer':TYP_NN},dg:'sammler'},
   {id:'hof',n:'Hofsammler',cat:'vor',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN},dg:'rost'},
   {id:'strasse',n:'Strassensammler',cat:'vor',hide:TYP_KR,pre:{'Tauchbogen':TYP_NN},dg:'rost'},
   {id:'dach',n:'Dachwassersammler',cat:'vor',hide:TYP_KR,dg:'sammler'},
-  {id:'moa',n:'Mineralölabscheider',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'abscheider'},
-  {id:'lfa',n:'Leichtflüssigkeitsabscheider',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'abscheider'},
+  {id:'moa',n:'Mineralölabscheider',cat:'vor',hide:TYP_SA,pre:{'Schlammeimer':TYP_NN},dg:'abscheider'},
+  {id:'lfa',n:'Leichtflüssigkeitsabscheider',cat:'vor',hide:TYP_SA,pre:{'Schlammeimer':TYP_NN},dg:'abscheider'},
   {id:'fett',n:'Fettabscheider',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'fett'},
-  {id:'schlammfang',n:'Schlammfang',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
+  {id:'schlammfang',n:'Schlammfang',cat:'vor',hide:TYP_SA,pre:{'Schlammeimer':TYP_NN},dg:'sammler'},
   {id:'neutral',n:'Neutralisationsschacht',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'kammer',lb:'Neutralisation'},
   {id:'rwb',n:'Regenwasserbehandlungsschacht',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'kammer',lb:'Behandlung'},
   {id:'filter',n:'Filterschacht',cat:'vor',hide:TYP_KR,pre:{'Schlammeimer':TYP_NN},dg:'kammer',lb:'Filter'},
@@ -4248,7 +4252,7 @@ const zsOf=(d,n)=>(d&&d.zs&&d.zs[n])||'';
 function zsText(d,n){const z=zsOf(d,n);return z==='nz'?'nicht zutreffend':z==='unb'?'unbekannt – nicht kontrollierbar':z==='nv'?'nicht vorhanden':''}
 /* Zustand setzen (aus der Bedienung) */
 /* Bisherige Angaben werden dabei nicht weggeworfen, sondern in d.zsArch archiviert und bei «vorhanden» zurückgeholt. */
-function setZs(d,n,z){d.zs=d.zs||{};d.sel=d.sel||{};if(d.zsAuto)delete d.zsAuto[n];if(d.auto)delete d.auto[n];
+function setZs(d,n,z){d.zs=d.zs||{};d.sel=d.sel||{};if(!z){d.zsKeep=d.zsKeep||{};d.zsKeep[n]=1}else if(d.zsKeep)delete d.zsKeep[n];if(d.zsAuto)delete d.zsAuto[n];if(d.auto)delete d.auto[n];
   const cur=d.sel[n]||[],arch=()=>{if(cur.length&&!(cur.length===1&&cur[0]===ZS_ABSENT[n])){d.zsArch=d.zsArch||{};d.zsArch[n]=cur.slice()}};
   if(!z){delete d.zs[n];if(cur.length===1&&cur[0]===ZS_ABSENT[n])d.sel[n]=[];if(!(d.sel[n]||[]).length&&d.zsArch&&d.zsArch[n]){d.sel[n]=d.zsArch[n];delete d.zsArch[n]}return}
   arch();if(z==='nv'&&ZS_ABSENT[n]){d.sel[n]=[ZS_ABSENT[n]];delete d.zs[n];return}
@@ -4258,11 +4262,20 @@ function setZs(d,n,z){d.zs=d.zs||{};d.sel=d.sel||{};if(d.zsAuto)delete d.zsAuto[
    pre: Voreinstellungen anwenden (Einstellung «Typische Merkmale»). Rückgabe: {nz:[…], pre:[…], kept:[…]} */
 function applyTyp(d,art,pre){const t=typOf(art),r={nz:[],pre:[],kept:[]};d.sel=d.sel||{};d.zs=d.zs||{};
   for(const[n,v]of Object.entries(d.auto||{})){const a=d.sel[n];if(a&&a.length===1&&a[0]===v)d.sel[n]=[]}d.auto={};
-  for(const n of Object.keys(d.zsAuto||{}))if(d.zs[n]==='nz')delete d.zs[n];d.zsAuto={};
+  for(const n of Object.keys(d.zsAuto||{}))if(d.zs[n]==='nz')delete d.zs[n];d.zsAuto={};delete d.zsKeep;
   if(!t)return r;
   if(pre!==false)for(const[n,v]of Object.entries(typPre({art,abw:d.abw}))){const a=d.sel[n]||(d.sel[n]=[]);if(!a.length&&!d.zs[n]){a.push(v);d.auto[n]=v;r.pre.push(n)}}
   for(const n of t.hide||[]){const a=d.sel[n]||[];if(a.length||(d.ex&&d.ex[n])||d.zs[n]){if(a.length||(d.ex&&d.ex[n]))r.kept.push(n);continue}d.zs[n]='nz';d.zsAuto[n]=1;r.nz.push(n)}
   return r}
+/* Bestehende Protokolle (Typ vor dieser Regel gewählt oder importiert): ausgeblendete Bauteile ohne Angaben nachträglich
+   auf «nicht zutreffend» setzen. Was jemand bewusst wieder eingeblendet hat (d.zsKeep), bleibt sichtbar. */
+function typSync(d){const t=typOf(d&&d.art);if(!t||!t.hide)return false;let ch=false;d.sel=d.sel||{};d.zs=d.zs||{};
+  for(const n of t.hide){if(!COMP.some(c=>c[0]===n)||(d.sel[n]||[]).length||(d.ex&&String(d.ex[n]||'').trim())||d.zs[n]||(d.zsKeep&&d.zsKeep[n]))continue;d.zs[n]='nz';d.zsAuto=d.zsAuto||{};d.zsAuto[n]=1;ch=true}return ch}
+/* Steigleiter «nicht notwendig» → Einstiegshilfe ebenfalls «nicht notwendig» (Mängel an der Einstiegshilfe bleiben stehen).
+   Rückgabe true, wenn die Einstiegshilfe geändert wurde. */
+function steigLink(d,n,o){if(n!=='Steigleiter'||!/^nicht notwendig/.test(o)||!((d.sel||{})[n]||[]).includes(o))return false;const E='Einstiegshilfe';
+  if(zsOf(d,E))return false;const a=d.sel[E]||(d.sel[E]=[]);if(a.includes(TYP_NN))return false;
+  const keep=a.filter(x=>x!=='i.o.'&&x!=='fehlt');d.sel[E]=[TYP_NN,...keep];if(d.auto)delete d.auto[E];return true}
 /* Kanal-Anschlüsse: Bezeichnungen und «nicht zutreffend» je Typ */
 function anLabel(d,k){const t=typOf(d&&d.art);if(k==='aus')return t&&t.aus&&t.aus!=='nz'?t.aus:'Auslauf';return t&&t.ue?t.ue:'Überlauf'}
 const ausNz=d=>{const t=typOf(d&&d.art);return!!(t&&t.aus==='nz'&&!(d.aus||[]).some(Boolean))};
@@ -4672,7 +4685,7 @@ const naOpt=n=>{try{const c=COMP.find(x=>x[0]===n);return!!c&&c[1].flat().some(o
 const ausMiss=d=>!!d&&!naOf(d)&&!(typeof ausNz==='function'&&ausNz(d))&&!(d.aus||[]).some(x=>String(x||'').trim());
 const NA_NOTE='🚫 <b>Schacht nicht zugänglich</b> – Zustand, Anschlüsse und Diagramm sind gesperrt. Der Schacht gilt als erledigt. Fotos, Stammdaten und Bemerkungen gehen weiterhin.';
 const AUS_NOTE='⚠ Keine Angaben zum Auslauf – bitte Material, DN und Tiefe erfassen.';
-function assess(d){const sel=(d&&d.sel)||{},def=[];let done=0,na=false;
+function assess(d){if(d&&typeof typSync==='function')typSync(d);const sel=(d&&d.sel)||{},def=[];let done=0,na=false;
   for(const[n]of COMP){const a=sel[n]||[];if(d&&d.zs&&d.zs[n]&&!a.length){done++;continue}if(a.length)done++;for(const o of a){if(NO_ACCESS.has(o))na=true;else if(!OK_OPTS.has(o))def.push([n,o])}}
   return{st:na?'na':def.length?'def':done===COMP.length?'ok':done?'part':'new',def,done,total:COMP.length}}
 
@@ -4697,7 +4710,7 @@ function drawProtocol(doc,F,logo,d,sig){const{rgb}=PDFLib,p=doc.addPage([PW,PH])
   [[['Datum',d.dat],['Schachtname',d.nr],['Funktion',d.art],['Ort',d.gem],['Strasse',d.str],['Abwasserart',d.abw]],[['Lage',d.lage],['Schachtgrösse',d.gr],['Visum',d.vis]]].forEach(r=>{
     r.forEach(([l,v],i)=>{const x=ML+i*cw;g.T(l,x+cw/2,y-10,7.5,F.R,1);g.T(v,x+cw/2,y-21,8.5,F.B,1,cw-6);if(i)g.Ln(x,y,x,y-24)});y-=24;g.Ln(ML,y,MR,y)});
   y-=4;sec('Zustand der Bauteile');const c1=ML+82,c2=c1+150,c3=c2+150,ls=8.6;
-  for(const[n,cols]of COMP){const s=d.sel[n]||[],m=Math.max(...cols.map(c=>c.length)),rh=m*ls+3.5,yy=y-rh;g.Ln(ML,yy,MR,yy,.4,GR_);g.Re(ML,yy,82,rh,LG);
+  if(typeof typSync==="function")typSync(d);for(const[n,cols]of COMP){const s=d.sel[n]||[],m=Math.max(...cols.map(c=>c.length)),rh=m*ls+3.5,yy=y-rh;g.Ln(ML,yy,MR,yy,.4,GR_);g.Re(ML,yy,82,rh,LG);
     g.T(n==='Schachtdeckel Grösse'?'Deckelgrösse':n,ML+4,y-ls,7.8,F.B);
     cols.forEach((c,ci)=>c.forEach((o,oi)=>{const x=[c1,c2,c3][ci]+3,ty=y-ls*(oi+1)+1.2;p.drawRectangle({x,y:ty-.4,width:5.6,height:5.6,borderWidth:.6,borderColor:K});
       if(s.includes(o)){g.Ln(x+1.2,ty+.8,x+4.4,ty+4.2,1.3);g.Ln(x+1.2,ty+4.2,x+4.4,ty+.8,1.3)}g.T(o,x+9,ty,7.6)}));
@@ -6115,10 +6128,10 @@ function fieldEditor(d){const det=document.createElement('details');det.classNam
   const allOk=document.createElement('button');allOk.type='button';allOk.className='s';allOk.textContent='Rest i.o.';allOk.title='Alle Bauteile ohne Angabe auf «i.o.» setzen (bzw. typisch für die Schachtart)';
   s=sec('Zustand der Bauteile',allOk);allOk.classList.add('nag');{const nb=document.createElement('div');nb.className='nab';nb.innerHTML=NA_NOTE;s.appendChild(nb)}const cg=document.createElement('div');cg.className='cg';s.appendChild(cg);
   const nzl=document.createElement('div');nzl.className='nzl nag';const naUpd=()=>{const E=$('E');if(E)E.classList.toggle('naon',naOf(d));const w=det.querySelector('.ausw');if(w)w.hidden=!ausMiss(d)};
-  COMP.forEach(([n,cols])=>{const z=zsOf(d,n),lb=n==='Schachtdeckel Grösse'?'Deckelgrösse':n;
+  typSync(d);COMP.forEach(([n,cols])=>{const z=zsOf(d,n),lb=n==='Schachtdeckel Grösse'?'Deckelgrösse':n;
     if(z){const nb=document.createElement('button');nb.type='button';nb.className='nzc';nb.innerHTML=esc(lb)+' <small>'+({nz:'nicht zutreffend',nv:'nicht vorhanden',unb:'unbekannt'}[z])+'</small>';nb.title='Klicken zum Ändern';nb.onclick=()=>zsDialog(d,n,rer);nzl.appendChild(nb);return}
     const box=document.createElement('div');box.className='comp';box.innerHTML=`<div class="ch"><b>${esc(lb)}</b><button type="button" class="zsb" title="Zustand: vorhanden / nicht vorhanden / nicht zutreffend / unbekannt">⋯</button></div>`;box.querySelector('.zsb').onclick=()=>zsDialog(d,n,rer);
-    if(!naOpt(n))box.classList.add('nag');const S=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>S().includes(o),o=>{const a=S();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);if(NO_ACCESS.has(o))status('Schacht nicht zugänglich: Zustand, Anschlüsse und Diagramm gesperrt – gilt als erledigt.');else advance(box)}naUpd()});
+    if(!naOpt(n))box.classList.add('nag');const S=()=>d.sel[n]||(d.sel[n]=[]);const redraw=chips(box,cols.flat(),o=>S().includes(o),o=>{const a=S();if(d.auto)delete d.auto[n];if(a.includes(o))a.splice(a.indexOf(o),1);else{a.push(o);if(NO_ACCESS.has(o))status('Schacht nicht zugänglich: Zustand, Anschlüsse und Diagramm gesperrt – gilt als erledigt.');else{if(steigLink(d,n,o)){const e=comps.find(c=>c[0]==='Einstiegshilfe');if(e)e[2]();status('Einstiegshilfe ebenfalls «nicht notwendig» gesetzt.')}advance(box)}}naUpd()});
     const x=document.createElement('input');x.className='ex';x.type='text';x.placeholder='Zusatztext (optional)';x.value=d.ex[n]||'';x.oninput=()=>{d.ex[n]=x.value;T(d)};box.appendChild(x);
     if(n==='Schachtdeckel Grösse'){const bt=document.createElement('button');bt.type='button';bt.className='s';bt.style.margin='0 0 6px';bt.textContent='☰ Weitere Deckelgrössen';
       bt.onclick=()=>listDialog('Deckelgrösse','Wird als «andere» angekreuzt und die Grösse daneben eingetragen (im PDF sichtbar).',DECKEL_EXT.map(([g,l])=>[g,l.map(([v,h])=>[v,v,h])]),d.ex[n]||'',v=>{setDeckel(d,v);x.value=v;redraw();T(d);advance(box)});box.insertBefore(bt,x)}
@@ -6480,8 +6493,8 @@ async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;tr
    und bei Bedarf die neue Datei mit einem Klick an dieselbe Stelle speichern (Daten bleiben, sie liegen im Browser) */
 if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schacht/pc/',stp=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(s||'');return m?+new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):0};
   const lchk=async()=>{if(!navigator.onLine||document.getElementById('lupd'))return;let t='';try{t=(await(await fetch(LURL+'version.txt?x='+Date.now(),{cache:'no-store'})).text()).trim()}catch(e){return}
-    if(!(stp(t)>stp('15.12.2026, 09:48')))return;const b=document.createElement('div');b.id='lupd';
-    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 09:48 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
+    if(!(stp(t)>stp('15.12.2026, 11:45')))return;const b=document.createElement('div');b.id='lupd';
+    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 11:45 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
     const[go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
     go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';alert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
       const fn=decodeURIComponent(location.pathname.split('/').pop()||'Schachtprotokoll-Tool.html'),blob=new Blob([html],{type:'text/html'});
@@ -6491,7 +6504,7 @@ if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schach
       download(blob,fn);b.innerHTML='<span>✓ Neue Datei «'+esc(fn)+'» heruntergeladen. Bitte die alte Datei im ADEK-Ordner damit ersetzen und ADEK neu öffnen.</span>'};
     document.body.appendChild(b)};
   setTimeout(lchk,4000);setInterval(lchk,60*60e3)}
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 09:48')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 11:45')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
