@@ -442,7 +442,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 11:48<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 11:49<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -458,7 +458,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 11:48. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 11:49. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -5922,10 +5922,13 @@ function zvView(d,tok){const w=document.createElement('div');w.className='zv';co
   const cur=ZV_SEL||(open.length?open[0]:null);
   if(cur&&!(na&&!ZV_SEL)){const cols=COMP.find(c=>c[0]===cur)[1],lab=cur==='Schachtdeckel Grösse'?'Deckelgrösse':cur,isOpen=open.includes(cur),idx=open.indexOf(cur);
     const A=document.createElement('div');A.className='zc za'+(isOpen?' op':'');
-    A.innerHTML='<div class="zah"><span>✎</span><div><b>'+(isOpen?'Fehlende Angaben ergänzen':'Bauteil ändern')+'</b><small>'+(isOpen?'Noch '+open.length+' offen'+(open.length===1?' – danach ist der Schacht vollständig':''):'Auswahl antippen, nochmals antippen hebt sie auf')+'</small></div></div>'+(isOpen?'<div class="zbar"><i style="width:'+Math.round(100*(COMP.length-open.length)/COMP.length)+'%"></i></div>':'')+'<div class="zt">'+esc(lab)+'</div>';
+    A.innerHTML='<div class="zah"><span>✎</span><div><b>'+(isOpen?'Fehlende Angaben ergänzen':'Bauteil ändern')+'</b><small>'+(isOpen?'Noch '+open.length+' offen'+(open.length===1?' – danach ist der Schacht vollständig':''):'Auswahl antippen, nochmals antippen hebt sie auf')+(advOn()?' · springt danach automatisch weiter':'')+'</small></div></div>'+(isOpen?'<div class="zbar"><i style="width:'+Math.round(100*(COMP.length-open.length)/COMP.length)+'%"></i></div>':'')+'<div class="zt">'+esc(lab)+'</div>';
     const ch=document.createElement('div');ch.className='zch';const sel=()=>d.sel[cur]||(d.sel[cur]=[]);
     cols.flat().forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip'+(isBadOpt(o)?' bad':'');b.textContent=o;b.setAttribute('aria-pressed',sel().includes(o));
-      b.onclick=()=>{const a=sel();if(d.auto)delete d.auto[cur];if(a.includes(o))a.splice(a.indexOf(o),1);else a.push(o);b.setAttribute('aria-pressed',a.includes(o));touch(d);renderList();nx.disabled=!a.length&&isOpen};ch.appendChild(b)});A.appendChild(ch);
+      b.onclick=()=>{const a=sel();if(d.auto)delete d.auto[cur];clearTimeout(ZV_ADV);const add=!a.includes(o);if(add)a.push(o);else a.splice(a.indexOf(o),1);b.setAttribute('aria-pressed',a.includes(o));touch(d);renderList();nx.disabled=!a.length&&isOpen;
+        /* Nach einer Auswahl automatisch zum nächsten offenen Bauteil (Einstellung «automatisch springen»). Kurze Pause: ein zweiter Klick (Mehrfachauswahl) hält den Sprung an. */
+        if(add&&steigLink(d,cur,o))status('Einstiegshilfe ebenfalls «nicht notwendig» gesetzt.');
+        if(add&&advOn()){ZV_ADV=setTimeout(()=>{if(ch.isConnected)nx.onclick()},650)}};ch.appendChild(b)});A.appendChild(ch);
     const ex=document.createElement('input');ex.type='text';ex.className='zex';ex.placeholder='Zusatztext (optional)';ex.value=d.ex[cur]||'';ex.oninput=()=>{d.ex[cur]=ex.value;touch(d)};A.appendChild(ex);
     const ft=document.createElement('div');ft.className='zaf';const nxt=open.filter(n=>n!==cur);
     ft.innerHTML='<button class="s">'+(isOpen?'Überspringen':'Schliessen')+'</button><button class="s" title="vorhanden / nicht vorhanden / nicht zutreffend / unbekannt">⋯ nicht vorhanden …</button><small>'+(nxt.length?'Als Nächstes: '+esc(nxt.slice(0,2).map(n=>n==='Schachtdeckel Grösse'?'Deckelgrösse':n).join(' · ')):'')+'</small><button class="zgo">'+(nxt.length?'Weiter ›':'Fertig ✓')+'</button>';
@@ -6083,7 +6086,7 @@ function matKey(s){s=String(s||'').trim().toLowerCase().replace(/[\s.\-]+/g,'');
   if(/^(gg|guss|gusseisen|sml|gga|gj)/.test(s))return'GG';if(/^gfk/.test(s))return'GFK';if(/^(fz|faserzement|eternit|az)/.test(s))return'FZ';return''}
 const NN='nicht notwendig';
 const PRESET=TYP_PRESET;   /* Voreinstellungen je Schachtart: zentral in typen.js */
-const advOn=()=>localStorage.getItem('pf_adv')!=='0';
+const advOn=()=>localStorage.getItem('pf_adv')!=='0';let ZV_ADV=0;
 /* sanft im rechten Bereich zum Element scrollen und kurz aufleuchten lassen */
 function centerOnE(el,atTop){const E=$('E');if(!E||!el)return;const er=E.getBoundingClientRect(),r=el.getBoundingClientRect();
   let y=E.scrollTop+(atTop||r.height>er.height-30?r.top-er.top-12:r.top-er.top+r.height/2-er.height/2);y=Math.max(0,Math.min(y,E.scrollHeight-E.clientHeight));
@@ -6498,8 +6501,8 @@ async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;tr
    und bei Bedarf die neue Datei mit einem Klick an dieselbe Stelle speichern (Daten bleiben, sie liegen im Browser) */
 if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schacht/pc/',stp=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(s||'');return m?+new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):0};
   const lchk=async()=>{if(!navigator.onLine||document.getElementById('lupd'))return;let t='';try{t=(await(await fetch(LURL+'version.txt?x='+Date.now(),{cache:'no-store'})).text()).trim()}catch(e){return}
-    if(!(stp(t)>stp('15.12.2026, 11:48')))return;const b=document.createElement('div');b.id='lupd';
-    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 11:48 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
+    if(!(stp(t)>stp('15.12.2026, 11:49')))return;const b=document.createElement('div');b.id='lupd';
+    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 11:49 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
     const[go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
     go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';alert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
       const fn=decodeURIComponent(location.pathname.split('/').pop()||'Schachtprotokoll-Tool.html'),blob=new Blob([html],{type:'text/html'});
@@ -6509,7 +6512,7 @@ if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schach
       download(blob,fn);b.innerHTML='<span>✓ Neue Datei «'+esc(fn)+'» heruntergeladen. Bitte die alte Datei im ADEK-Ordner damit ersetzen und ADEK neu öffnen.</span>'};
     document.body.appendChild(b)};
   setTimeout(lchk,4000);setInterval(lchk,60*60e3)}
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 11:48')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 11:49')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
