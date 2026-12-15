@@ -442,7 +442,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 11:45<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 11:48<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -458,7 +458,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 11:45. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 11:48. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -4340,7 +4340,12 @@ const GR_ALL=[...new Set([...GR_MAIN,...GR_EXT.flatMap(g=>g[1].map(x=>x[0]))])];
 
 /* Tiefen (Kanal-Anschlüsse) werden von oben gemessen und OHNE Minus angezeigt und gedruckt: «-185» → «185».
    Ältere Werte mit Minus werden beim Anzeigen/Drucken bereinigt. Die 3D-Vorschau rechnet die Tiefe immer nach unten. */
-function tiefeTxt(v){v=String(v==null?'':v).trim();if(!v)return'';const x=v.replace(/^[-−–]\s*/,'');return/^\d/.test(x)?x:v}
+function tiefeTxt(v){v=String(v==null?'':v).trim();if(!v)return'';const x=v.replace(/^[-−–]\s*/,'');return/^\d/.test(x)?tiefeCm(x):v}
+/* Gescannte Papierprotokolle (Pfister-Formular, z. B. GEP Suhr) haben die Tiefe in METERN («1.24»), die App rechnet in cm.
+   Dezimalwerte unter 10 sind darum Meter und werden in cm umgerechnet: «1.24» → «124», «0,5» → «50». Ganze Zahlen bleiben cm. */
+function tiefeCm(v){const s=String(v==null?'':v).trim(),m=/^(\d{1,2})[.,](\d+)$/.exec(s);if(!m)return s;const x=parseFloat(m[1]+'.'+m[2]);return x<10?String(Math.round(x*100)):s}
+/* Gespeicherte Tiefen eines Protokolls auf cm umstellen (einmalig, ändert nur Meter-Werte). Rückgabe true = geändert. */
+function tiefeFix(d){let ch=false;if(!d)return ch;for(const r of [...(d.ein||[]),d.aus,d.ue])if(Array.isArray(r)&&r[2]!=null&&r[2]!==''){const v=String(r[2]).trim(),neg=/^[-−–]/.test(v),c=tiefeCm(v.replace(/^[-−–]\s*/,''));if(c!==v.replace(/^[-−–]\s*/,'')){r[2]=(neg?'-':'')+c;ch=true}}return ch}
 /* Beim Tippen: alles ausser Ziffern/Komma/Punkt entfernen (kein Minus) */
 function tiefeInput(i){const v=i.value.replace(/[^\d.,]/g,'');i.value=v;return i.value}
 
@@ -4685,7 +4690,7 @@ const naOpt=n=>{try{const c=COMP.find(x=>x[0]===n);return!!c&&c[1].flat().some(o
 const ausMiss=d=>!!d&&!naOf(d)&&!(typeof ausNz==='function'&&ausNz(d))&&!(d.aus||[]).some(x=>String(x||'').trim());
 const NA_NOTE='🚫 <b>Schacht nicht zugänglich</b> – Zustand, Anschlüsse und Diagramm sind gesperrt. Der Schacht gilt als erledigt. Fotos, Stammdaten und Bemerkungen gehen weiterhin.';
 const AUS_NOTE='⚠ Keine Angaben zum Auslauf – bitte Material, DN und Tiefe erfassen.';
-function assess(d){if(d&&typeof typSync==='function')typSync(d);const sel=(d&&d.sel)||{},def=[];let done=0,na=false;
+function assess(d){if(d&&typeof typSync==='function')typSync(d);if(d&&typeof tiefeFix==='function')tiefeFix(d);const sel=(d&&d.sel)||{},def=[];let done=0,na=false;
   for(const[n]of COMP){const a=sel[n]||[];if(d&&d.zs&&d.zs[n]&&!a.length){done++;continue}if(a.length)done++;for(const o of a){if(NO_ACCESS.has(o))na=true;else if(!OK_OPTS.has(o))def.push([n,o])}}
   return{st:na?'na':def.length?'def':done===COMP.length?'ok':done?'part':'new',def,done,total:COMP.length}}
 
@@ -4873,7 +4878,7 @@ const IDB={db:null,
   put(s,v){return this.putMany(s,[v])},
   async get(s,k){const db=await this.open();return this.req(db.transaction(s).objectStore(s).get(k))},
   async all(s){const db=await this.open();return this.req(db.transaction(s).objectStore(s).getAll())},
-  async byPid(s,pid){const db=await this.open();return this.req(db.transaction(s).objectStore(s).index('pid').getAll(pid))},
+  async byPid(s,pid){const db=await this.open(),r=await this.req(db.transaction(s).objectStore(s).index('pid').getAll(pid));if(s==='entries'&&Array.isArray(r))r.forEach(d=>tiefeFix(d));return r},
   async delMany(s,keys){if(!keys.length)return;const db=await this.open(),t=db.transaction(s,'readwrite'),o=t.objectStore(s);keys.forEach(k=>o.delete(k));return this.done(t)},
   async delProject(pid){const db=await this.open();for(const s of['entries','blobs']){const keys=await this.req(db.transaction(s).objectStore(s).index('pid').getAllKeys(pid));await this.delMany(s,keys)}await this.delMany('projects',[pid])}
 };
@@ -5677,7 +5682,7 @@ async function addDigital(pg,k,fname,n,st,newIds){const{d:r,canvas}=await parseD
   const c2=canvasOf(1240,1240*canvas.height/canvas.width);c2.getContext('2d').drawImage(canvas,0,0,c2.width,c2.height);freeCanvas(canvas);
   const hash=await pageHash(c2);if(D.some(e=>e.hash===hash)){st.dup++;freeCanvas(c2);return}const blob=await toJpeg(c2,1754,.85);freeCanvas(c2);
   const d=blank();Object.assign(d,{fname,pageNo:n,hash,src:'digital'});['gem','str','nr','art','lage','gr','abw','dat','vis','bem'].forEach(f=>{if(r[f]!=null)d[f]=String(r[f])});
-  d.gem=d.gem||'Suhr';d.str=d.str.replace(/\bfro\S*d\S*?(?:rsli|rfli)\b/i,'Frohdörfli');d.sel=r.sel;d.ex=r.ex;d.ein=r.ein;d.aus=r.aus;d.ue=r.ue;d.dg=r.dg||[];
+  d.gem=d.gem||'Suhr';d.str=d.str.replace(/\bfro\S*d\S*?(?:rsli|rfli)\b/i,'Frohdörfli');d.sel=r.sel;d.ex=r.ex;d.ein=r.ein;d.aus=r.aus;d.ue=r.ue;tiefeFix(d);d.dg=r.dg||[];
   d.unsure=['Aus einem digitalen PDF übernommen – bitte kurz prüfen'];if(!r.dg)d.unsure.push('Diagramm im Editor setzen');d.st='u';
   d.img=await putBlob(blob);D.push(d);newIds.push(d.id);st.digital++;save(d)}
 
@@ -6343,7 +6348,7 @@ const pcB64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.re
 function pcDev(){let d=localStorage.getItem('pf_zg_dev');if(!/^[a-f0-9]{32}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('pf_zg_dev',d)}return d}
 async function pcVerify(tok,dev){try{const[p,s]=String(tok).split('.');const k=await crypto.subtle.importKey('jwk',Object.assign({ext:true},APP_ZG.pub),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
   if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,pcB64(s),new TextEncoder().encode(p)))return null;const o=JSON.parse(new TextDecoder().decode(pcB64(p)));return o.dev===dev?o:null}catch(e){return null}}
-async function pcApi(p,body){let r;try{r=await fetch(APP_ZG.url+p,{method:body?'POST':'GET',cache:'no-store',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Keine Internetverbindung. Für die Freischaltung braucht es einmal Internet.')}
+async function pcApi(p,body){let r;try{r=await fetch(APP_ZG.url+p,{method:body?'POST':'GET',cache:'no-store',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Keine Internetverbindung. Für die Aktivierung braucht es einmal Internet.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error({pin:'Falscher PIN.',wait:'Zu viele Fehlversuche – bitte 15 Minuten warten.',name:'Bitte deinen Namen eingeben.'}[j.err]||('Server-Fehler ('+r.status+')'));return j}
 async function pcRecheck(dev){if(!navigator.onLine)return;try{const r=await pcApi('/status?dev='+dev);
   if(['no','revoked','none'].includes(r.status)){localStorage.removeItem('pf_zg_tok');localStorage.removeItem('pf_zg_wait');location.reload()}else if(r.status==='ok'&&r.token){localStorage.setItem('pf_zg_tok',r.token);if(r.fadmin){localStorage.setItem('pf_zg_fa',r.fadmin);localStorage.setItem('pf_zg_fan',r.orgn||'')}else{localStorage.removeItem('pf_zg_fa')}pcZgBtn();pcFirmHint()}}catch(e){}}
@@ -6493,8 +6498,8 @@ async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;tr
    und bei Bedarf die neue Datei mit einem Klick an dieselbe Stelle speichern (Daten bleiben, sie liegen im Browser) */
 if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schacht/pc/',stp=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(s||'');return m?+new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):0};
   const lchk=async()=>{if(!navigator.onLine||document.getElementById('lupd'))return;let t='';try{t=(await(await fetch(LURL+'version.txt?x='+Date.now(),{cache:'no-store'})).text()).trim()}catch(e){return}
-    if(!(stp(t)>stp('15.12.2026, 11:45')))return;const b=document.createElement('div');b.id='lupd';
-    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 11:45 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
+    if(!(stp(t)>stp('15.12.2026, 11:48')))return;const b=document.createElement('div');b.id='lupd';
+    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 11:48 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
     const[go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
     go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';alert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
       const fn=decodeURIComponent(location.pathname.split('/').pop()||'Schachtprotokoll-Tool.html'),blob=new Blob([html],{type:'text/html'});
@@ -6504,7 +6509,7 @@ if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schach
       download(blob,fn);b.innerHTML='<span>✓ Neue Datei «'+esc(fn)+'» heruntergeladen. Bitte die alte Datei im ADEK-Ordner damit ersetzen und ADEK neu öffnen.</span>'};
     document.body.appendChild(b)};
   setTimeout(lchk,4000);setInterval(lchk,60*60e3)}
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 11:45')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 11:48')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();

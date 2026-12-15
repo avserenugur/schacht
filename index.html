@@ -192,7 +192,7 @@ label.t{font-size:12.5px;font-weight:600;color:var(--mu);letter-spacing:.01em}
 /* Bottom-Sheet (Projektmenü) */
 .bs{position:fixed;inset:0;z-index:46;background:#0000;transition:background .2s}.bs.on{background:#0007}
 .bs .pn{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--cd);color:var(--tx);border-radius:22px 22px 0 0;padding:8px 0 calc(12px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow:auto}
-.bs.on .pn{transform:none}.bs .gr{width:40px;height:5px;border-radius:5px;background:var(--ln);margin:2px auto 10px}
+.bs.on .pn{transform:none}.bs .bsx{position:sticky;top:0;float:right;margin:-2px 12px -40px 0;width:40px;height:40px;min-height:0;border-radius:50%;padding:0;background:var(--ch);color:var(--tx);border:0;box-shadow:none;font-size:17px;z-index:3}.bs .gr{width:40px;height:5px;border-radius:5px;background:var(--ln);margin:2px auto 10px}
 .bs h3{margin:0 20px 6px;font-size:17px}.bs p{margin:0 20px 10px;color:var(--mu);font-size:13px}
 .bs .mi{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-radius:0;padding:12px 20px;min-height:54px;font-weight:500;box-shadow:none}
 .bs .mi i{font-style:normal;font-size:20px;width:28px;text-align:center}.bs .mi span{flex:1}.bs .mi small{display:block;color:var(--mu);font-size:12.5px;font-weight:400}
@@ -544,7 +544,12 @@ const GR_ALL=[...new Set([...GR_MAIN,...GR_EXT.flatMap(g=>g[1].map(x=>x[0]))])];
 
 /* Tiefen (Kanal-Anschlüsse) werden von oben gemessen und OHNE Minus angezeigt und gedruckt: «-185» → «185».
    Ältere Werte mit Minus werden beim Anzeigen/Drucken bereinigt. Die 3D-Vorschau rechnet die Tiefe immer nach unten. */
-function tiefeTxt(v){v=String(v==null?'':v).trim();if(!v)return'';const x=v.replace(/^[-−–]\s*/,'');return/^\d/.test(x)?x:v}
+function tiefeTxt(v){v=String(v==null?'':v).trim();if(!v)return'';const x=v.replace(/^[-−–]\s*/,'');return/^\d/.test(x)?tiefeCm(x):v}
+/* Gescannte Papierprotokolle (Pfister-Formular, z. B. GEP Suhr) haben die Tiefe in METERN («1.24»), die App rechnet in cm.
+   Dezimalwerte unter 10 sind darum Meter und werden in cm umgerechnet: «1.24» → «124», «0,5» → «50». Ganze Zahlen bleiben cm. */
+function tiefeCm(v){const s=String(v==null?'':v).trim(),m=/^(\d{1,2})[.,](\d+)$/.exec(s);if(!m)return s;const x=parseFloat(m[1]+'.'+m[2]);return x<10?String(Math.round(x*100)):s}
+/* Gespeicherte Tiefen eines Protokolls auf cm umstellen (einmalig, ändert nur Meter-Werte). Rückgabe true = geändert. */
+function tiefeFix(d){let ch=false;if(!d)return ch;for(const r of [...(d.ein||[]),d.aus,d.ue])if(Array.isArray(r)&&r[2]!=null&&r[2]!==''){const v=String(r[2]).trim(),neg=/^[-−–]/.test(v),c=tiefeCm(v.replace(/^[-−–]\s*/,''));if(c!==v.replace(/^[-−–]\s*/,'')){r[2]=(neg?'-':'')+c;ch=true}}return ch}
 /* Beim Tippen: alles ausser Ziffern/Komma/Punkt entfernen (kein Minus) */
 function tiefeInput(i){const v=i.value.replace(/[^\d.,]/g,'');i.value=v;return i.value}
 
@@ -889,7 +894,7 @@ const naOpt=n=>{try{const c=COMP.find(x=>x[0]===n);return!!c&&c[1].flat().some(o
 const ausMiss=d=>!!d&&!naOf(d)&&!(typeof ausNz==='function'&&ausNz(d))&&!(d.aus||[]).some(x=>String(x||'').trim());
 const NA_NOTE='🚫 <b>Schacht nicht zugänglich</b> – Zustand, Anschlüsse und Diagramm sind gesperrt. Der Schacht gilt als erledigt. Fotos, Stammdaten und Bemerkungen gehen weiterhin.';
 const AUS_NOTE='⚠ Keine Angaben zum Auslauf – bitte Material, DN und Tiefe erfassen.';
-function assess(d){if(d&&typeof typSync==='function')typSync(d);const sel=(d&&d.sel)||{},def=[];let done=0,na=false;
+function assess(d){if(d&&typeof typSync==='function')typSync(d);if(d&&typeof tiefeFix==='function')tiefeFix(d);const sel=(d&&d.sel)||{},def=[];let done=0,na=false;
   for(const[n]of COMP){const a=sel[n]||[];if(d&&d.zs&&d.zs[n]&&!a.length){done++;continue}if(a.length)done++;for(const o of a){if(NO_ACCESS.has(o))na=true;else if(!OK_OPTS.has(o))def.push([n,o])}}
   return{st:na?'na':def.length?'def':done===COMP.length?'ok':done?'part':'new',def,done,total:COMP.length}}
 
@@ -1065,7 +1070,7 @@ const DB={db:null,
   put(s,v){return this.putMany(s,[v])},
   async get(s,k){const db=await this.open();return this.req(db.transaction(s).objectStore(s).get(k))},
   async all(s){const db=await this.open();return this.req(db.transaction(s).objectStore(s).getAll())},
-  async byPid(s,pid){const db=await this.open();return this.req(db.transaction(s).objectStore(s).index('pid').getAll(pid))},
+  async byPid(s,pid){const db=await this.open(),r=await this.req(db.transaction(s).objectStore(s).index('pid').getAll(pid));if(s==='entries'&&Array.isArray(r))r.forEach(d=>tiefeFix(d));return r},
   async delMany(s,keys){if(!keys.length)return;const db=await this.open(),t=db.transaction(s,'readwrite'),o=t.objectStore(s);keys.forEach(k=>o.delete(k));return this.done(t)},
   async delProject(pid){const db=await this.open();for(const s of['entries','blobs']){const keys=await this.req(db.transaction(s).objectStore(s).index('pid').getAllKeys(pid));await this.delMany(s,keys)}await this.delMany('projects',[pid])}};
 const quota=e=>/quota/i.test(String(e&&(e.name||e.message)))?'Der Speicher auf dem Handy ist voll. Bitte Protokolle senden und alte Projekte löschen.':String(e&&e.message||e);
@@ -1153,11 +1158,15 @@ async function viewProjects(){P=null;E=[];head(APP_NAME,APP_TAG+' · für '+Firm
 
 /* ---------- Bottom-Sheet ---------- */
 function sheetMenu(title,sub,items){const w=document.createElement('div');w.className='bs';
-  w.innerHTML=`<div class="pn" role="dialog" aria-label="${esc(title)}"><div class="gr"></div><h3>${esc(title)}</h3>${sub?`<p>${sub}</p>`:''}</div>`;const pn=w.firstChild;
-  const close=()=>{w.classList.remove('on');setTimeout(()=>w.remove(),240)};
+  w.innerHTML=`<div class="pn" role="dialog" aria-label="${esc(title)}"><button type="button" class="bsx" aria-label="Schliessen">✕</button><div class="gr"></div><h3>${esc(title)}</h3>${sub?`<p>${sub}</p>`:''}</div>`;const pn=w.firstChild;
+  /* Schliessen: ✕ oben, Tippen daneben oder Zurück-Taste des Handys */
+  let hs=true;const shut=()=>{w.classList.remove('on');setTimeout(()=>w.remove(),240)},onPop=()=>{hs=false;removeEventListener('popstate',onPop);shut()};
+  history.pushState({bs:1},'');addEventListener('popstate',onPop);
+  const close=after=>{shut();if(!hs){if(after)after();return}hs=false;removeEventListener('popstate',onPop);let done=false;const go=()=>{if(done)return;done=true;removeEventListener('popstate',go);if(after)after()};addEventListener('popstate',go);history.back();setTimeout(go,400)};
+  pn.querySelector('.bsx').onclick=()=>close();
   items.forEach(it=>{if(it==='-'){pn.appendChild(document.createElement('hr'));return}if(it.node){pn.appendChild(it.node);return}if(it.g){const g=document.createElement('div');g.className='gl';g.textContent=it.g;pn.appendChild(g);return}
     const b=document.createElement('button');b.className='mi'+(it.d?' d':'');b.innerHTML=`<i${it.bx?' class="bx"':''}>${it.i}</i><span>${esc(it.t)}${it.h?`<small>${esc(it.h)}</small>`:''}</span>`;b.disabled=!!it.off;
-    b.onclick=()=>{close();setTimeout(it.on,it.now?0:200)};pn.appendChild(b)});
+    b.onclick=()=>close(()=>setTimeout(it.on,it.now?0:200));pn.appendChild(b)});
   w.onclick=e=>{if(e.target===w)close()};document.body.appendChild(w);requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')))}
 function projectMenu(){const open=E.filter(unsent).length;
   sheetMenu(P.name,`${E.length} Schachtprotokolle${open?` · ${open} noch nicht gesendet`:''}`,[
@@ -1260,7 +1269,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='15.12.2026, 11:45';
+const BUILD='15.12.2026, 11:48';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
@@ -1875,7 +1884,7 @@ async function zgVerify(tok,dev){try{const[p,s]=String(tok).split('.');const k=a
   if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,zgB64(s),new TextEncoder().encode(p)))return null;const o=JSON.parse(new TextDecoder().decode(zgB64(p)));return o.dev===dev?o:null}catch(e){return null}}
 const ZG_ERR={pin:'Falscher PIN.',wait:'Zu viele Fehlversuche – bitte 15 Minuten warten.',name:'Bitte deinen Namen eingeben.',admin:'Admin-Schlüssel ungültig.',dev:'Gerätekennung ungültig.'};
 async function zgApi(p,body,admin){let r;try{r=await fetch(APP_ZG.url+p,{method:body?'POST':'GET',cache:'no-store',headers:Object.assign({'content-type':'application/json'},admin?{authorization:'Bearer '+localStorage.getItem('pf_zg_admin')}:{}),body:body?JSON.stringify(body):undefined})}
-  catch(e){throw new Error('Keine Internetverbindung. Für die Freischaltung braucht es einmal Internet.')}
+  catch(e){throw new Error('Keine Internetverbindung. Für die Aktivierung braucht es einmal Internet.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.err==='pin'&&j.firm?'Falscher PIN. Frag deine Firma nach dem aktuellen PIN.':ZG_ERR[j.err]||('Server-Fehler ('+r.status+')'+(j.msg?': '+j.msg:'')));return j}
 const zgIsAdmin=()=>!!localStorage.getItem('pf_zg_admin');
 function zgMenu(){if(zgIsAdmin()&&!MENU.find(x=>x[0]==='zugang'))MENU.splice(MENU.length-1,0,['zugang','📱','Geräte','Verbundene Handys und PCs – freigeben, sperren'])}
@@ -1903,7 +1912,7 @@ const zgWho=()=>{const o=localStorage.getItem('pf_zg_orgn');return o?esc(o)+' (o
 function zgLock(dev,go){const w=document.createElement('div');w.className='pinlock';document.body.appendChild(w);let timer=0;
   const done=tok=>{localStorage.setItem('pf_zg_tok',tok);localStorage.removeItem('pf_zg_wait');localStorage.removeItem('pf_zg_repin');clearInterval(timer);w.remove();go();toast('✓ Freigegeben – willkommen!')};
   const top=`<img src="${Firm.logoUrl()}" alt=""><h1>${APP_TAG}</h1>`,foot=`<small class="acopy">${appLogo(18)}<span>${APP_COPY} · ${APP_RIGHTS}</span></small>`;
-  const form=msg=>{clearInterval(timer);w.innerHTML=`<div class="pb">${top}<p>Diese App ist geschützt. Gib deinen Namen und den PIN ein. Danach muss ${zgWho()} deinen Zugang freigeben – das ist nur einmal pro Handy nötig.</p>
+  const form=msg=>{clearInterval(timer);w.innerHTML=`<div class="pb">${top}<p>Diese App ist geschützt. Gib deinen Namen und den PIN ein. Danach muss ${zgWho()} deinen Zugang aktivieren – das ist nur einmal pro Handy nötig.</p>
       <input class="nm" type="text" autocomplete="name" maxlength="60" placeholder="Vor- und Nachname" aria-label="Name">
       <input class="pn" type="password" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="PIN" aria-label="PIN">
       <button class="big">Zugang anfragen</button><p class="msg" role="alert">${esc(msg||'')}</p>${foot}</div>`;
@@ -1913,7 +1922,7 @@ function zgLock(dev,go){const w=document.createElement('div');w.className='pinlo
       try{const r=await zgApi('/request',{dev,name,pin,org:localStorage.getItem('pf_zg_org')||''});if(r.orgn)localStorage.setItem('pf_zg_orgn',r.orgn);if(r.status==='ok'&&r.token&&await zgVerify(r.token,dev))return done(r.token);localStorage.setItem('pf_zg_wait','1');wait()}
       catch(e){bt.disabled=false;pn.value='';m.textContent=e.message;pn.focus()}};
     bt.onclick=send;pn.onkeydown=nm.onkeydown=ev=>{if(ev.key==='Enter')send()}};
-  const wait=()=>{w.innerHTML=`<div class="pb">${top}<div class="spin"></div><p><b>Anfrage gesendet.</b><br>${zgWho()} muss deinen Zugang jetzt freigeben. Du kannst die App offen lassen oder später wieder öffnen.</p><p class="msg" role="status"></p><button class="s">Neue Anfrage stellen</button>${foot}</div>`;
+  const wait=()=>{w.innerHTML=`<div class="pb">${top}<div class="spin"></div><p><b>Anfrage gesendet.</b><br>${zgWho()} muss deinen Zugang jetzt aktivieren. Du kannst die App offen lassen oder später wieder öffnen.</p><p class="msg" role="status"></p><button class="s">Neue Anfrage stellen</button>${foot}</div>`;
     w.querySelector('button').onclick=()=>{localStorage.removeItem('pf_zg_wait');form()};const m=w.querySelector('.msg');
     const poll=async()=>{if(document.hidden)return;try{const r=await zgApi('/status?dev='+dev);m.textContent='';
         if(r.status==='ok'&&r.token&&await zgVerify(r.token,dev))return done(r.token);
