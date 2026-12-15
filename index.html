@@ -951,6 +951,39 @@ async function drawPhotos(doc,F,logo,d){const{rgb}=PDFLib,G=rgb(.86,.86,.86),per
     for(let i=0;i<per;i++){const k=pi*per+i,x=ML+10+(i%cols)*(bw+10),yy=y-10-Math.floor(i/cols)*(bh+10)-bh;p.drawRectangle({x,y:yy,width:bw,height:bh,borderWidth:.5,borderColor:rgb(.6,.6,.6)});
       const ph=d.ph[k];if(!ph)continue;try{const b=await pdfGetBlob(ph.id);if(!b)continue;const im=await pdfPhoto(doc,b,bw-6,bh-6),s=Math.min((bw-6)/im.width,(bh-6)/im.height);
         p.drawImage(im,{x:x+(bw-im.width*s)/2,y:yy+(bh-im.height*s)/2,width:im.width*s,height:im.height*s})}catch(e){console.error('Foto',e)}}}}
+/* Aufmassliste: alle Schächte mit ihren Massen in einer Tabelle, danach eine Zusammenfassung (Anzahl je Grösse, Funktion, Abwasserart, Deckel).
+   Seiten werden ab Index «at» eingefügt; gibt die Anzahl Seiten zurück. Tiefe = tiefster Kanal-Anschluss (von oben gemessen). */
+function drawAufmass(doc,F,logo,items,cv,at){const{rgb}=PDFLib,G=rgb(.86,.86,.86),LG=rgb(.96,.96,.96),GR=rgb(.4,.4,.4);
+  const num=v=>{const x=parseFloat(String(typeof tiefeTxt==='function'?tiefeTxt(v):v||'').replace(',','.'));return isFinite(x)?x:null};
+  const deck=d=>{const a=(d.sel&&d.sel['Schachtdeckel Grösse'])||[],ex=String((d.ex&&d.ex['Schachtdeckel Grösse'])||'').trim();return a.map(o=>o==='andere'&&ex?ex:o).join(', ')};
+  const rowsOf=d=>{const an=[...(d.ein||[]),d.aus||[],d.ue||[]].filter(a=>a&&a.some(Boolean)),tf=an.map(a=>num(a[2])).filter(x=>x!=null),nE=(d.ein||[]).filter(a=>a&&a.some(Boolean)).length;
+    return{tiefe:tf.length?Math.max(...tf):null,nE,dnA:(d.aus&&d.aus[1])||'',deck:deck(d)}};
+  const H=[['#',16,1],['Schacht',52],['Strasse',80],['Ort',45],['Funktion',58],['Abwasser',56],['Grösse',52],['Deckel',42],['Tiefe [cm]',36,2],['Einl.',24,1],['DN Ausl.',34,1],['Datum',44]];
+  const XS=[];{let x=ML+4;H.forEach(c=>{XS.push(x);x+=c[1]*(CW-8)/539})}const XE=MR-4,cw=k=>(k+1<XS.length?XS[k+1]:XE)-XS[k];
+  const lines=[];items.forEach((d,i)=>lines.push({t:'r',d,i}));
+  const cnt=f=>{const m={};items.forEach(d=>{const v=String(f(d)||'').trim()||'ohne Angabe';m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'de'))};
+  const R=items.map(rowsOf),tfs=R.map(r=>r.tiefe).filter(x=>x!=null);
+  const groups=[['Schachtgrösse',cnt(d=>d.gr)],['Funktion',cnt(d=>d.art)],['Abwasserart',cnt(d=>d.abw)],['Deckelgrösse',cnt(deck)]];
+  lines.push({t:'gap'},{t:'sh',x:'Zusammenfassung'},{t:'s',a:'Schächte total',b:String(items.length)},{t:'s',a:'Einläufe total',b:String(R.reduce((s,r)=>s+r.nE,0))});
+  if(tfs.length)lines.push({t:'s',a:'Tiefe (tiefster Anschluss)',b:'Ø '+Math.round(tfs.reduce((a,b)=>a+b,0)/tfs.length)+' cm · max. '+Math.max(...tfs)+' cm'});
+  groups.forEach(([n,e])=>{lines.push({t:'gh',x:n});e.forEach(([v,c])=>lines.push({t:'s',a:v,b:c+(c===1?' Schacht':' Schächte')}))});
+  const RH=13;let n=0,k=0;
+  while(k<lines.length){const q=doc.insertPage(at+n,[PW,PH]),g=mkDraw(q,F);n++;let y=frame(q,g,F,logo,'Aufmassliste')-6;
+    if(n===1){g.T((cv.project||'')+(cv.nr?' · Projekt-Nr. '+cv.nr:'')+' – '+items.length+' Schächte',ML+8,y-12,9,F.I);y-=20}
+    const head=()=>{g.Re(ML+4,y-14,CW-8,14,G);H.forEach((c,j)=>g.T(c[0],c[2]===2?XS[j]+cw(j)-4:c[2]===1?XS[j]+cw(j)/2:XS[j]+2,y-10,7.2,F.B,c[2]||0,cw(j)-4));y-=14};
+    let inTable=lines[k].t==='r';if(inTable)head();
+    while(k<lines.length&&y-RH>48){const L=lines[k];
+      if(L.t==='r'){if(!inTable){head();inTable=true}const d=L.d,r=R[L.i];if(L.i%2)g.Re(ML+4,y-RH,CW-8,RH,LG);
+        const v=[String(L.i+1),d.nr||'–',d.str,d.gem,d.art,d.abw,d.gr,r.deck,r.tiefe!=null?String(r.tiefe):'',r.nE?String(r.nE):'',r.dnA,d.dat];
+        v.forEach((t,j)=>{const c=H[j];g.T(t||'',c[2]===2?XS[j]+cw(j)-4:c[2]===1?XS[j]+cw(j)/2:XS[j]+2,y-9.5,7.6,j===1?F.B:F.R,c[2]||0,cw(j)-5)});y-=RH}
+      else if(L.t==='gap'){inTable=false;g.Ln(ML+4,y,MR-4,y,.6);y-=10}
+      else if(L.t==='sh'){inTable=false;g.Re(ML+4,y-14,CW-8,14,G);g.T(L.x,ML+8,y-10,8.5,F.B);y-=16}
+      else if(L.t==='gh'){inTable=false;if(y-RH*3<48)break;y-=4;g.T(L.x,ML+8,y-10,8.2,F.B);g.Ln(ML+8,y-13,ML+300,y-13,.5,G);y-=15}
+      else{inTable=false;g.T(L.a,ML+16,y-9.5,7.8,F.R,0,190);g.T(L.b,ML+300,y-9.5,7.8,F.B,2,90);y-=RH-1}
+      k++}
+    if(k>=lines.length)g.T('Tiefe = tiefster Kanal-Anschluss, von oben gemessen. Einl. = Anzahl Einläufe. DN Ausl. = Durchmesser Auslauf.',ML+8,40,6.8,F.I)}
+  return n}
+
 /* opt: photoMode (always|ifany|never), title, onProgress(n,total) */
 /* Dateinamen der PDFs: Projekt = «Projektnummer_Schachtprotokolle_Projektname», einzelnes Protokoll = «Schachtnummer_Adresse_Ortschaft» */
 const fnPart=s=>String(s==null?'':s).trim().replace(/[\\/:*?"<>|#%&{}$!'@+=`]+/g,' ').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^[_.]+|[_.]+$/g,'');
@@ -968,7 +1001,7 @@ async function makePdf(items,opt={}){const{PDFDocument,StandardFonts}=PDFLib,doc
 /* Titelblatt + Inhaltsverzeichnis (für Projekt-PDFs). Werden vorne eingefügt; gibt 1 zurück (Titelblatt ohne Seitenzahl). */
 const dmy=s=>{const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(s||'').trim());return m?+(m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')):0};
 function drawCoverToc(doc,F,logo,items,starts,cv){const{rgb}=PDFLib,AC=rgb(.55,.16,.35),G=rgb(.86,.86,.86),LG=rgb(.96,.96,.96),GR=rgb(.4,.4,.4),fm=Firm.get();
-  const ROWS=46,first=ROWS-4,tocN=items.length<=first?1:1+Math.ceil((items.length-first)/ROWS),off=1+tocN;
+  const ROWS=46,first=ROWS-4,tocN=items.length<=first?1:1+Math.ceil((items.length-first)/ROWS);
   /* Titelblatt */
   const p=doc.insertPage(0,[PW,PH]),g=mkDraw(p,F);g.Re(ML,28,CW,PH-56);
   {const s=Math.min(300/logo.width,120/logo.height),w=logo.width*s,h=logo.height*s;p.drawImage(logo,{x:(PW-w)/2,y:PH-110-h,width:w,height:h})}
@@ -981,11 +1014,13 @@ function drawCoverToc(doc,F,logo,items,starts,cv){const{rgb}=PDFLib,AC=rgb(.55,.
     ['Anzahl Schächte',String(items.length)],['Fotos',String(items.reduce((a,d)=>a+(d.ph||[]).length,0))],['Erfasst von',who.slice(0,4).join(', ')+(who.length>4?' …':'')],['Erstellt am',new Date().toLocaleDateString('de-CH')]].filter(x=>x[1]);
   const x0=PW/2-150;info.forEach(([a,b])=>{g.T(a,x0,y,11,F.R);g.T(b,x0+120,y,11,F.B,0,180);g.Ln(x0,y-6,x0+300,y-6,.4,G);y-=24});
   {let yy=120;g.T(fm.name,PW/2,yy,11,F.B,1);Firm.lines(fm).forEach(t=>{yy-=14;g.T(t,PW/2,yy,9,F.R,1)})}
+  /* Aufmassliste (nur wenn gewünscht): direkt nach dem Inhaltsverzeichnis */
+  const aufN=cv.aufmass?drawAufmass(doc,F,logo,items,cv,1):0,off=1+tocN+aufN;
   /* Inhaltsverzeichnis */
   const X=[ML+8,ML+38,ML+120,ML+285,ML+345],XE=MR-8,link=(pg,x1,y1,x2,y2,target)=>{try{const{PDFName}=PDFLib,a=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[x1,y1,x2,y2],Border:[0,0,0],Dest:[target.ref,PDFName.of('Fit')]});pg.node.addAnnot(doc.context.register(a))}catch(e){}};
   const TP=[];for(let t=0;t<tocN;t++)TP.push(doc.insertPage(1+t,[PW,PH]));
   let i=0;for(let t=0;t<tocN;t++){const q=TP[t],h=mkDraw(q,F);let yy=frame(q,h,F,logo,'Inhaltsverzeichnis'+(tocN>1?' ('+(t+1)+'/'+tocN+')':''))-6;
-    if(t===0){h.T(cv.project+' – '+items.length+' Schächte',ML+8,yy-12,9,F.I);yy-=20}
+    if(t===0){h.T(cv.project+' – '+items.length+' Schächte'+(aufN?' · Aufmassliste ab Seite '+(tocN+2):''),ML+8,yy-12,9,F.I);yy-=20}
     h.Re(ML+4,yy-14,CW-8,14,G);['#','Schacht','Strasse','Datum','Funktion'].forEach((c,k)=>h.T(c,X[k],yy-10,8,F.B));h.T('Seite',XE,yy-10,8,F.B,2);yy-=14;
     for(let k=0;k<(t===0?first:ROWS)&&i<items.length;k++,i++){const d=items[i],pg=starts[i]+off;if(k%2)h.Re(ML+4,yy-13,CW-8,13,LG);
       h.T(String(i+1),X[0],yy-9.5,8.5,F.R);h.T(d.nr||'–',X[1],yy-9.5,8.5,F.B,0,X[2]-X[1]-6);h.T(d.str||'',X[2],yy-9.5,8.5,F.R,0,X[3]-X[2]-6);h.T(d.dat||'',X[3],yy-9.5,8.5,F.R);h.T(d.art||'',X[4],yy-9.5,8.5,F.R,0,XE-X[4]-40);h.T(String(pg+1),XE,yy-9.5,8.5,F.B,2);
@@ -1212,7 +1247,7 @@ function visBox(b,d){if(!d.vis)d.vis=defVis();const W=Firm.workers().filter(w=>w
   inp.oninput=()=>{d.vis=inp.value.trim();touch();upd()};b.append(inp,info);upd()}
 const MENU=[['firma','🏢','Firma & Logo','Name, Adresse, Logo fürs PDF'],['team','👥','Mitarbeiter','Kürzel, Unterschrift, «Das bin ich»'],['design','🎨','Design','Hell / Dunkel, Farbe, Schriftgrösse'],
   ['opt','⚙','Erfassung & PDF','Weiterspringen, Vorgaben, Fotos im PDF'],['data','💾','Daten & Übertragen','Projekt übergeben/übernehmen, Einstellungen, Speicher'],['info','ℹ','Hilfe & Info','Kurzanleitung, Version']];
-const BUILD='15.12.2026, 09:36';
+const BUILD='15.12.2026, 09:46';
 /* Seitenmenü (☰ oben rechts) */
 function openMenu(){if(document.querySelector('.drw'))return;const w=document.createElement('div');w.className='drw';const me=meW(),f=Firm.get();
   w.innerHTML=`<div class="pn" role="dialog" aria-label="Menü"><div class="tp"><img src="${Firm.logoUrl()}" alt=""><b>${esc(f.name)}</b><small>${me?'Angemeldet als '+esc(me.name||me.vis):'Noch nicht angemeldet – unter «Mitarbeiter» «Das bin ich» wählen'}</small></div>
