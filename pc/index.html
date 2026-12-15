@@ -410,7 +410,6 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
     
     <hr>
     <button id="bTxt">{ } Textdaten (JSON) übernehmen …<small>Bereits ausgelesene Handschrift</small></button>
-    <button id="bRetry" disabled>✍ Fehlende lesen (API)<small>Handschrift der noch nicht gelesenen Seiten</small></button>
   </div></details>
   <button class="hi pj hexp" id="bExp" title="Export &amp; PDF">⤓</button>
   <details class="menu hm" id="prjMenu"><summary class="hi" title="Menü">☰</summary><div>
@@ -433,7 +432,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
     <button id="pEmpf" title="Protokolle der Handys automatisch und verschlüsselt empfangen – nur nach Aktivierung durch ADEK Digital">📥 Automatischer Empfang (Handys) …</button>
     <div class="mh">Einstellungen</div>
     <button data-set="firma">🏢 Firma &amp; Mitarbeiter</button><button data-set="design">🎨 Design</button><button data-set="pdf">📄 PDF &amp; Export</button>
-    <button data-set="api">✍ Handschrift (API)</button><button data-set="data">💾 Daten &amp; Speicher</button><button data-set="info">ℹ Hilfe &amp; Info</button>
+    <button data-set="data">💾 Daten &amp; Speicher</button><button data-set="info">ℹ Hilfe &amp; Info</button>
     <button id="pZg" hidden title="Wer ADEK nutzen darf – Handys, PCs, Empfänger-PC (nur auf deinen Admin-Geräten)">🔐 Zugänge verwalten …</button>
   </div></details>
   <button id="bSet" hidden></button>
@@ -441,16 +440,15 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
 <section id="set" hidden><div class="mp" role="dialog" aria-label="Menü">
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
-    <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 15:52<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
+    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 16:22<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
     <div data-p="pdf"><h3>PDF &amp; Export</h3><div class="g"><label class="t">Fotoseite im Export<select id="photoMode"><option value="ifany">nur wenn Fotos vorhanden</option><option value="never">nie</option></select></label></div>
       <p>«Export &amp; PDF» → «Projekt-PDF» erstellt ein PDF mit Titelblatt, anklickbarem Inhaltsverzeichnis und allen Schächten. Fotos werden auf 300 dpi verkleinert. In der Fusszeile stehen Ersteller und Unterschrift (aus «Firma &amp; Mitarbeiter»).</p>
       <p>Alle Exporte findest du gesammelt unter «📄 Export &amp; PDF» (oben) bzw. ⤓.</p></div>
-    <div data-p="api"><h3>Handschrift lesen (optional)</h3><div class="g"><label class="t">Anthropic-API-Schlüssel (sk-ant-…) – optional, für die Handschrift<input type="password" id="key" autocomplete="off" placeholder="sk-ant-api03-…"></label><label class="t">Modell<input type="text" id="model" list="models"><datalist id="models"><option value="claude-sonnet-5-5"><option value="claude-opus-5-5"><option value="claude-haiku-5-5"></datalist></label><label class="t">Seiten gleichzeitig lesen<select id="par"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label></div><p><label><input type="checkbox" id="rem" checked> Schlüssel auf diesem Computer merken</label> &nbsp; <button class="s sm" id="bTest">Verbindung testen</button> <span id="tres"></span></p><p>Ohne Schlüssel kostet nichts: Häkchen werden lokal im Browser gemessen, die Handschrift kommt aus einer Textdaten-JSON oder wird im Editor eingetippt. Mit Schlüssel liest Claude die Handschrift (kostet API-Guthaben, console.anthropic.com). Seitenbilder gehen dann nur an api.anthropic.com. Alle Projekte, Scan-Seiten und Fotos bleiben lokal in diesem Browser gespeichert (IndexedDB) – sichere wichtige Projekte zusätzlich mit «Projekt exportieren». <span id="stor"></span></p></div>
-    <div data-p="data"><h3>Daten &amp; Speicher</h3>
+    <div data-p="data"><h3>Daten &amp; Speicher</h3><p class="h">Alle Projekte, Scans und Fotos bleiben lokal auf diesem Computer (im Browser gespeichert) – es geht nichts an externe Dienste. Wichtige Projekte zusätzlich sichern («Projekt exportieren» oder Speicherordner). <span id="stor"></span></p>
       <div class="hob"><b>📨 Projekt versenden</b><p>Zuerst mit Häkchen wählen, was mitgeht (Projektdaten, Fotos, PDF, Firma &amp; Unterschriften), dann wie: SwissTransfer, USB-Stick / Ordner, E-Mail oder Downloads. Für Kunden z. B. nur «PDF» und «Fotos» – dann gehen keine Rohdaten und keine Unterschriften mit.</p>
       <div class="hor"><button id="hoSend">📨 Projekt versenden …</button></div></div>
       <div class="hob"><b>Projekt an ein Handy übergeben</b><p>Das ganze Projekt mit allen Schächten, Fotos, Skizzen und Angaben als eine Datei aufs Handy bringen und dort weitererfassen. Auf dem Handy: ☰ → Daten &amp; Übertragen → «Projekt importieren». Zurück kommt es wie jede Handy-Datei – geänderte Schächte werden aktualisiert, neue kommen dazu.</p>
@@ -458,7 +456,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 15:52. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 16:22. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -5021,11 +5019,12 @@ async function loadProjectFolder(){if(!fsOk()){uiAlert('Dafür bitte Chrome oder
     status(`Projekt «${j.project.name}» aus dem Ordner geladen (${r.n} Einträge${r.miss?`, ${r.miss} Bild(er) fehlten`:''}).`,r.miss>0)},'Projekt wird aus dem Ordner geladen …')}
 
 /* ---------------------------------------------------------------- Einstellungen */
-const S={get key(){return $('key').value.trim()},get model(){return $('model').value.trim()||'claude-sonnet-5-5'},get par(){return +$('par').value||3}};
-$('key').value=LS.get('pf_key','');$('model').value=LS.get('pf_model','claude-sonnet-5-5');$('par').value=LS.get('pf_par','3');$('photoMode').value=LS.get('pf_pm','ifany')==='never'?'never':'ifany';$('rem').checked=LS.get('pf_rem','1')==='1';$('sort').value=LS.get('pf_sort','o');
-const saveSettings=()=>{LS.set('pf_model',$('model').value);LS.set('pf_par',$('par').value);LS.set('pf_pm',$('photoMode').value);LS.set('pf_rem',$('rem').checked?'1':'0');if($('rem').checked)LS.set('pf_key',$('key').value.trim());else LS.del('pf_key');updBtns()};
-['key','model','par','photoMode','rem'].forEach(i=>$(i).addEventListener('change',saveSettings));
-/* Menü (☰): Firma & Mitarbeiter, Design, PDF, Handschrift, Daten, Info */
+/* Handschrift über externe KI-Dienste ist aus Datenschutzgründen (CH) entfernt – alte gespeicherte Schlüssel einmalig löschen */
+['pf_key','pf_model','pf_par','pf_rem'].forEach(k=>{try{LS.del(k)}catch(e){}});
+$('photoMode').value=LS.get('pf_pm','ifany')==='never'?'never':'ifany';$('sort').value=LS.get('pf_sort','o');
+const saveSettings=()=>{LS.set('pf_pm',$('photoMode').value);updBtns()};
+$('photoMode').addEventListener('change',saveSettings);
+/* Menü (☰): Firma & Mitarbeiter, Design, PDF, Daten, Info */
 function setTab(t){if(t!=='design'&&localStorage.getItem('pf_menu')==='design')ckRevert();if(t==='design'&&CK_SNAP===null&&!$('set').hidden)ckSnap();document.querySelectorAll('#set .mn button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('#set .mb>div[data-p]').forEach(d=>d.classList.toggle('on',d.dataset.p===t));try{localStorage.setItem('pf_menu',t)}catch(e){}}
 async function openSet(t){$('set').hidden=false;setTab(t||localStorage.getItem('pf_menu')||'firma');CK.box=$('ckBox');CK.save=$('ckSave');CK.redraw=()=>{themeUI($('themeBox'));ckUI()};themeUI($('themeBox'));ckUI();if(CK_SNAP===null)ckSnap();else ckMsg();
   if(navigator.storage&&navigator.storage.estimate){try{const e=await navigator.storage.estimate();$('stor').textContent=`Belegt im Browser: ${(e.usage/1048576).toFixed(0)} MB von ca. ${(e.quota/1073741824).toFixed(1)} GB.`}catch(x){}}}
@@ -5034,10 +5033,6 @@ $('bSet').onclick=()=>$('set').hidden?openSet():closeSet();$('setX').onclick=clo
 $('set').addEventListener('mousedown',e=>{if(e.target===$('set'))closeSet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('set').hidden&&!document.querySelector('.dlg'))closeSet()});
 document.querySelectorAll('#set .mn button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-$('bTest').onclick=async()=>{const r=$('tres');if(!S.key){r.textContent='Bitte zuerst den Schlüssel eintragen.';return}r.textContent='Teste …';
-  try{const res=await fetch(API,{method:'POST',headers:hdr(),body:JSON.stringify({model:S.model,max_tokens:16,messages:[{role:'user',content:'Antworte nur mit: OK'}]})});
-    if(res.ok){r.textContent='Verbindung OK ✓';r.style.color='var(--ok)'}else{let m='';try{m=(await res.json()).error.message}catch(e){}r.textContent='Fehler '+res.status+': '+m;r.style.color='var(--er)'}}
-  catch(e){r.textContent='Keine Verbindung: '+e.message;r.style.color='var(--er)'}};
 
 /* ---------------------------------------------------------------- Firma, Logo, Mitarbeiter */
 function applyFirm(){const f=Firm.get();const h=document.querySelector('h1 small');if(h)h.textContent=f.name;document.title=APP_NAME+' – '+APP_TAG+' – '+f.name;
@@ -5690,8 +5685,7 @@ async function addFiles(fs){if(busy||reading)return;if(!PRJ)return;busy=true;upd
   renderList();renderEditor();updBtns();
   const parts=[`${st.added} neue Seite(n)`];if(st.digital)parts.push(`${st.digital} digitale Protokolle übernommen`);if(st.photo){const nA=(st.phAdded||0)+(pr&&!pr.cancel?pr.n:0),nD=(st.phDup||0)+(pr&&!pr.cancel?pr.skip:0);parts.push(`${st.photo} Fotoseite(n) erkannt → ${nA} Foto(s) übernommen${nD?`, ${nD} schon vorhanden`:''}${pr&&pr.cancel?' (Zuordnung teilweise abgebrochen)':''}`)}if(st.dup)parts.push(`${st.dup} schon vorhanden (übersprungen)`);if(st.skip)parts.push(`${st.skip} ohne Protokoll (ausgelassen)`);if(st.err)parts.push(`${st.err} Fehler`);
   const todo=D.filter(d=>newIds.includes(d.id)&&(d.st==='w'||d.st==='e'));
-  if(todo.length&&S.key){status(parts.join(', ')+'. Handschrift wird gelesen …');await readPages(todo.map(d=>d.id))}
-  else status(parts.join(', ')+'.'+(todo.length?` ${todo.length} Seite(n) brauchen noch Text: «Textdaten (JSON)» laden, API-Schlüssel eintragen oder im Editor eintippen.`:''),!!st.err)}
+  status(parts.join(', ')+'.'+(todo.length?` ${todo.length} Seite(n) brauchen noch Text: im Editor eintippen (die Häkchen sind schon gemessen) oder «Textdaten (JSON)» laden.`:''),!!st.err)}
 
 async function addPdf(f,st,groups,newIds){status('PDF wird geöffnet: '+f.name+' …');const pj=await getPdfjs();
   const pdf=await pj.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise,N=pdf.numPages;
@@ -5818,80 +5812,8 @@ async function importTextJson(f){let obj;try{obj=JSON.parse(await f.text())}catc
 function choose(title,html,options,def,checkLabel){return new Promise(res=>{const w=document.createElement('div');w.className='dlg';w.innerHTML=`<div style="max-width:560px"><h3>${esc(title)}</h3><p>${html}</p><select>${options.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>${checkLabel?`<p><label><input type="checkbox"> ${esc(checkLabel)}</label></p>`:''}<div class="btns"><button class="s">Abbrechen</button><button>OK</button></div></div>`;
   const s=w.querySelector('select');s.value=def;const[bn,bo]=w.querySelectorAll('.btns button');bn.onclick=()=>{w.remove();res(null)};bo.onclick=()=>{const c=w.querySelector('input[type=checkbox]');w.remove();res({value:s.value,check:!!(c&&c.checked)})};document.body.appendChild(w)})}
 
-/* ---------------------------------------------------------------- Anthropic-API (optional) */
-const API='https://api.anthropic.com/v1/messages';
-const hdr=()=>({'content-type':'application/json','x-api-key':S.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});
-const SEL_EX={"Schacht":["nichts zu beanstanden"],"Dichtigkeit":["i.o."],"Tauchbogen":["nicht notwendig"],"Schachtdeckel":["Guss"],"Schachtdeckel Grösse":["600mm"],"Deckelrahmen":["i.o."],"Schlammeimer":["nicht notwendig"],"Schachthals":["i.o."],"Schachtrohr":["i.o."],"Steigleiter":["nicht notwendig <1.2m"],"Bankett":["i.o."],"Durchlaufrinne":["i.o."],"Einlauf":["i.o."],"Auslauf":["i.o."]};
-function buildSys(withSel){
-  const ex={pg_ok:true,gem:"Suhr",str:"Frohdörfli 22",nr:"2084.22.4",art:"Kontrollschacht",lage:"Wiese/Feld",gr:"600mm",abw:"Mischwasser"};
-  if(withSel)ex.sel=SEL_EX;
-  Object.assign(ex,{ex:{"Schachtdeckel":"Greif defekt"},ein:[["GG","120","51"]],aus:["GG","120","50"],ue:["","",""],bem:"",dat:"10.11.2026",vis:"NF",art_andere:"",unsure:[],dg:[["E1",6.0]]});
-  return `Du digitalisierst ein handschriftlich ausgefülltes Formular «Schachtprotokoll» (Franz Pfister AG, Kanalinspektion, Gemeinde Suhr).
-Aufbau: Kopfteil (Gemeinde/Stadt, Strasse, Schacht Nr., Abwasserart, Schachtart, Lage, Schachtgrösse), dann eine Tabelle mit Bauteilen (Schacht bis Auslauf) mit Optionen, unten «Kanal-Anschlüsse» (Einlauf 1-6, Auslauf 1, Überlauf 2 mit Material, DN mm, Tiefe cm), dann Bemerkungen, Datum, Visum. Unten rechts ist ein Diagramm: ein Ring (Schacht) mit Pfeil «A» (Auslauf) oben; die Anschlüsse sind von Hand als Striche am Ring eingezeichnet und meist mit E1, E2 … beschriftet.
-Vor jeder Option steht ein kleiner Kreis «o». Angekreuzt = Stiftzeichen (Kreuz, Haken, Strich, Ausmalen) im oder auf dem Kreis. Ein Strich durch einen Bauteilnamen links (z.B. durch «Konus») ist KEINE Markierung. Ein unbeschriebener Kreis ist nicht angekreuzt.
-
-Regeln:
-- Erfinde nichts. Ist etwas unleserlich, trage die wahrscheinlichste Lesart ein und nenne das Feld in "unsure" (besonders unsichere Ziffern in Schachtnummer, Tiefen und Datum).
-${withSel?`- "sel": nur wirklich Angekreuztes, Optionen EXAKT wie in der Liste unten. Keine Annahmen: Ist bei einem Bauteil nichts angekreuzt, lässt du es weg.
-`:`- Die Häkchen werden separat gemessen. Lass "sel" weg.
-`}- Handschriftlicher Zusatztext neben einer Option kommt in "ex" unter dem Bauteilnamen (z.B. «Greif defekt» beim Schachtdeckel; bei «Schachtdeckel Grösse» der handschriftliche Wert bei «andere», z.B. «300mm»).
-- Strasse: Sie heisst immer «Frohdörfli» (nie Frohdörsli), z.B. «Frohdörfli 22». Andere bekannte Strassen: Buhaldeweg, Südallee, Habsburgweg, Kyburgweg, Helgenfeld, Zelgweg, Buchenweg. Sonst so abschreiben, wie es dasteht.
-- Datum als TT.MM.JJJJ (zweistelliges Jahr = 20JJ, also 10.11.26 -> 10.11.2026).
-- Abwasserart: Mischwasser, Schmutzwasser oder Meteorwasser (mehrere durch «/» trennen).
-- Schachtart: eine aus der Liste. Steht nur handschriftlicher Text im Feld «andere» und nichts anderes ist angekreuzt, schreibe ihn in "art_andere".
-- Schachtgrösse: eine aus der Liste. Steht bei Spezialbauwerk ein handschriftlicher mm-Wert, schreibe "Spezialbauwerk <Wert>mm" (auch ohne Markierung).
-- Kanal-Anschlüsse: "ein" = Zeilen Einlauf 1..6 der Reihe nach als [Material, DN, Tiefe] (leere Zwischenzeilen als ["","",""]; leere Zeilen am Ende weglassen). "aus" = Auslauf 1, "ue" = Überlauf. Material wie geschrieben (z.B. GG, PVC, B, STZ, PP). DN und Tiefe nur als Zahl, ohne führende Nullen (051 -> 51).
-- "dg" = Diagramm: pro eingezeichnetem Anschluss-Strich [Beschriftung, Uhrzeigerposition] mit einer Nachkommastelle (12/0 = oben beim A, 3 = rechts, 6 = unten, 9 = links). Ohne Beschriftung: "". Kein Strich: [].
-- Ist die Seite leer oder kein Schachtprotokoll (z.B. ein Lageplan), setze "pg_ok": false.
-- Antworte NUR mit einem JSON-Objekt, ohne weiteren Text.
-
-Erlaubte Werte:
-Schachtart: ${JSON.stringify(ART)}
-Lage: ${JSON.stringify(LAGE)}
-Schachtgrösse: ${JSON.stringify(GR)}
-${withSel?'Bauteile mit Optionen: '+JSON.stringify(COMP.map(c=>[c[0],c[1].flat()])):'Bauteile (für "ex"): '+JSON.stringify(COMP.map(c=>c[0]))}
-
-Beispiel einer korrekten Antwort:
-${JSON.stringify(ex)}`}
-const b2b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
-function parseJson(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Antwort enthielt kein JSON');try{return JSON.parse(t.slice(a,b+1))}catch(e){throw new Error('JSON nicht lesbar')}}
-async function apiImage(d){const b=await getBlob(d.img);if(!b)throw new Error('Scan-Bild fehlt');const bm=await createImageBitmap(b),j=await toJpeg(bm,1568,.9);bm.close();return j}
-async function callApi(blob,sig,sys){
-  const data=await b2b64(blob);
-  const body=JSON.stringify({model:S.model,max_tokens:3000,temperature:0,system:[{type:'text',text:sys,cache_control:{type:'ephemeral'}}],
-    messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:'Lies dieses Schachtprotokoll aus. Antworte nur mit dem JSON.'}]}]});
-  let net=0;
-  for(let a=0;;a++){
-    const w=pauseUntil-Date.now();if(w>0)await sleep(w,sig);
-    let res;
-    try{res=await fetch(API,{method:'POST',signal:sig,headers:hdr(),body})}
-    catch(e){if(e.name==='AbortError')throw e;if(++net>3)throw new Error('Netzwerkfehler: '+e.message+' (Internet oder Firewall prüfen)');await sleep(2000*net,sig);continue}
-    if(res.ok){const j=await res.json();const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
-      if(j.stop_reason==='max_tokens')throw new Error('Antwort zu lang abgeschnitten');return parseJson(t)}
-    let msg='';try{msg=(await res.json()).error.message||''}catch(e){}
-    if([401,403,404].includes(res.status)||(res.status===400&&/credit|balance|billing/i.test(msg))){const er=new Error(`API-Fehler ${res.status}: ${msg}`);er.fatal=true;throw er}
-    if([429,500,502,503,529].includes(res.status)&&a<8){const ra=parseFloat(res.headers.get('retry-after'));const ms=(ra>0?ra*1000:Math.min(60000,2000*2**a))+Math.random()*1000;pauseUntil=Math.max(pauseUntil,Date.now()+ms);
-      status(`Kurze Pause (${res.status}), es geht automatisch weiter …`);continue}
-    throw new Error(`API-Fehler ${res.status}: ${msg}`)}}
-async function readPages(ids){
-  if(reading)return;if(!S.key){openSet('api');status('Für das automatische Lesen der Handschrift bitte den API-Schlüssel eintragen (oder Textdaten-JSON laden).',true);return}
-  reading=true;abortCtl=new AbortController();const q=[...ids],tot=q.length;let n=0,fatal=null;
-  $('bStop').hidden=false;updBtns();
-  const worker=async()=>{while(q.length&&!fatal&&!abortCtl.signal.aborted){const id=q.shift(),d=D.find(x=>x.id===id);if(!d||!d.img)continue;d.st='l';d.err='';renderList();
-    try{const r=await callApi(await apiImage(d),abortCtl.signal,buildSys(!(d.cv&&d.cv.ok)));
-      if(r.pg_ok===false){d.st='x';d.note='Laut Claude kein Schachtprotokoll.'}else{Object.assign(d,norm(r,d.cv));setDg(d,r.dg)}save(d)}
-    catch(e){if(e.name==='AbortError'){d.st='w';break}d.st='e';d.err=e.message||String(e);if(e.fatal)fatal=e.message;save(d)}
-    n++;progress(n,tot);status(`Handschrift lesen: ${n} / ${tot}`);renderList();if(cur===id)renderEditor()}};
-  await Promise.all(Array.from({length:S.par},worker));
-  const aborted=abortCtl.signal.aborted;reading=false;abortCtl=null;$('bStop').hidden=true;progress(0,null);await flushSave();
-  if(fatal){D.forEach(d=>{if(d.st==='l')d.st='w'});renderList();status('Abgebrochen: '+fatal,true)}else if(aborted)status('Gestoppt. «Fehlende lesen» setzt fort.');else finishRead();
-  updBtns()}
-function finishRead(){const c=s=>D.filter(d=>d.st===s).length;const bad=c('e')+c('w');
-  status(`${D.length-c('x')} Schächte: ${c('k')} sicher gelesen, ${c('u')} mit ⚠ (bitte kurz prüfen), ${bad} ohne Text${bad?' – «Fehlende lesen» klicken':''}.`,bad>0);updBtns()}
 $('bStop').onclick=()=>abortCtl&&abortCtl.abort();
-$('bRetry').onclick=()=>readPages(D.filter(d=>(d.st==='e'||d.st==='w')&&d.img).map(d=>d.id));
-function updBtns(){const ok=D.some(d=>d.st==='k'||d.st==='u');$('bAll').disabled=!ok||reading||busy;$('bZip').disabled=!ok||reading||busy;$('bKek').disabled=!ok||reading||busy;$('bLoad').disabled=busy||reading;
-  $('bRetry').disabled=reading||busy||!D.some(d=>(d.st==='e'||d.st==='w')&&d.img);$('bRetry').title=S.key?'Handschrift der noch nicht gelesenen Seiten über die Anthropic-API lesen':'Dafür in den Einstellungen einen API-Schlüssel eintragen'}
+function updBtns(){const ok=D.some(d=>d.st==='k'||d.st==='u');$('bAll').disabled=!ok||reading||busy;$('bZip').disabled=!ok||reading||busy;$('bKek').disabled=!ok||reading||busy;$('bLoad').disabled=busy||reading;}
 
 /* ---------------------------------------------------------------- Liste */
 const ICON={w:'…',l:'⏳',k:'✓',u:'⚠',e:'✖',x:'–'};
@@ -6018,7 +5940,7 @@ function zvAnschl(d){const c=document.createElement('div');c.className='zc zan';
 function zvEdit(sec){const fe=$('E').querySelector('details.fe');if(!fe)return;fe.open=true;const h=[...fe.querySelectorAll('.fh span')].find(s=>s.textContent===sec);centerOnE(h?h.closest('.fs'):fe,true)}
 let edToken=0;
 async function renderEditor(){const E=$('E'),tok=++edToken;E.classList.remove('naon');const d=curD();
-  if(!d){E.innerHTML='<div class="em"><b>So geht’s:</b><br>1. Projekt auf der Startseite wählen oder anlegen (‹ oben links).<br>2. «PDF / Scans hinzufügen» – Scan-PDFs (jede Seite ein Protokoll), Fotos von Protokollen oder frühere Protokoll-PDFs mit Fotoseiten. Bereits vorhandene Seiten werden nicht doppelt übernommen; Fotos aus PDFs werden dem passenden Schacht zugeordnet.<br>3. Handschrift: API-Schlüssel (Einstellungen) oder «Textdaten (JSON)».<br>4. Pro Schacht beliebig viele Fotos hinzufügen, Diagramm prüfen, exportieren.<br><br>Alles wird automatisch in diesem Browser gespeichert. Dateien kannst du auch einfach ins Fenster ziehen.</div>';return}
+  if(!d){E.innerHTML='<div class="em"><b>So geht’s:</b><br>1. Projekt auf der Startseite wählen oder anlegen (‹ oben links).<br>2. «PDF / Scans hinzufügen» – Scan-PDFs (jede Seite ein Protokoll), Fotos von Protokollen oder frühere Protokoll-PDFs mit Fotoseiten. Bereits vorhandene Seiten werden nicht doppelt übernommen; Fotos aus PDFs werden dem passenden Schacht zugeordnet.<br>3. Häkchen werden automatisch gemessen. Nummer, Adresse und Anschlüsse im Editor eintragen.<br>4. Pro Schacht beliebig viele Fotos hinzufügen, Diagramm prüfen, exportieren.<br><br>Alles wird automatisch in diesem Browser gespeichert. Dateien kannst du auch einfach ins Fenster ziehen.</div>';return}
   const keep=new Set([d.img,...d.ph.map(p=>p.id)]);dropUrls(keep);
   const ok=d.st==='k'||d.st==='u';E.innerHTML='';
   const h=document.createElement('div');h.className='hd';h.innerHTML=`<h2>${esc(d.nr||(d.fname?'Seite '+d.pageNo:'Neuer Schacht'))} – ${esc(d.str)}</h2>`;
@@ -6026,7 +5948,6 @@ async function renderEditor(){const E=$('E'),tok=++edToken;E.classList.remove('n
   if(d.st==='x'){B('Doch als Protokoll übernehmen','',()=>{d.st=d.nr?'u':'w';d.note='';prefillFromCV(d);save(d);renderList();renderEditor();updBtns()})}
   else{B('PDF exportieren','',()=>exportOne(d),!ok);B('Vorschau','s',()=>previewOne(d),!ok);
     if(d.st==='u')B('Geprüft ✓','s',()=>{d.st='k';d.unsure=[];save(d);renderList();renderEditor()});
-    if(d.img)B('Neu lesen (API)','s',()=>readPages([d.id]),reading||busy,S.key?'Handschrift dieser Seite über die API neu lesen':'API-Schlüssel nötig');
     B('Löschen','s',async()=>{if(!await uiConfirm(`Schacht ${d.nr||'(ohne Nr.)'} mit ${d.ph.length} Foto(s) aus dem Projekt löschen?`))return;const ids=[...d.ph.map(p=>p.id)];
       /* Scan-Bild behalten wir als «ausgelassen», damit dieselbe Seite beim erneuten Laden nicht wieder auftaucht */
       if(d.img&&d.hash){d.st='x';d.note='Vom Benutzer gelöscht.';d.ph=[];save(d)}else{D=D.filter(x=>x!==d);if(d.img)ids.push(d.img);await IDB.delMany('entries',[d.id]);folderSoon(PRJ.id)}
@@ -6035,7 +5956,7 @@ async function renderEditor(){const E=$('E'),tok=++edToken;E.classList.remove('n
   const W=(cls,html)=>{const w=document.createElement('div');w.className='warn '+cls;w.innerHTML=html;E.appendChild(w)};
   if(d.st==='x')W('i',esc(d.note||'Diese Seite wird nicht exportiert.'));
   else if(d.st==='e')W('e','<b>Nicht gelesen:</b> '+esc(d.err||'unbekannter Fehler')+'<br>Klicke «Neu lesen» oder «Fehlende lesen» – oder trage die Angaben unten selbst ein.');
-  else if(d.st==='w'||d.st==='l')W('',d.st==='l'?'Wird gerade gelesen …':'Handschrift noch nicht gelesen. Die Häkchen sind schon gemessen. Text über «Textdaten (JSON)», die API oder unten selbst eintragen.');
+  else if(d.st==='w'||d.st==='l')W('',d.st==='l'?'Wird gerade gelesen …':'Handschrift noch nicht übernommen. Die Häkchen sind schon gemessen – Nummer, Adresse und Anschlüsse bitte unten eintragen (oder «Textdaten (JSON)» laden).');
   else if(d.unsure.length)W('','<b>⚠ Bitte kurz mit dem Scan vergleichen:</b> '+esc(d.unsure.join('; ')));
   /* Umschalter: Zustandsansicht (neu, Standard) oder Scan & Diagramm (bisher) */
   if(d.st!=='x'){const tb=document.createElement('div');tb.className='zvt';const m=zvMode();tb.innerHTML='<button data-m="z">📋 Zustand &amp; Angaben</button><button data-m="s">'+(d.img?'🖼 Scan &amp; Diagramm':'⊙ Diagramm bearbeiten')+'</button>';
@@ -6576,8 +6497,8 @@ async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;tr
    und bei Bedarf die neue Datei mit einem Klick an dieselbe Stelle speichern (Daten bleiben, sie liegen im Browser) */
 if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schacht/pc/',stp=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(s||'');return m?+new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):0};
   const lchk=async()=>{if(!navigator.onLine||document.getElementById('lupd'))return;let t='';try{t=(await(await fetch(LURL+'version.txt?x='+Date.now(),{cache:'no-store'})).text()).trim()}catch(e){return}
-    if(!(stp(t)>stp('15.12.2026, 15:52')))return;const b=document.createElement('div');b.id='lupd';
-    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 15:52 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
+    if(!(stp(t)>stp('15.12.2026, 16:22')))return;const b=document.createElement('div');b.id='lupd';
+    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 16:22 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
     const[go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
     go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';uiAlert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
       const fn=decodeURIComponent(location.pathname.split('/').pop()||'Schachtprotokoll-Tool.html'),blob=new Blob([html],{type:'text/html'});
@@ -6587,7 +6508,7 @@ if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schach
       download(blob,fn);b.innerHTML='<span>✓ Neue Datei «'+esc(fn)+'» heruntergeladen. Bitte die alte Datei im ADEK-Ordner damit ersetzen und ADEK neu öffnen.</span>'};
     document.body.appendChild(b)};
   setTimeout(lchk,4000);setInterval(lchk,60*60e3)}
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 15:52')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 16:22')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();

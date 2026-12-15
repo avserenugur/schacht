@@ -1,5 +1,5 @@
-// Offline-Speicher des PC-Tools (Version 527b9b8a62)
-const C='adek-pc-527b9b8a62';
+// Offline-Speicher des PC-Tools (Version 5b9aaa3efa)
+const C='adek-pc-5b9aaa3efa';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.webmanifest'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('adek-pc-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.txt'))return;
