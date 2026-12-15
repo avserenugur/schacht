@@ -442,7 +442,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
   <nav class="mn"><b>☰ Menü</b>
     <button data-t="firma">🏢 Firma &amp; Mitarbeiter</button><button data-t="design">🎨 Design</button><button data-t="pdf">📄 PDF &amp; Export</button>
     <button data-t="api">✍ Handschrift (API)</button><button data-t="data">💾 Daten &amp; Speicher</button><button data-t="info">ℹ Hilfe &amp; Info</button>
-    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 08:33<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
+    <span class="sp"></span><small>ADEK · Stand 15.12.2026, 09:24<br>© 2026 Ugur Avseren<br>Alle Rechte vorbehalten.</small></nav>
   <div class="mb"><button class="s sm mx" id="setX" aria-label="Schliessen">✕ Schliessen</button>
     <div data-p="firma"><div id="firmBox"></div></div>
     <div data-p="design"><h3>Design</h3><div id="ckBox" style="max-width:560px"></div><div id="themeBox" style="max-width:520px"></div><div id="ckSave" class="cksave"></div><p>Gilt für dieses Programm auf diesem Computer. Die PDFs bleiben im Firmen-Design.</p></div>
@@ -458,7 +458,7 @@ header details.menu summary.hp,header #cl,header .ht small{white-space:nowrap}he
       <small>Gescannte Protokolle kommen mit allen Angaben aufs Handy; das Scan-Bild selbst bleibt am PC.</small></div><p><b id="dirInfo"></b> Mit einem Speicherordner (Knopf «📁» oben) wird jedes Projekt zusätzlich als Unterordner mit <code>projekt.json</code> und dem Ordner <code>bilder</code> auf dem Computer gespeichert und beim Start wieder eingelesen – liegt der Ordner z. B. auf OneDrive, hast du die Projekte auch auf anderen Computern.</p><p><span id="stor"></span></p><p>Firmendaten und Mitarbeiter für die Handys: «Firma &amp; Mitarbeiter» → «Einstellungen exportieren».</p></div>
     <div data-p="info"><h3>Hilfe &amp; Info</h3><ol class="hl"><li>Projekt auf der Startseite wählen oder anlegen.</li><li>«PDF / Scans hinzufügen» – oder Handy-Dateien (ZIP/TXT) ins Fenster ziehen.</li><li>Schächte links prüfen und ergänzen.</li><li>«Projekt-PDF», «Alle einzeln (ZIP)» oder «VSA-KEK» exportieren.</li></ol>
     <p class="hint"><b>ADEK © 2026 Ugur Avseren</b><br>Entwicklung und Urheberrecht: Ugur Avseren. Alle Rechte vorbehalten.</p>
-      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 08:33. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
+      <p>ADEK – Schachtprotokolle (PC-Tool) · Stand 15.12.2026, 09:24. Alle Daten bleiben lokal in diesem Browser bzw. im gewählten Speicherordner.</p></div>
   </div></div></section>
 <div id="legacy" hidden><button id="pHandy">📱 Handy-Protokolle einlesen …<small>ZIP- oder TXT-Datei vom Handy</small></button><button id="pDirImp">📂 Ordner einlesen (JSON + Bilder) …<small>Ganzen Ordner wählen – Bilder kommen zum richtigen Schacht</small></button>
     
@@ -6445,8 +6445,8 @@ async function pcFirmHint(){if(!pcFa()||pcIsAdmin()||!navigator.onLine)return;tr
    und bei Bedarf die neue Datei mit einem Klick an dieselbe Stelle speichern (Daten bleiben, sie liegen im Browser) */
 if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schacht/pc/',stp=s=>{const m=/(\d\d)\.(\d\d)\.(\d{4}),?\s*(\d\d):(\d\d)/.exec(s||'');return m?+new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):0};
   const lchk=async()=>{if(!navigator.onLine||document.getElementById('lupd'))return;let t='';try{t=(await(await fetch(LURL+'version.txt?x='+Date.now(),{cache:'no-store'})).text()).trim()}catch(e){return}
-    if(!(stp(t)>stp('15.12.2026, 08:33')))return;const b=document.createElement('div');b.id='lupd';
-    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 08:33 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
+    if(!(stp(t)>stp('15.12.2026, 09:24')))return;const b=document.createElement('div');b.id='lupd';
+    b.innerHTML='<span>🔄 <b>Neue Version von '+APP_NAME+' verfügbar</b> (vom '+esc(t)+') – diese Datei ist vom 15.12.2026, 09:24 und aktualisiert sich nicht von selbst.</span><button class="ok">⤓ Jetzt aktualisieren</button><button class="s sm" title="Später">✕</button>';
     const[go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
     go.onclick=async()=>{go.disabled=true;go.textContent='Wird geladen …';let html;try{html=await(await fetch(LURL+'index.html?x='+Date.now(),{cache:'no-store'})).text();if(!/APP_ZG/.test(html))throw new Error('unvollständig')}catch(e){go.disabled=false;go.textContent='⤓ Jetzt aktualisieren';alert('Die neue Version konnte nicht geladen werden. Bitte Internet prüfen.');return}
       const fn=decodeURIComponent(location.pathname.split('/').pop()||'Schachtprotokoll-Tool.html'),blob=new Blob([html],{type:'text/html'});
@@ -6456,7 +6456,7 @@ if(location.protocol==='file:'){const LURL='https://avserenugur.github.io/schach
       download(blob,fn);b.innerHTML='<span>✓ Neue Datei «'+esc(fn)+'» heruntergeladen. Bitte die alte Datei im ADEK-Ordner damit ersetzen und ADEK neu öffnen.</span>'};
     document.body.appendChild(b)};
   setTimeout(lchk,4000);setInterval(lchk,60*60e3)}
-if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 08:33')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
+if(location.protocol==='https:'){const vchk=async()=>{try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!=='15.12.2026, 09:24')status('🔄 Eine neue Version von '+APP_NAME+' ist da – zum Laden F5 drücken (oder das Fenster neu öffnen).')}catch(e){}};setInterval(vchk,30*60e3);window.addEventListener('focus',()=>{clearTimeout(vchk.t);vchk.t=setTimeout(vchk,1500)})}
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 async function boot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   dirMsg();
